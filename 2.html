@@ -1,827 +1,1086 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Buprenorphine Decision Tool for Hospice</title>
     <style>
-        :root {
-            --primary-blue: #1E3A5F;
-            --primary-blue-dark: #0D1F3C;
-            --primary-blue-light: #E3F2FD;
-            --accent-blue: #5B9BD5;
-            --text-primary: #1A1A1A;
-            --text-secondary: #4A4A4A;
-            --text-muted: #757575;
-            --border-color: #DADCE0;
-            --bg-white: #FFFFFF;
-            --bg-gray: #F8F9FA;
-            --bg-info: #E8F4FD;
-            --success-green: #1B7F37;
-            --success-bg: #E6F4EA;
-            --warning-amber: #E37400;
-            --warning-bg: #FEF7E0;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
-            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-        }
+      :root {
+        --primary-blue: #1e3a5f;
+        --primary-blue-dark: #0d1f3c;
+        --primary-blue-light: #e3f2fd;
+        --accent-blue: #5b9bd5;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a4a4a;
+        --text-muted: #757575;
+        --border-color: #dadce0;
+        --bg-white: #ffffff;
+        --bg-gray: #f8f9fa;
+        --bg-info: #e8f4fd;
+        --success-green: #1b7f37;
+        --success-bg: #e6f4ea;
+        --warning-amber: #e37400;
+        --warning-bg: #fef7e0;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+      }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        html {
-            font-size: 16px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: var(--text-primary);
-            background-color: var(--bg-gray);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
+      html {
+        font-size: 16px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+          Arial, sans-serif;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-gray);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
 
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        background-color: var(--bg-white);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+
+      .header {
+        background-color: var(--primary-blue);
+        color: var(--bg-white);
+        padding: 32px 40px;
+        border-bottom: 4px solid var(--primary-blue-dark);
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+      }
+
+      .header p {
+        font-size: 15px;
+        opacity: 0.95;
+        margin: 0;
+        font-weight: 400;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .educational-section {
+        background-color: transparent;
+        border: none;
+        padding: 28px;
+        margin-bottom: 40px;
+      }
+
+      .educational-section h2 {
+        color: var(--primary-blue-dark);
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        letter-spacing: -0.3px;
+      }
+
+      .educational-section h3 {
+        color: var(--primary-blue);
+        font-size: 16px;
+        font-weight: 600;
+        margin-top: 24px;
+        margin-bottom: 12px;
+      }
+
+      .educational-section p {
+        margin-bottom: 14px;
+        line-height: 1.7;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .educational-section ul {
+        margin: 14px 0 14px 24px;
+        color: var(--text-secondary);
+      }
+
+      .educational-section li {
+        margin-bottom: 10px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .educational-section strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .content-block {
+        background-color: var(--primary-blue-light);
+        border: 1px solid #bbdefb;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .content-block:last-child {
+        margin-bottom: 0;
+      }
+
+      .assessment-section {
+        margin-bottom: 40px;
+      }
+
+      .section-title {
+        color: var(--primary-blue-dark);
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 28px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--border-color);
+        letter-spacing: -0.3px;
+      }
+
+      .form-group {
+        margin-bottom: 28px;
+      }
+
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+        font-size: 15px;
+      }
+
+      .form-helper-text {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        font-weight: 400;
+      }
+
+      .form-group select,
+      .form-group input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 15px;
+        transition: all 0.2s ease;
+        background-color: var(--bg-white);
+        color: var(--text-primary);
+        font-family: inherit;
+      }
+
+      .form-group select:hover,
+      .form-group input:hover {
+        border-color: var(--accent-blue);
+      }
+
+      .form-group select:focus,
+      .form-group input:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+      }
+
+      .checkbox-grid {
+        border: 1.5px solid var(--border-color);
+        border-radius: 6px;
+        padding: 20px;
+        background-color: var(--bg-gray);
+        max-height: 280px;
+        overflow-y: auto;
+      }
+
+      .checkbox-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+      }
+
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        font-weight: 400;
+        margin: 0;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+      }
+
+      .checkbox-label:hover {
+        background-color: rgba(0, 102, 204, 0.05);
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        margin-right: 10px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--primary-blue);
+      }
+
+      .nested-group {
+        background-color: transparent;
+        padding: 0px;
+        margin-top: 12px;
+        border: none;
+      }
+
+      .nested-group .form-group {
+        margin-bottom: 20px;
+      }
+
+      .nested-group .form-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .nested-group label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .subsection-header {
+        background-color: transparent;
+        padding: 20px 0px;
+        margin-bottom: 28px;
+      }
+
+      .subsection-header h3 {
+        color: var(--primary-blue-dark);
+        margin-bottom: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .alert {
+        padding: 18px 20px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+        font-size: 14px;
+        display: none;
+        line-height: 1.6;
+      }
+
+      .alert.warning {
+        background-color: var(--warning-bg);
+        border: 1px solid #f9deae;
+        color: #5f3e00;
+        border-left: 4px solid var(--warning-amber);
+      }
+
+      .alert.success {
+        background-color: var(--success-bg);
+        border: 1px solid #b8dfc1;
+        color: #174020;
+        border-left: 4px solid var(--success-green);
+      }
+
+      .alert-title {
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 14px;
+        margin-top: 40px;
+        justify-content: flex-start;
+        padding-top: 28px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      button {
+        padding: 13px 32px;
+        font-size: 15px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        letter-spacing: 0.2px;
+      }
+
+      .btn-primary {
+        background-color: var(--primary-blue);
+        color: var(--bg-white);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-blue-dark);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-secondary {
+        background-color: var(--bg-white);
+        color: var(--text-primary);
+        border: 1.5px solid var(--border-color);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-gray);
+        border-color: var(--text-muted);
+      }
+
+      .result-section {
+        background-color: var(--bg-white);
+        border: 2px solid var(--primary-blue);
+        padding: 32px;
+        border-radius: 8px;
+        margin-top: 40px;
+        display: none;
+        box-shadow: var(--shadow-md);
+      }
+
+      .result-section h3 {
+        color: var(--primary-blue-dark);
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--border-color);
+      }
+
+      .recommendation-box {
+        background-color: var(--success-bg);
+        border-left: 4px solid var(--success-green);
+        padding: 18px 20px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        border: 1px solid #b8dfc1;
+      }
+
+      .recommendation-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        display: block;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .recommendation-text {
+        font-size: 17px;
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .clinical-note {
+        background-color: var(--warning-bg);
+        border-left: 4px solid var(--warning-amber);
+        padding: 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 20px;
+        color: var(--text-secondary);
+        border: 1px solid #f9deae;
+      }
+
+      .clinical-note strong {
+        color: var(--text-primary);
+        display: block;
+        margin-bottom: 12px;
+        font-size: 15px;
+      }
+
+      .clinical-note ul {
+        margin: 12px 0 0 20px;
+        padding: 0;
+      }
+
+      .clinical-note li {
+        margin-bottom: 8px;
+        line-height: 1.6;
+      }
+
+      .divider {
+        height: 1px;
+        background-color: var(--border-color);
+        margin: 32px 0;
+      }
+
+      .required-indicator {
+        color: var(--warning-amber);
+        margin-left: 4px;
+      }
+
+      @media (max-width: 768px) {
         body {
-            margin: 0;
-            padding: 24px 16px;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background-color: var(--bg-white);
-            box-shadow: var(--shadow-md);
-            overflow: hidden;
-        }
-
-        .header {
-            background-color: var(--primary-blue);
-            color: var(--bg-white);
-            padding: 32px 40px;
-            border-bottom: 4px solid var(--primary-blue-dark);
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 8px;
-            letter-spacing: -0.5px;
-        }
-
-        .header p {
-            font-size: 15px;
-            opacity: 0.95;
-            margin: 0;
-            font-weight: 400;
+          padding: 16px 12px;
         }
 
         .content {
-            padding: 40px;
+          padding: 24px 20px;
         }
 
-        .educational-section {
-            background-color: transparent;
-            border: none;
-            padding: 28px;
-            margin-bottom: 40px;
+        .header {
+          padding: 24px 20px;
         }
 
-        .educational-section h2 {
-            color: var(--primary-blue-dark);
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            letter-spacing: -0.3px;
-        }
-
-        .educational-section h3 {
-            color: var(--primary-blue);
-            font-size: 16px;
-            font-weight: 600;
-            margin-top: 24px;
-            margin-bottom: 12px;
-        }
-
-        .educational-section p {
-            margin-bottom: 14px;
-            line-height: 1.7;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .educational-section ul {
-            margin: 14px 0 14px 24px;
-            color: var(--text-secondary);
-        }
-
-        .educational-section li {
-            margin-bottom: 10px;
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        .educational-section strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        .content-block {
-            background-color: var(--primary-blue-light);
-            border: 1px solid #BBDEFB;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .content-block:last-child {
-            margin-bottom: 0;
-        }
-
-        .assessment-section {
-            margin-bottom: 40px;
-        }
-
-        .section-title {
-            color: var(--primary-blue-dark);
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 28px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid var(--border-color);
-            letter-spacing: -0.3px;
-        }
-
-        .form-group {
-            margin-bottom: 28px;
-        }
-
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: var(--text-primary);
-            font-size: 15px;
-        }
-
-        .form-helper-text {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-            font-weight: 400;
-        }
-
-        .form-group select,
-        .form-group input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1.5px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 15px;
-            transition: all 0.2s ease;
-            background-color: var(--bg-white);
-            color: var(--text-primary);
-            font-family: inherit;
-        }
-
-        .form-group select:hover,
-        .form-group input:hover {
-            border-color: var(--accent-blue);
-        }
-
-        .form-group select:focus,
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-        }
-
-        .checkbox-grid {
-            border: 1.5px solid var(--border-color);
-            border-radius: 6px;
-            padding: 20px;
-            background-color: var(--bg-gray);
-            max-height: 280px;
-            overflow-y: auto;
-        }
-
-        .checkbox-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 14px;
-        }
-
-        .checkbox-label {
-            display: flex;
-            align-items: center;
-            font-weight: 400;
-            margin: 0;
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
-
-        .checkbox-label:hover {
-            background-color: rgba(0, 102, 204, 0.05);
-        }
-
-        .checkbox-label input[type="checkbox"] {
-            margin-right: 10px;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            accent-color: var(--primary-blue);
-        }
-
-        .nested-group {
-            background-color: transparent;
-            padding: 0px;
-            margin-top: 12px;
-            border: none;
-        }
-
-        .nested-group .form-group {
-            margin-bottom: 20px;
-        }
-
-        .nested-group .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .nested-group label {
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .subsection-header {
-            background-color: transparent;
-            padding: 20px 0px;
-            margin-bottom: 28px;
-        }
-
-        .subsection-header h3 {
-            color: var(--primary-blue-dark);
-            margin-bottom: 0;
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .alert {
-            padding: 18px 20px;
-            border-radius: 6px;
-            margin-bottom: 24px;
-            font-size: 14px;
-            display: none;
-            line-height: 1.6;
-        }
-
-        .alert.warning {
-            background-color: var(--warning-bg);
-            border: 1px solid #F9DEAE;
-            color: #5F3E00;
-            border-left: 4px solid var(--warning-amber);
-        }
-
-        .alert.success {
-            background-color: var(--success-bg);
-            border: 1px solid #B8DFC1;
-            color: #174020;
-            border-left: 4px solid var(--success-green);
-        }
-
-        .alert-title {
-            font-weight: 600;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .header h1 {
+          font-size: 24px;
         }
 
         .button-group {
-            display: flex;
-            gap: 14px;
-            margin-top: 40px;
-            justify-content: flex-start;
-            padding-top: 28px;
-            border-top: 1px solid var(--border-color);
+          flex-direction: column;
         }
 
         button {
-            padding: 13px 32px;
-            font-size: 15px;
-            font-weight: 600;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-family: inherit;
-            letter-spacing: 0.2px;
+          width: 100%;
         }
 
-        .btn-primary {
-            background-color: var(--primary-blue);
-            color: var(--bg-white);
-            box-shadow: var(--shadow-sm);
+        .checkbox-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media print {
+        body {
+          background: white;
+          padding: 0;
         }
 
-        .btn-primary:hover {
-            background-color: var(--primary-blue-dark);
-            box-shadow: var(--shadow-md);
-            transform: translateY(-1px);
-        }
-
-        .btn-primary:active {
-            transform: translateY(0);
-            box-shadow: var(--shadow-sm);
+        .container {
+          box-shadow: none;
+          border: 1px solid var(--border-color);
         }
 
         .btn-secondary {
-            background-color: var(--bg-white);
-            color: var(--text-primary);
-            border: 1.5px solid var(--border-color);
+          display: none;
         }
-
-        .btn-secondary:hover {
-            background-color: var(--bg-gray);
-            border-color: var(--text-muted);
-        }
-
-        .result-section {
-            background-color: var(--bg-white);
-            border: 2px solid var(--primary-blue);
-            padding: 32px;
-            border-radius: 8px;
-            margin-top: 40px;
-            display: none;
-            box-shadow: var(--shadow-md);
-        }
-
-        .result-section h3 {
-            color: var(--primary-blue-dark);
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 24px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid var(--border-color);
-        }
-
-        .recommendation-box {
-            background-color: var(--success-bg);
-            border-left: 4px solid var(--success-green);
-            padding: 18px 20px;
-            border-radius: 6px;
-            margin-bottom: 16px;
-            border: 1px solid #B8DFC1;
-        }
-
-        .recommendation-label {
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-            display: block;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .recommendation-text {
-            font-size: 17px;
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        .clinical-note {
-            background-color: var(--warning-bg);
-            border-left: 4px solid var(--warning-amber);
-            padding: 20px;
-            border-radius: 6px;
-            font-size: 14px;
-            margin-top: 20px;
-            color: var(--text-secondary);
-            border: 1px solid #F9DEAE;
-        }
-
-        .clinical-note strong {
-            color: var(--text-primary);
-            display: block;
-            margin-bottom: 12px;
-            font-size: 15px;
-        }
-
-        .clinical-note ul {
-            margin: 12px 0 0 20px;
-            padding: 0;
-        }
-
-        .clinical-note li {
-            margin-bottom: 8px;
-            line-height: 1.6;
-        }
-
-        .divider {
-            height: 1px;
-            background-color: var(--border-color);
-            margin: 32px 0;
-        }
-
-        .required-indicator {
-            color: var(--warning-amber);
-            margin-left: 4px;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 16px 12px;
-            }
-
-            .content {
-                padding: 24px 20px;
-            }
-
-            .header {
-                padding: 24px 20px;
-            }
-
-            .header h1 {
-                font-size: 24px;
-            }
-
-            .button-group {
-                flex-direction: column;
-            }
-
-            button {
-                width: 100%;
-            }
-
-            .checkbox-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .container {
-                box-shadow: none;
-                border: 1px solid var(--border-color);
-            }
-
-            .btn-secondary {
-                display: none;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <div class="header">
-            <h1>Buprenorphine Decision Tool for Hospice</h1>
-            <p>Clinical Assessment and Opioid Rotation Guidance</p>
+      <header style="padding: 20px; background: #f5f5f5">
+        <ul style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 10px">
+            <a
+              href="/index.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Medication Crush/Open Reference Tool
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="/2.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Buprenorphine Decision Tool for Hospice
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="/3.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Antibiotic Decision Tool
+            </a>
+          </li>
+
+          <li>
+            <a
+              href="/4.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Anticoagulation Deprescribing Tool
+            </a>
+          </li>
+        </ul>
+      </header>
+      <div class="header">
+        <h1>Buprenorphine Decision Tool for Hospice</h1>
+        <p>Clinical Assessment and Opioid Rotation Guidance</p>
+      </div>
+
+      <div class="content">
+        <!-- Educational Section -->
+        <div class="educational-section">
+          <h2>
+            Clinical Rationale: Understanding Buprenorphine in Hospice Care
+          </h2>
+
+          <h3>Why buprenorphine was originally selected prior to hospice</h3>
+          <div class="content-block">
+            <p>
+              Buprenorphine has gained significant clinical attention as a pain
+              management agent due to several distinct pharmacological
+              advantages:
+            </p>
+            <ul>
+              <li>
+                <strong>Partial Mu-Opioid Agonist Activity:</strong> Unlike full
+                opioid agonists (morphine, oxycodone), buprenorphine binds
+                strongly to opioid receptors but with limited functional
+                activation. This creates a "ceiling effect" on certain adverse
+                effects, particularly respiratory depression—a critical safety
+                advantage in vulnerable populations.
+              </li>
+              <li>
+                <strong>Reduced Respiratory Depression Risk:</strong> The
+                partial agonist mechanism provides superior safety for patients
+                at risk of respiratory complications, making it an attractive
+                option for those with underlying pulmonary disease or advanced
+                age.
+              </li>
+              <li>
+                <strong>Lower Abuse Potential:</strong> The ceiling effect and
+                high receptor binding affinity reduce potential for euphoria and
+                drug-seeking behavior, addressing concerns about opioid misuse
+                and diversion.
+              </li>
+              <li>
+                <strong>Improved Adverse Effect Profile:</strong> Compared to
+                full agonist opioids, buprenorphine demonstrates reduced
+                incidence of constipation, cognitive impairment, sexual
+                dysfunction, and opioid-induced hyperalgesia—complications that
+                significantly impact quality of life.
+              </li>
+              <li>
+                <strong>Convenient Non-Oral Formulations:</strong> For patients
+                unable to swallow (dysphagia, advanced dementia), buprenorphine
+                offers buccal films, transdermal patches, and sublingual
+                preparations, providing administration flexibility that
+                full-agonist opioids cannot match.
+              </li>
+              <li>
+                <strong>Renal and Hepatic Safety:</strong> Buprenorphine
+                demonstrates favorable pharmacokinetics in patients with renal
+                impairment or liver disease—common comorbidities in hospice
+                populations.
+              </li>
+            </ul>
+          </div>
+
+          <h3>Why rotation off buprenorphine may be necessary in hospice</h3>
+          <div class="content-block">
+            <p>
+              Despite these advantages, buprenorphine presents unique challenges
+              in the hospice and end-of-life care context, making rotation to
+              full agonist opioids medically and practically appropriate:
+            </p>
+            <ul>
+              <li>
+                <strong>Ceiling Effect Becomes a Liability:</strong> While the
+                ceiling effect on adverse effects is beneficial during long-term
+                therapy, it becomes problematic in end-of-life care where
+                escalating analgesia may be required for severe pain during the
+                dying process. Full agonist opioids allow titration without an
+                artificial analgesic ceiling.
+              </li>
+              <li>
+                <strong>Rapid Dose Escalation Requirements:</strong> Hospice
+                patients often require rapid opioid escalation as disease
+                progresses and pain intensifies. The high receptor binding
+                affinity of buprenorphine (requiring slow tapering for rotation)
+                conflicts with the urgency of symptom control in advanced
+                illness.
+              </li>
+              <li>
+                <strong>Cost Considerations:</strong> Buprenorphine
+                formulations, particularly branded products (Belbuca, Butrans),
+                are significantly more expensive than generic full-agonist
+                alternatives. In hospice settings with limited treatment
+                duration, cost-effectiveness becomes an important resource
+                allocation consideration.
+              </li>
+              <li>
+                <strong>Simplified Medication Regimens:</strong> Full agonist
+                opioids offer more flexible dosing and formulation options
+                (immediate-release for breakthrough, liquid formulations for
+                dysphagia, high-dose tablets). This simplification is crucial in
+                hospice where rapid adjustments and death-related dysphagia are
+                common.
+              </li>
+              <li>
+                <strong>High-Dose Management:</strong> Buprenorphine's partial
+                agonism and receptor saturation may limit effectiveness at very
+                high doses, whereas full agonists can be escalated without
+                theoretical limits. Some patients require doses exceeding
+                buprenorphine's practical therapeutic range.
+              </li>
+              <li>
+                <strong>Symptom Switching Considerations:</strong> In the
+                terminal phase, emerging symptoms (dyspnea, anxiety, delirium)
+                may be better managed with medications that synergize with
+                full-agonist opioid regimens rather than the unique pharmacology
+                of buprenorphine.
+              </li>
+              <li>
+                <strong>Switching from OUD to Pain Management:</strong> Patients
+                on buprenorphine for opioid use disorder (not pain) may benefit
+                from rotation when the primary goal shifts from addiction
+                management to pain control and comfort.
+              </li>
+            </ul>
+          </div>
+
+          <h3>Clinical Context for Decision-Making</h3>
+          <div class="content-block">
+            <p>
+              This tool is designed to support informed clinical decision-making
+              about buprenorphine rotation in hospice settings. Successful
+              transitions require careful assessment of the patient's current
+              clinical status, pain control efficacy, and the appropriateness of
+              full-agonist alternatives. The low-dose methadone recommendations
+              below are based on current palliative care consensus, recognizing
+              that methadone provides excellent analgesia, rapid onset when
+              needed, and flexible formulations for patients with dysphagia or
+              other barriers to traditional opioids.
+            </p>
+          </div>
         </div>
 
-        <div class="content">
-            <!-- Educational Section -->
-            <div class="educational-section">
-                <h2>Clinical Rationale: Understanding Buprenorphine in Hospice Care</h2>
-                
-                <h3>Why buprenorphine was originally selected prior to hospice</h3>
-                <div class="content-block">
-                <p>Buprenorphine has gained significant clinical attention as a pain management agent due to several distinct pharmacological advantages:</p>
-                <ul>
-                    <li><strong>Partial Mu-Opioid Agonist Activity:</strong> Unlike full opioid agonists (morphine, oxycodone), buprenorphine binds strongly to opioid receptors but with limited functional activation. This creates a "ceiling effect" on certain adverse effects, particularly respiratory depression—a critical safety advantage in vulnerable populations.</li>
-                    <li><strong>Reduced Respiratory Depression Risk:</strong> The partial agonist mechanism provides superior safety for patients at risk of respiratory complications, making it an attractive option for those with underlying pulmonary disease or advanced age.</li>
-                    <li><strong>Lower Abuse Potential:</strong> The ceiling effect and high receptor binding affinity reduce potential for euphoria and drug-seeking behavior, addressing concerns about opioid misuse and diversion.</li>
-                    <li><strong>Improved Adverse Effect Profile:</strong> Compared to full agonist opioids, buprenorphine demonstrates reduced incidence of constipation, cognitive impairment, sexual dysfunction, and opioid-induced hyperalgesia—complications that significantly impact quality of life.</li>
-                    <li><strong>Convenient Non-Oral Formulations:</strong> For patients unable to swallow (dysphagia, advanced dementia), buprenorphine offers buccal films, transdermal patches, and sublingual preparations, providing administration flexibility that full-agonist opioids cannot match.</li>
-                    <li><strong>Renal and Hepatic Safety:</strong> Buprenorphine demonstrates favorable pharmacokinetics in patients with renal impairment or liver disease—common comorbidities in hospice populations.</li>
-                </ul>
-                </div>
+        <!-- Assessment Form -->
+        <div class="assessment-section">
+          <h2 class="section-title">Clinical Assessment Questions</h2>
 
-                <h3>Why rotation off buprenorphine may be necessary in hospice</h3>
-                <div class="content-block">
-                <p>Despite these advantages, buprenorphine presents unique challenges in the hospice and end-of-life care context, making rotation to full agonist opioids medically and practically appropriate:</p>
-                <ul>
-                    <li><strong>Ceiling Effect Becomes a Liability:</strong> While the ceiling effect on adverse effects is beneficial during long-term therapy, it becomes problematic in end-of-life care where escalating analgesia may be required for severe pain during the dying process. Full agonist opioids allow titration without an artificial analgesic ceiling.</li>
-                    <li><strong>Rapid Dose Escalation Requirements:</strong> Hospice patients often require rapid opioid escalation as disease progresses and pain intensifies. The high receptor binding affinity of buprenorphine (requiring slow tapering for rotation) conflicts with the urgency of symptom control in advanced illness.</li>
-                    <li><strong>Cost Considerations:</strong> Buprenorphine formulations, particularly branded products (Belbuca, Butrans), are significantly more expensive than generic full-agonist alternatives. In hospice settings with limited treatment duration, cost-effectiveness becomes an important resource allocation consideration.</li>
-                    <li><strong>Simplified Medication Regimens:</strong> Full agonist opioids offer more flexible dosing and formulation options (immediate-release for breakthrough, liquid formulations for dysphagia, high-dose tablets). This simplification is crucial in hospice where rapid adjustments and death-related dysphagia are common.</li>
-                    <li><strong>High-Dose Management:</strong> Buprenorphine's partial agonism and receptor saturation may limit effectiveness at very high doses, whereas full agonists can be escalated without theoretical limits. Some patients require doses exceeding buprenorphine's practical therapeutic range.</li>
-                    <li><strong>Symptom Switching Considerations:</strong> In the terminal phase, emerging symptoms (dyspnea, anxiety, delirium) may be better managed with medications that synergize with full-agonist opioid regimens rather than the unique pharmacology of buprenorphine.</li>
-                    <li><strong>Switching from OUD to Pain Management:</strong> Patients on buprenorphine for opioid use disorder (not pain) may benefit from rotation when the primary goal shifts from addiction management to pain control and comfort.</li>
-                </ul>
-                </div>
+          <!-- Question 1: Indication -->
+          <div class="form-group">
+            <label for="indication"
+              >1. Indication for Buprenorphine
+              <span class="required-indicator">*</span></label
+            >
+            <select id="indication" onchange="handleIndicationChange()">
+              <option value="">Select an indication</option>
+              <option value="pain">Pain Management</option>
+              <option value="oud">Opioid Use Disorder (OUD)</option>
+              <option value="misuse">Concern for Misuse/Diversion</option>
+              <option value="unknown">Unknown/Not Documented</option>
+            </select>
+          </div>
 
-                <h3>Clinical Context for Decision-Making</h3>
-                <div class="content-block">
-                <p>This tool is designed to support informed clinical decision-making about buprenorphine rotation in hospice settings. Successful transitions require careful assessment of the patient's current clinical status, pain control efficacy, and the appropriateness of full-agonist alternatives. The low-dose methadone recommendations below are based on current palliative care consensus, recognizing that methadone provides excellent analgesia, rapid onset when needed, and flexible formulations for patients with dysphagia or other barriers to traditional opioids.</p>
-                </div>
+          <div id="oudAlert" class="alert warning">
+            <div class="alert-title">⚠️ Clinical Alert: OUD Management</div>
+            <div>
+              Recommend pharmacy consultation prior to rotation. Buprenorphine
+              therapy for OUD should typically be continued to maintain
+              addiction treatment. Consider pain management strategies that do
+              not compromise addiction recovery.
+            </div>
+          </div>
+
+          <!-- Question 2: Opioid Allergies/Intolerance -->
+          <div class="form-group">
+            <label for="allergies"
+              >2. Documented Opioid Allergies or Intolerances</label
+            >
+            <p class="form-helper-text">
+              Select all documented allergies or intolerances (check all that
+              apply):
+            </p>
+            <div class="checkbox-grid">
+              <div class="checkbox-container">
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="morphine" />
+                  <span>Morphine</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="codeine" />
+                  <span>Codeine</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="oxycodone" />
+                  <span>Oxycodone</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="oxymorphone" />
+                  <span>Oxymorphone</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="hydrocodone" />
+                  <span>Hydrocodone</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="hydromorphone" />
+                  <span>Hydromorphone</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="methadone" />
+                  <span>Methadone</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="fentanyl" />
+                  <span>Fentanyl</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="tramadol" />
+                  <span>Tramadol</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="allergy" value="none" />
+                  <span>No known allergies</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Question 3: Current Buprenorphine Regimen -->
+          <div class="subsection-header">
+            <h3>3. Current Buprenorphine Regimen Details</h3>
+          </div>
+
+          <div class="nested-group">
+            <div class="form-group">
+              <label for="formulation"
+                >A. Current Formulation
+                <span class="required-indicator">*</span></label
+              >
+              <select id="formulation" onchange="updateDosesAndFrequency()">
+                <option value="">Select formulation</option>
+                <option value="belbuca">
+                  Belbuca (Buprenorphine Buccal Films)
+                </option>
+                <option value="butrans">
+                  Butrans (Buprenorphine Transdermal Patches)
+                </option>
+                <option value="sublingual">
+                  Buprenorphine Sublingual Tablets/Films
+                </option>
+                <option value="buprenex">
+                  Buprenex (Injectable Buprenorphine)
+                </option>
+              </select>
             </div>
 
-            <!-- Assessment Form -->
-            <div class="assessment-section">
-                <h2 class="section-title">Clinical Assessment Questions</h2>
-
-                <!-- Question 1: Indication -->
-                <div class="form-group">
-                    <label for="indication">1. Indication for Buprenorphine <span class="required-indicator">*</span></label>
-                    <select id="indication" onchange="handleIndicationChange()">
-                        <option value="">Select an indication</option>
-                        <option value="pain">Pain Management</option>
-                        <option value="oud">Opioid Use Disorder (OUD)</option>
-                        <option value="misuse">Concern for Misuse/Diversion</option>
-                        <option value="unknown">Unknown/Not Documented</option>
-                    </select>
-                </div>
-
-                <div id="oudAlert" class="alert warning">
-                    <div class="alert-title">⚠️ Clinical Alert: OUD Management</div>
-                    <div>Recommend pharmacy consultation prior to rotation. Buprenorphine therapy for OUD should typically be continued to maintain addiction treatment. Consider pain management strategies that do not compromise addiction recovery.</div>
-                </div>
-
-                <!-- Question 2: Opioid Allergies/Intolerance -->
-                <div class="form-group">
-                    <label for="allergies">2. Documented Opioid Allergies or Intolerances</label>
-                    <p class="form-helper-text">Select all documented allergies or intolerances (check all that apply):</p>
-                    <div class="checkbox-grid">
-                        <div class="checkbox-container">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="morphine">
-                                <span>Morphine</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="codeine">
-                                <span>Codeine</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="oxycodone">
-                                <span>Oxycodone</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="oxymorphone">
-                                <span>Oxymorphone</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="hydrocodone">
-                                <span>Hydrocodone</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="hydromorphone">
-                                <span>Hydromorphone</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="methadone">
-                                <span>Methadone</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="fentanyl">
-                                <span>Fentanyl</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="tramadol">
-                                <span>Tramadol</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="allergy" value="none">
-                                <span>No known allergies</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="divider"></div>
-
-                <!-- Question 3: Current Buprenorphine Regimen -->
-                <div class="subsection-header">
-                    <h3>3. Current Buprenorphine Regimen Details</h3>
-                </div>
-                
-                <div class="nested-group">
-                    <div class="form-group">
-                        <label for="formulation">A. Current Formulation <span class="required-indicator">*</span></label>
-                        <select id="formulation" onchange="updateDosesAndFrequency()">
-                            <option value="">Select formulation</option>
-                            <option value="belbuca">Belbuca (Buprenorphine Buccal Films)</option>
-                            <option value="butrans">Butrans (Buprenorphine Transdermal Patches)</option>
-                            <option value="sublingual">Buprenorphine Sublingual Tablets/Films</option>
-                            <option value="buprenex">Buprenex (Injectable Buprenorphine)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="dose">B. Current Dose <span class="required-indicator">*</span></label>
-                        <select id="dose">
-                            <option value="">Select dose (formulation-dependent)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="frequency">C. Administration Frequency <span class="required-indicator">*</span></label>
-                        <select id="frequency">
-                            <option value="">Select frequency (formulation-dependent)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="divider"></div>
-
-                <!-- Question 4: Pain Control -->
-                <div class="form-group">
-                    <label for="painControl">4. Current Pain Control Assessment <span class="required-indicator">*</span></label>
-                    <select id="painControl">
-                        <option value="">Select pain control status</option>
-                        <option value="always">Well-Controlled (Consistently achieving pain goals)</option>
-                        <option value="mostly">Mostly Controlled (Occasional breakthrough pain)</option>
-                        <option value="sometimes">Partially Controlled (Frequent inadequate relief)</option>
-                        <option value="rarely">Poorly Controlled (Rarely/never achieving relief)</option>
-                    </select>
-                </div>
-
-                <!-- Question 5: Can Swallow -->
-                <div class="form-group">
-                    <label for="canSwallow">5. Ability to Swallow Oral Medications <span class="required-indicator">*</span></label>
-                    <select id="canSwallow">
-                        <option value="">Select swallowing ability</option>
-                        <option value="yes">Yes - Patient can swallow tablets/capsules</option>
-                        <option value="no">No - Dysphagia or unable to swallow</option>
-                    </select>
-                </div>
-
-                <!-- Question 6: Half-Tablets -->
-                <div class="form-group">
-                    <label for="halfTablets">6. Capability for Partial Tablet Administration <span class="required-indicator">*</span></label>
-                    <p class="form-helper-text">Can the care setting accommodate splitting tablets (e.g., 1/2 tablet dosing)?</p>
-                    <select id="halfTablets">
-                        <option value="">Select capability</option>
-                        <option value="yes">Yes - Facility/caregiver can manage split doses</option>
-                        <option value="no">No - Require whole tablet dosing only</option>
-                    </select>
-                </div>
-
-                <!-- Buttons -->
-                <div class="button-group">
-                    <button class="btn-primary" onclick="generateRecommendation()">Generate Recommendation</button>
-                    <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
-                </div>
-
-                <!-- Result Section -->
-                <div id="resultSection" class="result-section">
-                    <h3>Recommended Buprenorphine Alternative</h3>
-                    <div id="resultContent"></div>
-                </div>
+            <div class="form-group">
+              <label for="dose"
+                >B. Current Dose
+                <span class="required-indicator">*</span></label
+              >
+              <select id="dose">
+                <option value="">Select dose (formulation-dependent)</option>
+              </select>
             </div>
+
+            <div class="form-group">
+              <label for="frequency"
+                >C. Administration Frequency
+                <span class="required-indicator">*</span></label
+              >
+              <select id="frequency">
+                <option value="">
+                  Select frequency (formulation-dependent)
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Question 4: Pain Control -->
+          <div class="form-group">
+            <label for="painControl"
+              >4. Current Pain Control Assessment
+              <span class="required-indicator">*</span></label
+            >
+            <select id="painControl">
+              <option value="">Select pain control status</option>
+              <option value="always">
+                Well-Controlled (Consistently achieving pain goals)
+              </option>
+              <option value="mostly">
+                Mostly Controlled (Occasional breakthrough pain)
+              </option>
+              <option value="sometimes">
+                Partially Controlled (Frequent inadequate relief)
+              </option>
+              <option value="rarely">
+                Poorly Controlled (Rarely/never achieving relief)
+              </option>
+            </select>
+          </div>
+
+          <!-- Question 5: Can Swallow -->
+          <div class="form-group">
+            <label for="canSwallow"
+              >5. Ability to Swallow Oral Medications
+              <span class="required-indicator">*</span></label
+            >
+            <select id="canSwallow">
+              <option value="">Select swallowing ability</option>
+              <option value="yes">
+                Yes - Patient can swallow tablets/capsules
+              </option>
+              <option value="no">No - Dysphagia or unable to swallow</option>
+            </select>
+          </div>
+
+          <!-- Question 6: Half-Tablets -->
+          <div class="form-group">
+            <label for="halfTablets"
+              >6. Capability for Partial Tablet Administration
+              <span class="required-indicator">*</span></label
+            >
+            <p class="form-helper-text">
+              Can the care setting accommodate splitting tablets (e.g., 1/2
+              tablet dosing)?
+            </p>
+            <select id="halfTablets">
+              <option value="">Select capability</option>
+              <option value="yes">
+                Yes - Facility/caregiver can manage split doses
+              </option>
+              <option value="no">No - Require whole tablet dosing only</option>
+            </select>
+          </div>
+
+          <!-- Buttons -->
+          <div class="button-group">
+            <button class="btn-primary" onclick="generateRecommendation()">
+              Generate Recommendation
+            </button>
+            <button class="btn-secondary" onclick="clearForm()">
+              Clear Form
+            </button>
+          </div>
+
+          <!-- Result Section -->
+          <div id="resultSection" class="result-section">
+            <h3>Recommended Buprenorphine Alternative</h3>
+            <div id="resultContent"></div>
+          </div>
         </div>
+      </div>
     </div>
 
     <script>
-        // Define buprenorphine formulations with their doses and frequencies
-        const formulations = {
-            belbuca: {
-                name: 'Belbuca (Buccal Films)',
-                doses: ['75 mcg', '150 mcg', '300 mcg', '450 mcg', '600 mcg', '750 mcg', '900 mcg'],
-                frequency: ['Every 8 hours (Q8H)', 'Every 12 hours (Q12H)', 'Every 24 hours (Q24H)']
-            },
-            butrans: {
-                name: 'Butrans (Transdermal Patches)',
-                doses: ['5 mcg/hr', '7.5 mcg/hr', '10 mcg/hr', '15 mcg/hr', '20 mcg/hr'],
-                frequency: ['Every 7 days (Q7D)', 'Every 8 hours (Q8H)']
-            },
-            sublingual: {
-                name: 'Buprenorphine Sublingual Tablets/Films',
-                doses: ['2 mg', '4 mg', '8 mg', '16 mg'],
-                frequency: ['Twice daily (Q12H)', 'Three times daily (Q8H)', 'Four times daily (Q6H)']
-            },
-            buprenex: {
-                name: 'Buprenex (Injectable)',
-                doses: ['0.3 mg/mL'],
-                frequency: ['Every 6 hours (Q6H) as needed', 'Every 8 hours (Q8H)']
-            }
-        };
+      // Define buprenorphine formulations with their doses and frequencies
+      const formulations = {
+        belbuca: {
+          name: "Belbuca (Buccal Films)",
+          doses: [
+            "75 mcg",
+            "150 mcg",
+            "300 mcg",
+            "450 mcg",
+            "600 mcg",
+            "750 mcg",
+            "900 mcg",
+          ],
+          frequency: [
+            "Every 8 hours (Q8H)",
+            "Every 12 hours (Q12H)",
+            "Every 24 hours (Q24H)",
+          ],
+        },
+        butrans: {
+          name: "Butrans (Transdermal Patches)",
+          doses: [
+            "5 mcg/hr",
+            "7.5 mcg/hr",
+            "10 mcg/hr",
+            "15 mcg/hr",
+            "20 mcg/hr",
+          ],
+          frequency: ["Every 7 days (Q7D)", "Every 8 hours (Q8H)"],
+        },
+        sublingual: {
+          name: "Buprenorphine Sublingual Tablets/Films",
+          doses: ["2 mg", "4 mg", "8 mg", "16 mg"],
+          frequency: [
+            "Twice daily (Q12H)",
+            "Three times daily (Q8H)",
+            "Four times daily (Q6H)",
+          ],
+        },
+        buprenex: {
+          name: "Buprenex (Injectable)",
+          doses: ["0.3 mg/mL"],
+          frequency: ["Every 6 hours (Q6H) as needed", "Every 8 hours (Q8H)"],
+        },
+      };
 
-        function updateDosesAndFrequency() {
-            const formulation = document.getElementById('formulation').value;
-            const doseSelect = document.getElementById('dose');
-            const frequencySelect = document.getElementById('frequency');
+      function updateDosesAndFrequency() {
+        const formulation = document.getElementById("formulation").value;
+        const doseSelect = document.getElementById("dose");
+        const frequencySelect = document.getElementById("frequency");
 
-            // Clear existing options
-            doseSelect.innerHTML = '<option value="">Select dose (formulation-dependent)</option>';
-            frequencySelect.innerHTML = '<option value="">Select frequency (formulation-dependent)</option>';
+        // Clear existing options
+        doseSelect.innerHTML =
+          '<option value="">Select dose (formulation-dependent)</option>';
+        frequencySelect.innerHTML =
+          '<option value="">Select frequency (formulation-dependent)</option>';
 
-            if (formulation && formulations[formulation]) {
-                const formData = formulations[formulation];
+        if (formulation && formulations[formulation]) {
+          const formData = formulations[formulation];
 
-                // Add doses
-                formData.doses.forEach(dose => {
-                    const option = document.createElement('option');
-                    option.value = dose;
-                    option.textContent = dose;
-                    doseSelect.appendChild(option);
-                });
+          // Add doses
+          formData.doses.forEach((dose) => {
+            const option = document.createElement("option");
+            option.value = dose;
+            option.textContent = dose;
+            doseSelect.appendChild(option);
+          });
 
-                // Add frequencies
-                formData.frequency.forEach(freq => {
-                    const option = document.createElement('option');
-                    option.value = freq;
-                    option.textContent = freq;
-                    frequencySelect.appendChild(option);
-                });
-            }
+          // Add frequencies
+          formData.frequency.forEach((freq) => {
+            const option = document.createElement("option");
+            option.value = freq;
+            option.textContent = freq;
+            frequencySelect.appendChild(option);
+          });
+        }
+      }
+
+      function handleIndicationChange() {
+        const indication = document.getElementById("indication").value;
+        const oudAlert = document.getElementById("oudAlert");
+
+        if (indication === "oud") {
+          oudAlert.style.display = "block";
+        } else {
+          oudAlert.style.display = "none";
+        }
+      }
+
+      function validateForm() {
+        const indication = document.getElementById("indication").value;
+        const formulation = document.getElementById("formulation").value;
+        const dose = document.getElementById("dose").value;
+        const frequency = document.getElementById("frequency").value;
+        const painControl = document.getElementById("painControl").value;
+        const canSwallow = document.getElementById("canSwallow").value;
+        const halfTablets = document.getElementById("halfTablets").value;
+
+        if (!indication) {
+          alert("Please select an indication for buprenorphine.");
+          return false;
+        }
+        if (!formulation) {
+          alert("Please select the current buprenorphine formulation.");
+          return false;
+        }
+        if (!dose) {
+          alert("Please select the buprenorphine dose.");
+          return false;
+        }
+        if (!frequency) {
+          alert("Please select the administration frequency.");
+          return false;
+        }
+        if (!painControl) {
+          alert("Please select the current pain control status.");
+          return false;
+        }
+        if (canSwallow === "") {
+          alert("Please indicate if the patient can swallow medications.");
+          return false;
+        }
+        if (halfTablets === "") {
+          alert(
+            "Please indicate if partial tablet administration is feasible.",
+          );
+          return false;
         }
 
-        function handleIndicationChange() {
-            const indication = document.getElementById('indication').value;
-            const oudAlert = document.getElementById('oudAlert');
+        return true;
+      }
 
-            if (indication === 'oud') {
-                oudAlert.style.display = 'block';
-            } else {
-                oudAlert.style.display = 'none';
-            }
+      function generateRecommendation() {
+        if (!validateForm()) {
+          return;
         }
 
-        function validateForm() {
-            const indication = document.getElementById('indication').value;
-            const formulation = document.getElementById('formulation').value;
-            const dose = document.getElementById('dose').value;
-            const frequency = document.getElementById('frequency').value;
-            const painControl = document.getElementById('painControl').value;
-            const canSwallow = document.getElementById('canSwallow').value;
-            const halfTablets = document.getElementById('halfTablets').value;
+        const formulation = document.getElementById("formulation").value;
+        const dose = document.getElementById("dose").value;
+        const canSwallow = document.getElementById("canSwallow").value;
+        const halfTablets = document.getElementById("halfTablets").value;
 
-            if (!indication) {
-                alert('Please select an indication for buprenorphine.');
-                return false;
-            }
-            if (!formulation) {
-                alert('Please select the current buprenorphine formulation.');
-                return false;
-            }
-            if (!dose) {
-                alert('Please select the buprenorphine dose.');
-                return false;
-            }
-            if (!frequency) {
-                alert('Please select the administration frequency.');
-                return false;
-            }
-            if (!painControl) {
-                alert('Please select the current pain control status.');
-                return false;
-            }
-            if (canSwallow === '') {
-                alert('Please indicate if the patient can swallow medications.');
-                return false;
-            }
-            if (halfTablets === '') {
-                alert('Please indicate if partial tablet administration is feasible.');
-                return false;
-            }
+        let recommendation = "";
+        let formulation_type = "";
 
-            return true;
+        // Determine dose category for methadone recommendation
+        let isLowDose = false;
+
+        if (formulation === "butrans") {
+          const patchDose = parseInt(dose);
+          isLowDose = patchDose <= 10;
+          formulation_type = "Butrans patch";
+        } else if (formulation === "belbuca") {
+          const buccalDose = parseInt(dose);
+          isLowDose = buccalDose <= 150;
+          formulation_type = "Belbuca buccal film";
         }
 
-        function generateRecommendation() {
-            if (!validateForm()) {
-                return;
-            }
+        // Determine formulation preference
+        let formType = "";
+        if (canSwallow === "yes" && halfTablets === "yes") {
+          formType = "tablets (scored or compounded for splitting)";
+        } else {
+          formType = "oral concentrate solution";
+        }
 
-            const formulation = document.getElementById('formulation').value;
-            const dose = document.getElementById('dose').value;
-            const canSwallow = document.getElementById('canSwallow').value;
-            const halfTablets = document.getElementById('halfTablets').value;
-
-            let recommendation = '';
-            let formulation_type = '';
-
-            // Determine dose category for methadone recommendation
-            let isLowDose = false;
-
-            if (formulation === 'butrans') {
-                const patchDose = parseInt(dose);
-                isLowDose = patchDose <= 10;
-                formulation_type = 'Butrans patch';
-            } else if (formulation === 'belbuca') {
-                const buccalDose = parseInt(dose);
-                isLowDose = buccalDose <= 150;
-                formulation_type = 'Belbuca buccal film';
-            }
-
-            // Determine formulation preference
-            let formType = '';
-            if (canSwallow === 'yes' && halfTablets === 'yes') {
-                formType = 'tablets (scored or compounded for splitting)';
-            } else {
-                formType = 'oral concentrate solution';
-            }
-
-            // Generate recommendation based on dose
-            if (isLowDose) {
-                recommendation = `
+        // Generate recommendation based on dose
+        if (isLowDose) {
+          recommendation = `
                     <div class="recommendation-box">
                         <span class="recommendation-label">Recommended Methadone Dosing</span>
                         <span class="recommendation-text">Methadone 2.5 mg PO every 12 hours (Q12H)</span>
@@ -831,8 +1090,8 @@
                         <span class="recommendation-text">Methadone ${formType}</span>
                     </div>
                 `;
-            } else {
-                recommendation = `
+        } else {
+          recommendation = `
                     <div class="recommendation-box">
                         <span class="recommendation-label">Recommended Methadone Dosing</span>
                         <span class="recommendation-text">Methadone 2.5 mg PO every 8 hours (Q8H)</span>
@@ -842,10 +1101,10 @@
                         <span class="recommendation-text">Methadone ${formType}</span>
                     </div>
                 `;
-            }
+        }
 
-            // Add clinical considerations
-            recommendation += `
+        // Add clinical considerations
+        recommendation += `
                 <div class="clinical-note">
                     <strong>Critical Clinical Considerations:</strong>
                     <ul>
@@ -861,31 +1120,37 @@
                 </div>
             `;
 
-            document.getElementById('resultContent').innerHTML = recommendation;
-            document.getElementById('resultSection').style.display = 'block';
-            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        document.getElementById("resultContent").innerHTML = recommendation;
+        document.getElementById("resultSection").style.display = "block";
+        document
+          .getElementById("resultSection")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
-        function clearForm() {
-            document.getElementById('indication').value = '';
-            document.getElementById('formulation').value = '';
-            document.getElementById('dose').value = '';
-            document.getElementById('frequency').value = '';
-            document.getElementById('painControl').value = '';
-            document.getElementById('canSwallow').value = '';
-            document.getElementById('halfTablets').value = '';
-            document.getElementById('oudAlert').style.display = 'none';
-            document.getElementById('resultSection').style.display = 'none';
+      function clearForm() {
+        document.getElementById("indication").value = "";
+        document.getElementById("formulation").value = "";
+        document.getElementById("dose").value = "";
+        document.getElementById("frequency").value = "";
+        document.getElementById("painControl").value = "";
+        document.getElementById("canSwallow").value = "";
+        document.getElementById("halfTablets").value = "";
+        document.getElementById("oudAlert").style.display = "none";
+        document.getElementById("resultSection").style.display = "none";
 
-            // Clear allergy checkboxes
-            document.querySelectorAll('input[name="allergy"]').forEach(checkbox => {
-                checkbox.checked = false;
-            });
+        // Clear allergy checkboxes
+        document
+          .querySelectorAll('input[name="allergy"]')
+          .forEach((checkbox) => {
+            checkbox.checked = false;
+          });
 
-            // Reset dose and frequency dropdowns
-            document.getElementById('dose').innerHTML = '<option value="">Select dose (formulation-dependent)</option>';
-            document.getElementById('frequency').innerHTML = '<option value="">Select frequency (formulation-dependent)</option>';
-        }
+        // Reset dose and frequency dropdowns
+        document.getElementById("dose").innerHTML =
+          '<option value="">Select dose (formulation-dependent)</option>';
+        document.getElementById("frequency").innerHTML =
+          '<option value="">Select frequency (formulation-dependent)</option>';
+      }
     </script>
-</body>
+  </body>
 </html>

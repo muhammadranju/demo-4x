@@ -1,1242 +1,1602 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hospice Antibiotic Decision Tool</title>
-  <style>
-    :root {
-      --color-cream-50: rgba(252, 252, 249, 1);
-      --color-cream-100: rgba(255, 255, 253, 1);
-      --color-gray-200: rgba(245, 245, 245, 1);
-      --color-gray-300: rgba(167, 169, 169, 1);
-      --color-slate-500: rgba(98, 108, 113, 1);
-      --color-charcoal-700: rgba(31, 33, 33, 1);
-      --color-charcoal-800: rgba(38, 40, 40, 1);
-      --color-slate-900: rgba(19, 52, 59, 1);
-      --color-navy-900: rgba(15, 23, 42, 1);
-      --color-navy-800: rgba(30, 41, 59, 1);
-      --color-navy-700: rgba(51, 65, 85, 1);
-      --color-navy-600: rgba(71, 85, 105, 1);
-      --color-lightblue-300: rgba(125, 211, 252, 1);
-      --color-lightblue-400: rgba(56, 189, 248, 1);
-      --color-lightblue-500: rgba(14, 165, 233, 1);
-      --color-lightblue-600: rgba(2, 132, 199, 1);
-      --color-lightblue-700: rgba(3, 105, 161, 1);
-      --color-red-400: rgba(255, 84, 89, 1);
-      --color-red-500: rgba(192, 21, 47, 1);
-      --color-orange-400: rgba(230, 129, 97, 1);
-      --color-orange-500: rgba(168, 75, 47, 1);
-
-      --color-navy-600-rgb: 71, 85, 105;
-      --color-lightblue-500-rgb: 14, 165, 233;
-      --color-navy-900-rgb: 15, 23, 42;
-      --color-gray-400-rgb: 119, 124, 124;
-      --color-lightblue-300-rgb: 125, 211, 252;
-
-      --color-background: rgba(240, 248, 255, 1);
-      --color-surface: rgba(255, 255, 255, 1);
-      --color-text: var(--color-navy-900);
-      --color-text-secondary: var(--color-navy-600);
-      --color-primary: var(--color-lightblue-500);
-      --color-primary-hover: var(--color-lightblue-600);
-      --color-primary-active: var(--color-lightblue-700);
-      --color-secondary: rgba(var(--color-navy-600-rgb), 0.12);
-      --color-border: rgba(var(--color-navy-600-rgb), 0.2);
-      --color-card-border: rgba(var(--color-navy-600-rgb), 0.12);
-      --color-error: var(--color-red-500);
-      --color-warning: var(--color-orange-500);
-      --color-success: var(--color-lightblue-500);
-
-      --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --radius-base: 8px;
-      --radius-lg: 12px;
-      --space-8: 8px;
-      --space-12: 12px;
-      --space-16: 16px;
-      --space-20: 20px;
-      --space-24: 24px;
-    }
-
-    @media (prefers-color-scheme: dark) {
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospice Antibiotic Decision Tool</title>
+    <style>
       :root {
-        --color-background: var(--color-navy-900);
-        --color-surface: var(--color-navy-800);
-        --color-text: var(--color-gray-200);
-        --color-text-secondary: rgba(167, 169, 169, 0.7);
-        --color-primary: var(--color-lightblue-300);
-        --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
-        --color-border: rgba(var(--color-gray-400-rgb), 0.3);
-        --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
-        --color-error: var(--color-red-400);
-        --color-warning: var(--color-orange-400);
-        --color-success: var(--color-lightblue-300);
+        --color-cream-50: rgba(252, 252, 249, 1);
+        --color-cream-100: rgba(255, 255, 253, 1);
+        --color-gray-200: rgba(245, 245, 245, 1);
+        --color-gray-300: rgba(167, 169, 169, 1);
+        --color-slate-500: rgba(98, 108, 113, 1);
+        --color-charcoal-700: rgba(31, 33, 33, 1);
+        --color-charcoal-800: rgba(38, 40, 40, 1);
+        --color-slate-900: rgba(19, 52, 59, 1);
+        --color-navy-900: rgba(15, 23, 42, 1);
+        --color-navy-800: rgba(30, 41, 59, 1);
+        --color-navy-700: rgba(51, 65, 85, 1);
+        --color-navy-600: rgba(71, 85, 105, 1);
+        --color-lightblue-300: rgba(125, 211, 252, 1);
+        --color-lightblue-400: rgba(56, 189, 248, 1);
+        --color-lightblue-500: rgba(14, 165, 233, 1);
+        --color-lightblue-600: rgba(2, 132, 199, 1);
+        --color-lightblue-700: rgba(3, 105, 161, 1);
+        --color-red-400: rgba(255, 84, 89, 1);
+        --color-red-500: rgba(192, 21, 47, 1);
+        --color-orange-400: rgba(230, 129, 97, 1);
+        --color-orange-500: rgba(168, 75, 47, 1);
+
+        --color-navy-600-rgb: 71, 85, 105;
+        --color-lightblue-500-rgb: 14, 165, 233;
+        --color-navy-900-rgb: 15, 23, 42;
+        --color-gray-400-rgb: 119, 124, 124;
+        --color-lightblue-300-rgb: 125, 211, 252;
+
+        --color-background: rgba(240, 248, 255, 1);
+        --color-surface: rgba(255, 255, 255, 1);
+        --color-text: var(--color-navy-900);
+        --color-text-secondary: var(--color-navy-600);
+        --color-primary: var(--color-lightblue-500);
+        --color-primary-hover: var(--color-lightblue-600);
+        --color-primary-active: var(--color-lightblue-700);
+        --color-secondary: rgba(var(--color-navy-600-rgb), 0.12);
+        --color-border: rgba(var(--color-navy-600-rgb), 0.2);
+        --color-card-border: rgba(var(--color-navy-600-rgb), 0.12);
+        --color-error: var(--color-red-500);
+        --color-warning: var(--color-orange-500);
+        --color-success: var(--color-lightblue-500);
+
+        --font-family-base:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --radius-base: 8px;
+        --radius-lg: 12px;
+        --space-8: 8px;
+        --space-12: 12px;
+        --space-16: 16px;
+        --space-20: 20px;
+        --space-24: 24px;
       }
-    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color-background: var(--color-navy-900);
+          --color-surface: var(--color-navy-800);
+          --color-text: var(--color-gray-200);
+          --color-text-secondary: rgba(167, 169, 169, 0.7);
+          --color-primary: var(--color-lightblue-300);
+          --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+          --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+          --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+          --color-error: var(--color-red-400);
+          --color-warning: var(--color-orange-400);
+          --color-success: var(--color-lightblue-300);
+        }
+      }
 
-    body {
-      font-family: var(--font-family-base);
-      background-color: var(--color-background);
-      color: var(--color-text);
-      padding: var(--space-20);
-      line-height: 1.6;
-    }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+      body {
+        font-family: var(--font-family-base);
+        background-color: var(--color-background);
+        color: var(--color-text);
+        padding: var(--space-20);
+        line-height: 1.6;
+      }
 
-    h1 {
-      color: var(--color-text);
-      margin-bottom: var(--space-8);
-      font-size: 28px;
-    }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
 
-    .subtitle {
-      color: var(--color-text-secondary);
-      margin-bottom: var(--space-24);
-      font-size: 14px;
-    }
+      h1 {
+        color: var(--color-text);
+        margin-bottom: var(--space-8);
+        font-size: 28px;
+      }
 
-    .tabs {
-      display: flex;
-      gap: var(--space-8);
-      margin-bottom: var(--space-24);
-      flex-wrap: wrap;
-    }
+      .subtitle {
+        color: var(--color-text-secondary);
+        margin-bottom: var(--space-24);
+        font-size: 14px;
+      }
 
-    .tab {
-      padding: var(--space-12) var(--space-20);
-      background: var(--color-secondary);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-base);
-      cursor: pointer;
-      transition: all 0.2s;
-      font-size: 14px;
-      font-weight: 500;
-    }
+      .tabs {
+        display: flex;
+        gap: var(--space-8);
+        margin-bottom: var(--space-24);
+        flex-wrap: wrap;
+      }
 
-    .tab:hover {
-      background: var(--color-primary);
-      color: #fff;
-    }
+      .tab {
+        padding: var(--space-12) var(--space-20);
+        background: var(--color-secondary);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-base);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 14px;
+        font-weight: 500;
+      }
 
-    .tab.active {
-      background: var(--color-primary);
-      color: #fff;
-      border-color: var(--color-primary);
-    }
+      .tab:hover {
+        background: var(--color-primary);
+        color: #fff;
+      }
 
-    .tab-content {
-      display: none;
-    }
+      .tab.active {
+        background: var(--color-primary);
+        color: #fff;
+        border-color: var(--color-primary);
+      }
 
-    .tab-content.active {
-      display: block;
-    }
+      .tab-content {
+        display: none;
+      }
 
-    .card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-card-border);
-      border-radius: var(--radius-lg);
-      padding: var(--space-24);
-      margin-bottom: var(--space-20);
-    }
+      .tab-content.active {
+        display: block;
+      }
 
-    .card h2 {
-      font-size: 20px;
-      margin-bottom: var(--space-16);
-      color: var(--color-text);
-    }
+      .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-card-border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        margin-bottom: var(--space-20);
+      }
 
-    .card h3 {
-      font-size: 16px;
-      margin-bottom: var(--space-12);
-      margin-top: var(--space-20);
-      color: var(--color-text);
-    }
+      .card h2 {
+        font-size: 20px;
+        margin-bottom: var(--space-16);
+        color: var(--color-text);
+      }
 
-    .form-group {
-      margin-bottom: var(--space-16);
-    }
+      .card h3 {
+        font-size: 16px;
+        margin-bottom: var(--space-12);
+        margin-top: var(--space-20);
+        color: var(--color-text);
+      }
 
-    label {
-      display: block;
-      margin-bottom: var(--space-8);
-      font-weight: 500;
-      font-size: 14px;
-      color: var(--color-text);
-    }
+      .form-group {
+        margin-bottom: var(--space-16);
+      }
 
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: var(--space-12);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-base);
-      background: var(--color-background);
-      color: var(--color-text);
-      font-size: 14px;
-      font-family: var(--font-family-base);
-    }
+      label {
+        display: block;
+        margin-bottom: var(--space-8);
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--color-text);
+      }
 
-    textarea {
-      min-height: 80px;
-      resize: vertical;
-    }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: var(--space-12);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-base);
+        background: var(--color-background);
+        color: var(--color-text);
+        font-size: 14px;
+        font-family: var(--font-family-base);
+      }
 
-    .checkbox-group {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--space-12);
-      margin-top: var(--space-8);
-    }
+      textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
 
-    /* Single-column layout for Recently Trialed Antibiotics only */
-    [data-recent-group].checkbox-group {
-      grid-template-columns: 1fr;
-    }
+      .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-12);
+        margin-top: var(--space-8);
+      }
 
-    .checkbox-item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-8);
-    }
-
-    .checkbox-item input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
-
-    .checkbox-item label {
-      margin: 0;
-      font-weight: 400;
-    }
-
-    .btn {
-      padding: var(--space-12) var(--space-24);
-      background: var(--color-primary);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-base);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.2s;
-    }
-
-    .btn:hover {
-      background: var(--color-primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--color-secondary);
-      color: var(--color-text);
-      border: 1px solid var(--color-border);
-      margin-left: var(--space-8);
-    }
-
-    .btn-secondary:hover {
-      background: var(--color-border);
-    }
-
-    .recommendation-box {
-      background: var(--color-surface);
-      border: 2px solid var(--color-primary);
-      border-radius: var(--radius-lg);
-      padding: var(--space-24);
-      margin-top: var(--space-24);
-    }
-
-    .recommendation-box h2 {
-      color: var(--color-primary);
-      margin-bottom: var(--space-16);
-      font-size: 22px;
-    }
-
-    .rec-item {
-      margin-bottom: var(--space-16);
-      padding-bottom: var(--space-16);
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .rec-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-      margin-bottom: 0;
-    }
-
-    .rec-label {
-      font-weight: 600;
-      color: var(--color-text);
-      font-size: 14px;
-    }
-
-    .rec-value {
-      margin-top: var(--space-8);
-      font-size: 15px;
-      color: var(--color-text);
-      white-space: pre-wrap;
-    }
-
-    .warning-box {
-      background: rgba(168, 75, 47, 0.1);
-      border-left: 4px solid var(--color-warning);
-      padding: var(--space-16);
-      margin: var(--space-16) 0;
-      border-radius: var(--radius-base);
-    }
-
-    .info-text {
-      font-size: 13px;
-      color: var(--color-text-secondary);
-      font-style: italic;
-      margin-top: var(--space-8);
-    }
-
-    .button-group {
-      display: flex;
-      gap: var(--space-8);
-      margin-top: var(--space-20);
-      flex-wrap: wrap;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-16);
-    }
-
-    @media (max-width: 768px) {
-      .row {
+      /* Single-column layout for Recently Trialed Antibiotics only */
+      [data-recent-group].checkbox-group {
         grid-template-columns: 1fr;
       }
-    }
 
-    .small-chat {
-      margin-top: 16px;
-      border-top: 1px solid var(--color-border);
-      padding-top: 12px;
-    }
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+      }
 
-    .small-chat-label {
-      font-weight: 600;
-      font-size: 13px;
-      margin-bottom: 6px;
-    }
+      .checkbox-item input[type="checkbox"] {
+        width: auto;
+        margin: 0;
+      }
 
-    .small-chat-select {
-      margin-bottom: 8px;
-    }
+      .checkbox-item label {
+        margin: 0;
+        font-weight: 400;
+      }
 
-    .small-chat-response {
-      font-size: 13px;
-      color: var(--color-text-secondary);
-      margin-top: 4px;
-      white-space: pre-wrap;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>Hospice Antibiotic Decision Tool</h1>
-    <p class="subtitle">Clinical decision support for antibiotic therapy in hospice patients.</p>
+      .btn {
+        padding: var(--space-12) var(--space-24);
+        background: var(--color-primary);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-base);
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background 0.2s;
+      }
 
-    <div class="tabs">
-      <div class="tab active" data-tab="uti">Urinary Tract Infection</div>
-      <div class="tab" data-tab="pneumonia">Pneumonia / Respiratory</div>
-      <div class="tab" data-tab="skin">Skin &amp; Soft Tissue</div>
-      <div class="tab" data-tab="sepsis">Sepsis / Bacteremia</div>
-    </div>
+      .btn:hover {
+        background: var(--color-primary-hover);
+      }
 
-    <!-- UTI TAB -->
-    <div class="tab-content active" id="uti">
-      <div class="card">
-        <h2>Urinary Tract Infection Assessment</h2>
+      .btn-secondary {
+        background: var(--color-secondary);
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        margin-left: var(--space-8);
+      }
 
-        <div class="form-group">
-          <label>Patient Prognosis</label>
-          <select id="uti-prognosis">
-            <option value="">Select prognosis...</option>
-            <option value="days">Days (0–7 days)</option>
-            <option value="weeks">Weeks (1–4 weeks)</option>
-            <option value="months">Months or longer</option>
-          </select>
-          <p class="info-text">Consider estimated life expectancy vs treatment duration.</p>
-        </div>
+      .btn-secondary:hover {
+        background: var(--color-border);
+      }
 
-        <div class="form-group">
-          <label>Presenting Symptoms</label>
+      .recommendation-box {
+        background: var(--color-surface);
+        border: 2px solid var(--color-primary);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        margin-top: var(--space-24);
+      }
+
+      .recommendation-box h2 {
+        color: var(--color-primary);
+        margin-bottom: var(--space-16);
+        font-size: 22px;
+      }
+
+      .rec-item {
+        margin-bottom: var(--space-16);
+        padding-bottom: var(--space-16);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .rec-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+      }
+
+      .rec-label {
+        font-weight: 600;
+        color: var(--color-text);
+        font-size: 14px;
+      }
+
+      .rec-value {
+        margin-top: var(--space-8);
+        font-size: 15px;
+        color: var(--color-text);
+        white-space: pre-wrap;
+      }
+
+      .warning-box {
+        background: rgba(168, 75, 47, 0.1);
+        border-left: 4px solid var(--color-warning);
+        padding: var(--space-16);
+        margin: var(--space-16) 0;
+        border-radius: var(--radius-base);
+      }
+
+      .info-text {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        font-style: italic;
+        margin-top: var(--space-8);
+      }
+
+      .button-group {
+        display: flex;
+        gap: var(--space-8);
+        margin-top: var(--space-20);
+        flex-wrap: wrap;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-16);
+      }
+
+      @media (max-width: 768px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .small-chat {
+        margin-top: 16px;
+        border-top: 1px solid var(--color-border);
+        padding-top: 12px;
+      }
+
+      .small-chat-label {
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+
+      .small-chat-select {
+        margin-bottom: 8px;
+      }
+
+      .small-chat-response {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        margin-top: 4px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header style="padding: 20px; background: #f5f5f5">
+        <ul style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 10px">
+            <a
+              href="/index.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Medication Crush/Open Reference Tool
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="/2.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Buprenorphine Decision Tool for Hospice
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="/3.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Antibiotic Decision Tool
+            </a>
+          </li>
+
+          <li>
+            <a
+              href="/4.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Anticoagulation Deprescribing Tool
+            </a>
+          </li>
+        </ul>
+      </header>
+      <h1>Hospice Antibiotic Decision Tool</h1>
+      <p class="subtitle">
+        Clinical decision support for antibiotic therapy in hospice patients.
+      </p>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="uti">Urinary Tract Infection</div>
+        <div class="tab" data-tab="pneumonia">Pneumonia / Respiratory</div>
+        <div class="tab" data-tab="skin">Skin &amp; Soft Tissue</div>
+        <div class="tab" data-tab="sepsis">Sepsis / Bacteremia</div>
+      </div>
+
+      <!-- UTI TAB -->
+      <div class="tab-content active" id="uti">
+        <div class="card">
+          <h2>Urinary Tract Infection Assessment</h2>
+
+          <div class="form-group">
+            <label>Patient Prognosis</label>
+            <select id="uti-prognosis">
+              <option value="">Select prognosis...</option>
+              <option value="days">Days (0–7 days)</option>
+              <option value="weeks">Weeks (1–4 weeks)</option>
+              <option value="months">Months or longer</option>
+            </select>
+            <p class="info-text">
+              Consider estimated life expectancy vs treatment duration.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label>Presenting Symptoms</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-dysuria" value="dysuria" />
+                <label for="uti-dysuria">Dysuria</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-frequency" value="frequency" />
+                <label for="uti-frequency">Frequency / Urgency</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-hematuria" value="hematuria" />
+                <label for="uti-hematuria">Hematuria</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-suprapubic" value="suprapubic" />
+                <label for="uti-suprapubic">Suprapubic pain</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-fever" value="fever" />
+                <label for="uti-fever">Fever &gt;100.4°F</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-altered" value="altered" />
+                <label for="uti-altered">Altered mental status</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Goals of Care</label>
+            <select id="uti-goals">
+              <option value="">Select goals...</option>
+              <option value="comfort">Comfort-focused only</option>
+              <option value="symptom">Symptom management</option>
+              <option value="life">Life prolongation with comfort</option>
+            </select>
+          </div>
+
+          <!-- Recently Trialed Antibiotics as checkboxes -->
+          <div class="form-group">
+            <label>Recently Trialed Antibiotics</label>
+            <p class="info-text">
+              Select any antibiotic the patient has been unsuccessfully trialed
+              on for this infection. The tool will avoid recommending these
+              agents.
+            </p>
+            <div class="checkbox-group" data-recent-group="uti-recent">
+              <div class="checkbox-item">
+                <input type="checkbox" id="uti-recent-none" value="none" />
+                <label for="uti-recent-none">NONE</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-bactrim"
+                  value="bactrim"
+                />
+                <label for="uti-recent-bactrim"
+                  >Trimethoprim–sulfamethoxazole (Bactrim)</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-nitrofurantoin"
+                  value="nitrofurantoin"
+                />
+                <label for="uti-recent-nitrofurantoin"
+                  >Nitrofurantoin (Macrobid)</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-ciprofloxacin"
+                  value="ciprofloxacin"
+                />
+                <label for="uti-recent-ciprofloxacin">Ciprofloxacin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-levofloxacin"
+                  value="levofloxacin"
+                />
+                <label for="uti-recent-levofloxacin">Levofloxacin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-cephalexin"
+                  value="cephalexin"
+                />
+                <label for="uti-recent-cephalexin">Cephalexin (Keflex)</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-augmentin"
+                  value="augmentin"
+                />
+                <label for="uti-recent-augmentin"
+                  >Amoxicillin–clavulanate (Augmentin)</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-ceftriaxone"
+                  value="ceftriaxone"
+                />
+                <label for="uti-recent-ceftriaxone">Ceftriaxone</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-piptazo"
+                  value="piptazo"
+                />
+                <label for="uti-recent-piptazo">Piperacillin–tazobactam</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="uti-recent-cefepime"
+                  value="cefepime"
+                />
+                <label for="uti-recent-cefepime">Cefepime</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-box">
+            <strong>Evidence Notes</strong>
+            UTIs show 60–92% symptomatic response to antibiotics in hospice
+            populations. Consider non-antibiotic symptom management (e.g.,
+            phenazopyridine, fluids if appropriate) when goals are
+            comfort-focused.
+          </div>
+
+          <h3>If Proceeding with Treatment</h3>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Patient Age</label>
+              <input type="number" id="uti-age" placeholder="Years" />
+            </div>
+            <div class="form-group">
+              <label>Patient Weight</label>
+              <input type="number" id="uti-weight" placeholder="kg" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Creatinine Clearance (CrCl)</label>
+              <select id="uti-crcl">
+                <option value="">Select CrCl range...</option>
+                <option value="normal">&gt;60 mL/min (Normal)</option>
+                <option value="mild">30–60 mL/min (Mild impairment)</option>
+                <option value="moderate">
+                  15–30 mL/min (Moderate impairment)
+                </option>
+                <option value="severe">
+                  &lt;15 mL/min (Severe impairment)
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sex</label>
+              <select id="uti-sex">
+                <option value="">Select...</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Route Preference</label>
+              <select id="uti-route">
+                <option value="po">Oral (PO)</option>
+                <option value="iv">Intravenous (IV)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Catheter Present</label>
+              <select id="uti-catheter">
+                <option value="no">No catheter</option>
+                <option value="yes">
+                  Indwelling catheter (Foley/suprapubic)
+                </option>
+              </select>
+              <p class="info-text">
+                Catheter-associated UTIs may require pseudomonal coverage.
+              </p>
+            </div>
+          </div>
+
+          <h3>Antibiotic Allergies / Adverse Reactions</h3>
           <div class="checkbox-group">
             <div class="checkbox-item">
-              <input type="checkbox" id="uti-dysuria" value="dysuria" />
-              <label for="uti-dysuria">Dysuria</label>
+              <input
+                type="checkbox"
+                id="uti-allergy-penicillin"
+                value="penicillin"
+              />
+              <label for="uti-allergy-penicillin">Penicillins</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="uti-frequency" value="frequency" />
-              <label for="uti-frequency">Frequency / Urgency</label>
+              <input
+                type="checkbox"
+                id="uti-allergy-cephalosporin"
+                value="cephalosporin"
+              />
+              <label for="uti-allergy-cephalosporin">Cephalosporins</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="uti-hematuria" value="hematuria" />
-              <label for="uti-hematuria">Hematuria</label>
+              <input
+                type="checkbox"
+                id="uti-allergy-fluoroquinolone"
+                value="fluoroquinolone"
+              />
+              <label for="uti-allergy-fluoroquinolone">Fluoroquinolones</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="uti-suprapubic" value="suprapubic" />
-              <label for="uti-suprapubic">Suprapubic pain</label>
+              <input type="checkbox" id="uti-allergy-sulfa" value="sulfa" />
+              <label for="uti-allergy-sulfa">Sulfonamides (Bactrim)</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="uti-fever" value="fever" />
-              <label for="uti-fever">Fever &gt;100.4°F</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-altered" value="altered" />
-              <label for="uti-altered">Altered mental status</label>
+              <input
+                type="checkbox"
+                id="uti-allergy-nitrofurantoin"
+                value="nitrofurantoin"
+              />
+              <label for="uti-allergy-nitrofurantoin">Nitrofurantoin</label>
             </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Goals of Care</label>
-          <select id="uti-goals">
-            <option value="">Select goals...</option>
-            <option value="comfort">Comfort-focused only</option>
-            <option value="symptom">Symptom management</option>
-            <option value="life">Life prolongation with comfort</option>
-          </select>
-        </div>
-
-        <!-- Recently Trialed Antibiotics as checkboxes -->
-        <div class="form-group">
-          <label>Recently Trialed Antibiotics</label>
-          <p class="info-text">
-            Select any antibiotic the patient has been unsuccessfully trialed on for this infection. The tool will avoid
-            recommending these agents.
-          </p>
-          <div class="checkbox-group" data-recent-group="uti-recent">
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-none" value="none" />
-              <label for="uti-recent-none">NONE</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-bactrim" value="bactrim" />
-              <label for="uti-recent-bactrim">Trimethoprim–sulfamethoxazole (Bactrim)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-nitrofurantoin" value="nitrofurantoin" />
-              <label for="uti-recent-nitrofurantoin">Nitrofurantoin (Macrobid)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-ciprofloxacin" value="ciprofloxacin" />
-              <label for="uti-recent-ciprofloxacin">Ciprofloxacin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-levofloxacin" value="levofloxacin" />
-              <label for="uti-recent-levofloxacin">Levofloxacin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-cephalexin" value="cephalexin" />
-              <label for="uti-recent-cephalexin">Cephalexin (Keflex)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-augmentin" value="augmentin" />
-              <label for="uti-recent-augmentin">Amoxicillin–clavulanate (Augmentin)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-ceftriaxone" value="ceftriaxone" />
-              <label for="uti-recent-ceftriaxone">Ceftriaxone</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-piptazo" value="piptazo" />
-              <label for="uti-recent-piptazo">Piperacillin–tazobactam</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="uti-recent-cefepime" value="cefepime" />
-              <label for="uti-recent-cefepime">Cefepime</label>
-            </div>
+          <div class="button-group">
+            <button class="btn" onclick="generateUTIRecommendation()">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('uti')">
+              Reset
+            </button>
+            <button class="btn btn-secondary" onclick="copyEMRNote('uti')">
+              Documentation for EMR
+            </button>
           </div>
+
+          <div id="uti-recommendation" class="recommendation-box hidden"></div>
         </div>
+      </div>
 
-        <div class="warning-box">
-          <strong>Evidence Notes</strong>
-          UTIs show 60–92% symptomatic response to antibiotics in hospice populations. Consider non-antibiotic symptom
-          management (e.g., phenazopyridine, fluids if appropriate) when goals are comfort-focused.
-        </div>
+      <!-- PNEUMONIA TAB -->
+      <div class="tab-content" id="pneumonia">
+        <div class="card">
+          <h2>Pneumonia / Respiratory Infection Assessment</h2>
 
-        <h3>If Proceeding with Treatment</h3>
-
-        <div class="row">
           <div class="form-group">
-            <label>Patient Age</label>
-            <input type="number" id="uti-age" placeholder="Years" />
-          </div>
-          <div class="form-group">
-            <label>Patient Weight</label>
-            <input type="number" id="uti-weight" placeholder="kg" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="form-group">
-            <label>Creatinine Clearance (CrCl)</label>
-            <select id="uti-crcl">
-              <option value="">Select CrCl range...</option>
-              <option value="normal">&gt;60 mL/min (Normal)</option>
-              <option value="mild">30–60 mL/min (Mild impairment)</option>
-              <option value="moderate">15–30 mL/min (Moderate impairment)</option>
-              <option value="severe">&lt;15 mL/min (Severe impairment)</option>
+            <label>Patient Prognosis</label>
+            <select id="pna-prognosis">
+              <option value="">Select prognosis...</option>
+              <option value="days">Days (0–7 days)</option>
+              <option value="weeks">Weeks (1–4 weeks)</option>
+              <option value="months">Months or longer</option>
             </select>
           </div>
+
           <div class="form-group">
-            <label>Sex</label>
-            <select id="uti-sex">
-              <option value="">Select...</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
+            <label>Presenting Symptoms</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-cough" value="cough" />
+                <label for="pna-cough">Cough</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-sputum" value="sputum" />
+                <label for="pna-sputum">Productive sputum</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-dyspnea" value="dyspnea" />
+                <label for="pna-dyspnea">Dyspnea / SOB</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-fever" value="fever" />
+                <label for="pna-fever">Fever &gt;100.4°F</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-crackles" value="crackles" />
+                <label for="pna-crackles">Rales / crackles</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-hypoxia" value="hypoxia" />
+                <label for="pna-hypoxia">Hypoxia (O₂ sat &lt;90%)</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Goals of Care</label>
+            <select id="pna-goals">
+              <option value="">Select goals...</option>
+              <option value="comfort">Comfort-focused only</option>
+              <option value="symptom">Symptom management</option>
+              <option value="life">Life prolongation with comfort</option>
             </select>
           </div>
-        </div>
 
-        <div class="row">
+          <!-- Recently Trialed Antibiotics as checkboxes -->
+          <div class="form-group">
+            <label>Recently Trialed Antibiotics</label>
+            <p class="info-text">
+              Select any antibiotic the patient has been unsuccessfully trialed
+              on for this infection. The tool will avoid recommending these
+              agents.
+            </p>
+            <div class="checkbox-group" data-recent-group="pna-recent">
+              <div class="checkbox-item">
+                <input type="checkbox" id="pna-recent-none" value="none" />
+                <label for="pna-recent-none">NONE</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-azithromycin"
+                  value="azithromycin"
+                />
+                <label for="pna-recent-azithromycin">Azithromycin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-doxycycline"
+                  value="doxycycline"
+                />
+                <label for="pna-recent-doxycycline">Doxycycline</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-amoxicillin"
+                  value="amoxicillin"
+                />
+                <label for="pna-recent-amoxicillin">Amoxicillin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-augmentin"
+                  value="augmentin"
+                />
+                <label for="pna-recent-augmentin"
+                  >Amoxicillin–clavulanate (Augmentin)</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-levofloxacin"
+                  value="levofloxacin"
+                />
+                <label for="pna-recent-levofloxacin">Levofloxacin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-ceftriaxone"
+                  value="ceftriaxone"
+                />
+                <label for="pna-recent-ceftriaxone">Ceftriaxone</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="pna-recent-amp-sulbactam"
+                  value="amp-sulbactam"
+                />
+                <label for="pna-recent-amp-sulbactam"
+                  >Ampicillin–sulbactam</label
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-box">
+            <strong>Evidence Notes</strong>
+            Pneumonia shows limited symptomatic response (0–53%) to antibiotics
+            when prognosis is days to short weeks. Consider non-antibiotic
+            symptom management (opioids for dyspnea, antipyretics, oxygen,
+            anticholinergics for secretions).
+          </div>
+
+          <h3>If Proceeding with Treatment</h3>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Patient Age</label>
+              <input type="number" id="pna-age" placeholder="Years" />
+            </div>
+            <div class="form-group">
+              <label>Patient Weight</label>
+              <input type="number" id="pna-weight" placeholder="kg" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Creatinine Clearance (CrCl)</label>
+              <select id="pna-crcl">
+                <option value="">Select CrCl range...</option>
+                <option value="normal">&gt;60 mL/min (Normal)</option>
+                <option value="mild">30–60 mL/min (Mild impairment)</option>
+                <option value="moderate">
+                  15–30 mL/min (Moderate impairment)
+                </option>
+                <option value="severe">
+                  &lt;15 mL/min (Severe impairment)
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Aspiration Risk</label>
+              <select id="pna-aspiration">
+                <option value="no">No aspiration risk</option>
+                <option value="yes">Aspiration suspected</option>
+              </select>
+            </div>
+          </div>
+
           <div class="form-group">
             <label>Route Preference</label>
-            <select id="uti-route">
+            <select id="pna-route">
               <option value="po">Oral (PO)</option>
               <option value="iv">Intravenous (IV)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Catheter Present</label>
-            <select id="uti-catheter">
-              <option value="no">No catheter</option>
-              <option value="yes">Indwelling catheter (Foley/suprapubic)</option>
-            </select>
-            <p class="info-text">Catheter-associated UTIs may require pseudomonal coverage.</p>
-          </div>
-        </div>
 
-        <h3>Antibiotic Allergies / Adverse Reactions</h3>
-        <div class="checkbox-group">
-          <div class="checkbox-item">
-            <input type="checkbox" id="uti-allergy-penicillin" value="penicillin" />
-            <label for="uti-allergy-penicillin">Penicillins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="uti-allergy-cephalosporin" value="cephalosporin" />
-            <label for="uti-allergy-cephalosporin">Cephalosporins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="uti-allergy-fluoroquinolone" value="fluoroquinolone" />
-            <label for="uti-allergy-fluoroquinolone">Fluoroquinolones</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="uti-allergy-sulfa" value="sulfa" />
-            <label for="uti-allergy-sulfa">Sulfonamides (Bactrim)</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="uti-allergy-nitrofurantoin" value="nitrofurantoin" />
-            <label for="uti-allergy-nitrofurantoin">Nitrofurantoin</label>
-          </div>
-        </div>
-
-        <div class="button-group">
-          <button class="btn" onclick="generateUTIRecommendation()">Generate Recommendation</button>
-          <button class="btn btn-secondary" onclick="resetForm('uti')">Reset</button>
-          <button class="btn btn-secondary" onclick="copyEMRNote('uti')">Documentation for EMR</button>
-        </div>
-
-        <div id="uti-recommendation" class="recommendation-box hidden"></div>
-      </div>
-    </div>
-
-    <!-- PNEUMONIA TAB -->
-    <div class="tab-content" id="pneumonia">
-      <div class="card">
-        <h2>Pneumonia / Respiratory Infection Assessment</h2>
-
-        <div class="form-group">
-          <label>Patient Prognosis</label>
-          <select id="pna-prognosis">
-            <option value="">Select prognosis...</option>
-            <option value="days">Days (0–7 days)</option>
-            <option value="weeks">Weeks (1–4 weeks)</option>
-            <option value="months">Months or longer</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Presenting Symptoms</label>
+          <h3>Antibiotic Allergies / Adverse Reactions</h3>
           <div class="checkbox-group">
             <div class="checkbox-item">
-              <input type="checkbox" id="pna-cough" value="cough" />
-              <label for="pna-cough">Cough</label>
+              <input
+                type="checkbox"
+                id="pna-allergy-penicillin"
+                value="penicillin"
+              />
+              <label for="pna-allergy-penicillin">Penicillins</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="pna-sputum" value="sputum" />
-              <label for="pna-sputum">Productive sputum</label>
+              <input
+                type="checkbox"
+                id="pna-allergy-cephalosporin"
+                value="cephalosporin"
+              />
+              <label for="pna-allergy-cephalosporin">Cephalosporins</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="pna-dyspnea" value="dyspnea" />
-              <label for="pna-dyspnea">Dyspnea / SOB</label>
+              <input
+                type="checkbox"
+                id="pna-allergy-fluoroquinolone"
+                value="fluoroquinolone"
+              />
+              <label for="pna-allergy-fluoroquinolone">Fluoroquinolones</label>
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="pna-fever" value="fever" />
-              <label for="pna-fever">Fever &gt;100.4°F</label>
+              <input
+                type="checkbox"
+                id="pna-allergy-macrolide"
+                value="macrolide"
+              />
+              <label for="pna-allergy-macrolide"
+                >Macrolides (Azithromycin)</label
+              >
             </div>
             <div class="checkbox-item">
-              <input type="checkbox" id="pna-crackles" value="crackles" />
-              <label for="pna-crackles">Rales / crackles</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-hypoxia" value="hypoxia" />
-              <label for="pna-hypoxia">Hypoxia (O₂ sat &lt;90%)</label>
+              <input
+                type="checkbox"
+                id="pna-allergy-tetracycline"
+                value="tetracycline"
+              />
+              <label for="pna-allergy-tetracycline">Tetracyclines</label>
             </div>
           </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generatePneumoniaRecommendation()">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('pneumonia')">
+              Reset
+            </button>
+            <button
+              class="btn btn-secondary"
+              onclick="copyEMRNote('pneumonia')"
+            >
+              Documentation for EMR
+            </button>
+          </div>
+
+          <div id="pna-recommendation" class="recommendation-box hidden"></div>
         </div>
-
-        <div class="form-group">
-          <label>Goals of Care</label>
-          <select id="pna-goals">
-            <option value="">Select goals...</option>
-            <option value="comfort">Comfort-focused only</option>
-            <option value="symptom">Symptom management</option>
-            <option value="life">Life prolongation with comfort</option>
-          </select>
-        </div>
-
-        <!-- Recently Trialed Antibiotics as checkboxes -->
-        <div class="form-group">
-          <label>Recently Trialed Antibiotics</label>
-          <p class="info-text">
-            Select any antibiotic the patient has been unsuccessfully trialed on for this infection. The tool will avoid
-            recommending these agents.
-          </p>
-          <div class="checkbox-group" data-recent-group="pna-recent">
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-none" value="none" />
-              <label for="pna-recent-none">NONE</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-azithromycin" value="azithromycin" />
-              <label for="pna-recent-azithromycin">Azithromycin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-doxycycline" value="doxycycline" />
-              <label for="pna-recent-doxycycline">Doxycycline</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-amoxicillin" value="amoxicillin" />
-              <label for="pna-recent-amoxicillin">Amoxicillin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-augmentin" value="augmentin" />
-              <label for="pna-recent-augmentin">Amoxicillin–clavulanate (Augmentin)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-levofloxacin" value="levofloxacin" />
-              <label for="pna-recent-levofloxacin">Levofloxacin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-ceftriaxone" value="ceftriaxone" />
-              <label for="pna-recent-ceftriaxone">Ceftriaxone</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="pna-recent-amp-sulbactam" value="amp-sulbactam" />
-              <label for="pna-recent-amp-sulbactam">Ampicillin–sulbactam</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="warning-box">
-          <strong>Evidence Notes</strong>
-          Pneumonia shows limited symptomatic response (0–53%) to antibiotics when prognosis is days to short weeks.
-          Consider non-antibiotic symptom management (opioids for dyspnea, antipyretics, oxygen, anticholinergics for
-          secretions).
-        </div>
-
-        <h3>If Proceeding with Treatment</h3>
-
-        <div class="row">
-          <div class="form-group">
-            <label>Patient Age</label>
-            <input type="number" id="pna-age" placeholder="Years" />
-          </div>
-          <div class="form-group">
-            <label>Patient Weight</label>
-            <input type="number" id="pna-weight" placeholder="kg" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="form-group">
-            <label>Creatinine Clearance (CrCl)</label>
-            <select id="pna-crcl">
-              <option value="">Select CrCl range...</option>
-              <option value="normal">&gt;60 mL/min (Normal)</option>
-              <option value="mild">30–60 mL/min (Mild impairment)</option>
-              <option value="moderate">15–30 mL/min (Moderate impairment)</option>
-              <option value="severe">&lt;15 mL/min (Severe impairment)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Aspiration Risk</label>
-            <select id="pna-aspiration">
-              <option value="no">No aspiration risk</option>
-              <option value="yes">Aspiration suspected</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Route Preference</label>
-          <select id="pna-route">
-            <option value="po">Oral (PO)</option>
-            <option value="iv">Intravenous (IV)</option>
-          </select>
-        </div>
-
-        <h3>Antibiotic Allergies / Adverse Reactions</h3>
-        <div class="checkbox-group">
-          <div class="checkbox-item">
-            <input type="checkbox" id="pna-allergy-penicillin" value="penicillin" />
-            <label for="pna-allergy-penicillin">Penicillins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="pna-allergy-cephalosporin" value="cephalosporin" />
-            <label for="pna-allergy-cephalosporin">Cephalosporins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="pna-allergy-fluoroquinolone" value="fluoroquinolone" />
-            <label for="pna-allergy-fluoroquinolone">Fluoroquinolones</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="pna-allergy-macrolide" value="macrolide" />
-            <label for="pna-allergy-macrolide">Macrolides (Azithromycin)</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="pna-allergy-tetracycline" value="tetracycline" />
-            <label for="pna-allergy-tetracycline">Tetracyclines</label>
-          </div>
-        </div>
-
-        <div class="button-group">
-          <button class="btn" onclick="generatePneumoniaRecommendation()">Generate Recommendation</button>
-          <button class="btn btn-secondary" onclick="resetForm('pneumonia')">Reset</button>
-          <button class="btn btn-secondary" onclick="copyEMRNote('pneumonia')">Documentation for EMR</button>
-        </div>
-
-        <div id="pna-recommendation" class="recommendation-box hidden"></div>
       </div>
-    </div>
 
-    <!-- SKIN / SSTI TAB -->
-    <div class="tab-content" id="skin">
-      <div class="card">
-        <h2>Skin &amp; Soft Tissue Infection Assessment</h2>
+      <!-- SKIN / SSTI TAB -->
+      <div class="tab-content" id="skin">
+        <div class="card">
+          <h2>Skin &amp; Soft Tissue Infection Assessment</h2>
 
-        <div class="form-group">
-          <label>Patient Prognosis</label>
-          <select id="ssti-prognosis">
-            <option value="">Select prognosis...</option>
-            <option value="days">Days (0–7 days)</option>
-            <option value="weeks">Weeks (1–4 weeks)</option>
-            <option value="months">Months or longer</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Infection Type</label>
-          <select id="ssti-type">
-            <option value="">Select type...</option>
-            <option value="cellulitis">Cellulitis</option>
-            <option value="wound">Wound infection</option>
-            <option value="pressure">Pressure ulcer (stage III/IV)</option>
-            <option value="abscess">Abscess</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Presenting Signs / Symptoms</label>
-          <div class="checkbox-group">
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-erythema" value="erythema" />
-              <label for="ssti-erythema">Erythema</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-warmth" value="warmth" />
-              <label for="ssti-warmth">Warmth</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-swelling" value="swelling" />
-              <label for="ssti-swelling">Swelling</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-purulence" value="purulence" />
-              <label for="ssti-purulence">Purulent drainage</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-pain" value="pain" />
-              <label for="ssti-pain">Pain at site</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-fever" value="fever" />
-              <label for="ssti-fever">Fever</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Goals of Care</label>
-          <select id="ssti-goals">
-            <option value="">Select goals...</option>
-            <option value="comfort">Comfort-focused only</option>
-            <option value="symptom">Symptom management</option>
-            <option value="life">Life prolongation with comfort</option>
-          </select>
-        </div>
-
-        <!-- Recently Trialed Antibiotics as checkboxes -->
-        <div class="form-group">
-          <label>Recently Trialed Antibiotics</label>
-          <p class="info-text">
-            Select any antibiotic the patient has been unsuccessfully trialed on for this infection. The tool will avoid
-            recommending these agents.
-          </p>
-          <div class="checkbox-group" data-recent-group="ssti-recent">
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-none" value="none" />
-              <label for="ssti-recent-none">NONE</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-cephalexin" value="cephalexin" />
-              <label for="ssti-recent-cephalexin">Cephalexin (Keflex)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-augmentin" value="augmentin" />
-              <label for="ssti-recent-augmentin">Amoxicillin–clavulanate (Augmentin)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-doxycycline" value="doxycycline" />
-              <label for="ssti-recent-doxycycline">Doxycycline</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-clindamycin" value="clindamycin" />
-              <label for="ssti-recent-clindamycin">Clindamycin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-bactrim" value="bactrim" />
-              <label for="ssti-recent-bactrim">Trimethoprim–sulfamethoxazole (Bactrim)</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-vancomycin" value="vancomycin" />
-              <label for="ssti-recent-vancomycin">Vancomycin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-cefazolin" value="cefazolin" />
-              <label for="ssti-recent-cefazolin">Cefazolin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="ssti-recent-amp-sulbactam" value="amp-sulbactam" />
-              <label for="ssti-recent-amp-sulbactam">Ampicillin–sulbactam</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="warning-box">
-          <strong>Notes</strong>
-          Consider topical antimicrobials (e.g., metronidazole gel) for odor control in non-healing wounds. Systemic
-          antibiotics may not significantly alter trajectory when prognosis is days to weeks.
-        </div>
-
-        <h3>If Proceeding with Treatment</h3>
-
-        <div class="row">
           <div class="form-group">
-            <label>Patient Age</label>
-            <input type="number" id="ssti-age" placeholder="Years" />
-          </div>
-          <div class="form-group">
-            <label>Patient Weight</label>
-            <input type="number" id="ssti-weight" placeholder="kg" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="form-group">
-            <label>Creatinine Clearance (CrCl)</label>
-            <select id="ssti-crcl">
-              <option value="">Select CrCl range...</option>
-              <option value="normal">&gt;60 mL/min (Normal)</option>
-              <option value="mild">30–60 mL/min (Mild impairment)</option>
-              <option value="moderate">15–30 mL/min (Moderate impairment)</option>
-              <option value="severe">&lt;15 mL/min (Severe impairment)</option>
+            <label>Patient Prognosis</label>
+            <select id="ssti-prognosis">
+              <option value="">Select prognosis...</option>
+              <option value="days">Days (0–7 days)</option>
+              <option value="weeks">Weeks (1–4 weeks)</option>
+              <option value="months">Months or longer</option>
             </select>
           </div>
+
           <div class="form-group">
-            <label>MRSA Risk</label>
-            <select id="ssti-mrsa">
-              <option value="no">Low MRSA risk</option>
-              <option value="yes">High MRSA risk</option>
+            <label>Infection Type</label>
+            <select id="ssti-type">
+              <option value="">Select type...</option>
+              <option value="cellulitis">Cellulitis</option>
+              <option value="wound">Wound infection</option>
+              <option value="pressure">Pressure ulcer (stage III/IV)</option>
+              <option value="abscess">Abscess</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Route Preference</label>
-          <select id="ssti-route">
-            <option value="po">Oral (PO)</option>
-            <option value="iv">Intravenous (IV)</option>
-          </select>
-        </div>
-
-        <h3>Antibiotic Allergies / Adverse Reactions</h3>
-        <div class="checkbox-group">
-          <div class="checkbox-item">
-            <input type="checkbox" id="ssti-allergy-penicillin" value="penicillin" />
-            <label for="ssti-allergy-penicillin">Penicillins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="ssti-allergy-cephalosporin" value="cephalosporin" />
-            <label for="ssti-allergy-cephalosporin">Cephalosporins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="ssti-allergy-fluoroquinolone" value="fluoroquinolone" />
-            <label for="ssti-allergy-fluoroquinolone">Fluoroquinolones</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="ssti-allergy-sulfa" value="sulfa" />
-            <label for="ssti-allergy-sulfa">Sulfonamides (Bactrim)</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="ssti-allergy-clindamycin" value="clindamycin" />
-            <label for="ssti-allergy-clindamycin">Clindamycin</label>
-          </div>
-        </div>
-
-        <div class="button-group">
-          <button class="btn" onclick="generateSSTIRecommendation()">Generate Recommendation</button>
-          <button class="btn btn-secondary" onclick="resetForm('skin')">Reset</button>
-          <button class="btn btn-secondary" onclick="copyEMRNote('skin')">Documentation for EMR</button>
-        </div>
-
-        <div id="ssti-recommendation" class="recommendation-box hidden"></div>
-      </div>
-    </div>
-
-    <!-- SEPSIS TAB -->
-    <div class="tab-content" id="sepsis">
-      <div class="card">
-        <h2>Sepsis / Bacteremia Assessment</h2>
-
-        <div class="form-group">
-          <label>Patient Prognosis</label>
-          <select id="sepsis-prognosis">
-            <option value="">Select prognosis...</option>
-            <option value="days">Days (0–7 days)</option>
-            <option value="weeks">Weeks (1–4 weeks)</option>
-            <option value="months">Months or longer</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Presenting Signs</label>
-          <div class="checkbox-group">
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-fever" value="fever" />
-              <label for="sepsis-fever">Fever or hypothermia</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-tachy" value="tachycardia" />
-              <label for="sepsis-tachy">Tachycardia</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-hypotension" value="hypotension" />
-              <label for="sepsis-hypotension">Hypotension</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-altered" value="altered" />
-              <label for="sepsis-altered">Altered mental status</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-rigors" value="rigors" />
-              <label for="sepsis-rigors">Rigors / chills</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-source" value="identified" />
-              <label for="sepsis-source">Identified infection source</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Suspected Source</label>
-          <select id="sepsis-source-type">
-            <option value="">Select source if known...</option>
-            <option value="urinary">Urinary</option>
-            <option value="respiratory">Respiratory</option>
-            <option value="abdominal">Abdominal / GI</option>
-            <option value="skin">Skin / Soft tissue</option>
-            <option value="catheter">IV catheter / line</option>
-            <option value="unknown">Unknown</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Goals of Care</label>
-          <select id="sepsis-goals">
-            <option value="">Select goals...</option>
-            <option value="comfort">Comfort-focused only</option>
-            <option value="symptom">Symptom management</option>
-            <option value="life">Life prolongation with comfort</option>
-          </select>
-        </div>
-
-        <!-- Recently Trialed Antibiotics as checkboxes -->
-        <div class="form-group">
-          <label>Recently Trialed Antibiotics</label>
-          <p class="info-text">
-            Select any antibiotic the patient has been unsuccessfully trialed on for this infection. The tool will avoid
-            recommending these agents.
-          </p>
-          <div class="checkbox-group" data-recent-group="sepsis-recent">
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-none" value="none" />
-              <label for="sepsis-recent-none">NONE</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-cefepime" value="cefepime" />
-              <label for="sepsis-recent-cefepime">Cefepime</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-piptazo" value="piptazo" />
-              <label for="sepsis-recent-piptazo">Piperacillin–tazobactam</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-meropenem" value="meropenem" />
-              <label for="sepsis-recent-meropenem">Meropenem</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-vancomycin" value="vancomycin" />
-              <label for="sepsis-recent-vancomycin">Vancomycin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-levofloxacin" value="levofloxacin" />
-              <label for="sepsis-recent-levofloxacin">Levofloxacin</label>
-            </div>
-            <div class="checkbox-item">
-              <input type="checkbox" id="sepsis-recent-ceftriaxone" value="ceftriaxone" />
-              <label for="sepsis-recent-ceftriaxone">Ceftriaxone</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="warning-box">
-          <strong>Critical Notes</strong>
-          Bacteremia often shows no observed symptom improvement with antibiotics in hospice patients with short
-          prognosis. For days–weeks prognosis, discuss goals of care and consider comfort measures rather than
-          aggressive treatment.
-        </div>
-
-        <h3>If Proceeding with Treatment</h3>
-
-        <div class="row">
           <div class="form-group">
-            <label>Patient Age</label>
-            <input type="number" id="sepsis-age" placeholder="Years" />
+            <label>Presenting Signs / Symptoms</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-erythema" value="erythema" />
+                <label for="ssti-erythema">Erythema</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-warmth" value="warmth" />
+                <label for="ssti-warmth">Warmth</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-swelling" value="swelling" />
+                <label for="ssti-swelling">Swelling</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-purulence" value="purulence" />
+                <label for="ssti-purulence">Purulent drainage</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-pain" value="pain" />
+                <label for="ssti-pain">Pain at site</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-fever" value="fever" />
+                <label for="ssti-fever">Fever</label>
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Patient Weight</label>
-            <input type="number" id="sepsis-weight" placeholder="kg" />
-          </div>
-        </div>
 
-        <div class="row">
           <div class="form-group">
-            <label>Creatinine Clearance (CrCl)</label>
-            <select id="sepsis-crcl">
-              <option value="">Select CrCl range...</option>
-              <option value="normal">&gt;60 mL/min (Normal)</option>
-              <option value="mild">30–60 mL/min (Mild impairment)</option>
-              <option value="moderate">15–30 mL/min (Moderate impairment)</option>
-              <option value="severe">&lt;15 mL/min (Severe impairment)</option>
+            <label>Goals of Care</label>
+            <select id="ssti-goals">
+              <option value="">Select goals...</option>
+              <option value="comfort">Comfort-focused only</option>
+              <option value="symptom">Symptom management</option>
+              <option value="life">Life prolongation with comfort</option>
             </select>
           </div>
+
+          <!-- Recently Trialed Antibiotics as checkboxes -->
           <div class="form-group">
-            <label>Route (IV typically required)</label>
-            <select id="sepsis-route">
+            <label>Recently Trialed Antibiotics</label>
+            <p class="info-text">
+              Select any antibiotic the patient has been unsuccessfully trialed
+              on for this infection. The tool will avoid recommending these
+              agents.
+            </p>
+            <div class="checkbox-group" data-recent-group="ssti-recent">
+              <div class="checkbox-item">
+                <input type="checkbox" id="ssti-recent-none" value="none" />
+                <label for="ssti-recent-none">NONE</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-cephalexin"
+                  value="cephalexin"
+                />
+                <label for="ssti-recent-cephalexin">Cephalexin (Keflex)</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-augmentin"
+                  value="augmentin"
+                />
+                <label for="ssti-recent-augmentin"
+                  >Amoxicillin–clavulanate (Augmentin)</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-doxycycline"
+                  value="doxycycline"
+                />
+                <label for="ssti-recent-doxycycline">Doxycycline</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-clindamycin"
+                  value="clindamycin"
+                />
+                <label for="ssti-recent-clindamycin">Clindamycin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-bactrim"
+                  value="bactrim"
+                />
+                <label for="ssti-recent-bactrim"
+                  >Trimethoprim–sulfamethoxazole (Bactrim)</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-vancomycin"
+                  value="vancomycin"
+                />
+                <label for="ssti-recent-vancomycin">Vancomycin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-cefazolin"
+                  value="cefazolin"
+                />
+                <label for="ssti-recent-cefazolin">Cefazolin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="ssti-recent-amp-sulbactam"
+                  value="amp-sulbactam"
+                />
+                <label for="ssti-recent-amp-sulbactam"
+                  >Ampicillin–sulbactam</label
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-box">
+            <strong>Notes</strong>
+            Consider topical antimicrobials (e.g., metronidazole gel) for odor
+            control in non-healing wounds. Systemic antibiotics may not
+            significantly alter trajectory when prognosis is days to weeks.
+          </div>
+
+          <h3>If Proceeding with Treatment</h3>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Patient Age</label>
+              <input type="number" id="ssti-age" placeholder="Years" />
+            </div>
+            <div class="form-group">
+              <label>Patient Weight</label>
+              <input type="number" id="ssti-weight" placeholder="kg" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Creatinine Clearance (CrCl)</label>
+              <select id="ssti-crcl">
+                <option value="">Select CrCl range...</option>
+                <option value="normal">&gt;60 mL/min (Normal)</option>
+                <option value="mild">30–60 mL/min (Mild impairment)</option>
+                <option value="moderate">
+                  15–30 mL/min (Moderate impairment)
+                </option>
+                <option value="severe">
+                  &lt;15 mL/min (Severe impairment)
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>MRSA Risk</label>
+              <select id="ssti-mrsa">
+                <option value="no">Low MRSA risk</option>
+                <option value="yes">High MRSA risk</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Route Preference</label>
+            <select id="ssti-route">
+              <option value="po">Oral (PO)</option>
               <option value="iv">Intravenous (IV)</option>
-              <option value="po">Oral (PO) if stable</option>
             </select>
           </div>
-        </div>
 
-        <h3>Antibiotic Allergies / Adverse Reactions</h3>
-        <div class="checkbox-group">
-          <div class="checkbox-item">
-            <input type="checkbox" id="sepsis-allergy-penicillin" value="penicillin" />
-            <label for="sepsis-allergy-penicillin">Penicillins</label>
+          <h3>Antibiotic Allergies / Adverse Reactions</h3>
+          <div class="checkbox-group">
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="ssti-allergy-penicillin"
+                value="penicillin"
+              />
+              <label for="ssti-allergy-penicillin">Penicillins</label>
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="ssti-allergy-cephalosporin"
+                value="cephalosporin"
+              />
+              <label for="ssti-allergy-cephalosporin">Cephalosporins</label>
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="ssti-allergy-fluoroquinolone"
+                value="fluoroquinolone"
+              />
+              <label for="ssti-allergy-fluoroquinolone">Fluoroquinolones</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="ssti-allergy-sulfa" value="sulfa" />
+              <label for="ssti-allergy-sulfa">Sulfonamides (Bactrim)</label>
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="ssti-allergy-clindamycin"
+                value="clindamycin"
+              />
+              <label for="ssti-allergy-clindamycin">Clindamycin</label>
+            </div>
           </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="sepsis-allergy-cephalosporin" value="cephalosporin" />
-            <label for="sepsis-allergy-cephalosporin">Cephalosporins</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="sepsis-allergy-fluoroquinolone" value="fluoroquinolone" />
-            <label for="sepsis-allergy-fluoroquinolone">Fluoroquinolones</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="sepsis-allergy-carbapenem" value="carbapenem" />
-            <label for="sepsis-allergy-carbapenem">Carbapenems</label>
-          </div>
-          <div class="checkbox-item">
-            <input type="checkbox" id="sepsis-allergy-vancomycin" value="vancomycin" />
-            <label for="sepsis-allergy-vancomycin">Vancomycin</label>
-          </div>
-        </div>
 
-        <div class="button-group">
-          <button class="btn" onclick="generateSepsisRecommendation()">Generate Recommendation</button>
-          <button class="btn btn-secondary" onclick="resetForm('sepsis')">Reset</button>
-          <button class="btn btn-secondary" onclick="copyEMRNote('sepsis')">Documentation for EMR</button>
-        </div>
+          <div class="button-group">
+            <button class="btn" onclick="generateSSTIRecommendation()">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('skin')">
+              Reset
+            </button>
+            <button class="btn btn-secondary" onclick="copyEMRNote('skin')">
+              Documentation for EMR
+            </button>
+          </div>
 
-        <div id="sepsis-recommendation" class="recommendation-box hidden"></div>
+          <div id="ssti-recommendation" class="recommendation-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- SEPSIS TAB -->
+      <div class="tab-content" id="sepsis">
+        <div class="card">
+          <h2>Sepsis / Bacteremia Assessment</h2>
+
+          <div class="form-group">
+            <label>Patient Prognosis</label>
+            <select id="sepsis-prognosis">
+              <option value="">Select prognosis...</option>
+              <option value="days">Days (0–7 days)</option>
+              <option value="weeks">Weeks (1–4 weeks)</option>
+              <option value="months">Months or longer</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Presenting Signs</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" id="sepsis-fever" value="fever" />
+                <label for="sepsis-fever">Fever or hypothermia</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="sepsis-tachy" value="tachycardia" />
+                <label for="sepsis-tachy">Tachycardia</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-hypotension"
+                  value="hypotension"
+                />
+                <label for="sepsis-hypotension">Hypotension</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="sepsis-altered" value="altered" />
+                <label for="sepsis-altered">Altered mental status</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="sepsis-rigors" value="rigors" />
+                <label for="sepsis-rigors">Rigors / chills</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="sepsis-source" value="identified" />
+                <label for="sepsis-source">Identified infection source</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Suspected Source</label>
+            <select id="sepsis-source-type">
+              <option value="">Select source if known...</option>
+              <option value="urinary">Urinary</option>
+              <option value="respiratory">Respiratory</option>
+              <option value="abdominal">Abdominal / GI</option>
+              <option value="skin">Skin / Soft tissue</option>
+              <option value="catheter">IV catheter / line</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Goals of Care</label>
+            <select id="sepsis-goals">
+              <option value="">Select goals...</option>
+              <option value="comfort">Comfort-focused only</option>
+              <option value="symptom">Symptom management</option>
+              <option value="life">Life prolongation with comfort</option>
+            </select>
+          </div>
+
+          <!-- Recently Trialed Antibiotics as checkboxes -->
+          <div class="form-group">
+            <label>Recently Trialed Antibiotics</label>
+            <p class="info-text">
+              Select any antibiotic the patient has been unsuccessfully trialed
+              on for this infection. The tool will avoid recommending these
+              agents.
+            </p>
+            <div class="checkbox-group" data-recent-group="sepsis-recent">
+              <div class="checkbox-item">
+                <input type="checkbox" id="sepsis-recent-none" value="none" />
+                <label for="sepsis-recent-none">NONE</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-recent-cefepime"
+                  value="cefepime"
+                />
+                <label for="sepsis-recent-cefepime">Cefepime</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-recent-piptazo"
+                  value="piptazo"
+                />
+                <label for="sepsis-recent-piptazo"
+                  >Piperacillin–tazobactam</label
+                >
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-recent-meropenem"
+                  value="meropenem"
+                />
+                <label for="sepsis-recent-meropenem">Meropenem</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-recent-vancomycin"
+                  value="vancomycin"
+                />
+                <label for="sepsis-recent-vancomycin">Vancomycin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-recent-levofloxacin"
+                  value="levofloxacin"
+                />
+                <label for="sepsis-recent-levofloxacin">Levofloxacin</label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="sepsis-recent-ceftriaxone"
+                  value="ceftriaxone"
+                />
+                <label for="sepsis-recent-ceftriaxone">Ceftriaxone</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-box">
+            <strong>Critical Notes</strong>
+            Bacteremia often shows no observed symptom improvement with
+            antibiotics in hospice patients with short prognosis. For days–weeks
+            prognosis, discuss goals of care and consider comfort measures
+            rather than aggressive treatment.
+          </div>
+
+          <h3>If Proceeding with Treatment</h3>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Patient Age</label>
+              <input type="number" id="sepsis-age" placeholder="Years" />
+            </div>
+            <div class="form-group">
+              <label>Patient Weight</label>
+              <input type="number" id="sepsis-weight" placeholder="kg" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Creatinine Clearance (CrCl)</label>
+              <select id="sepsis-crcl">
+                <option value="">Select CrCl range...</option>
+                <option value="normal">&gt;60 mL/min (Normal)</option>
+                <option value="mild">30–60 mL/min (Mild impairment)</option>
+                <option value="moderate">
+                  15–30 mL/min (Moderate impairment)
+                </option>
+                <option value="severe">
+                  &lt;15 mL/min (Severe impairment)
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Route (IV typically required)</label>
+              <select id="sepsis-route">
+                <option value="iv">Intravenous (IV)</option>
+                <option value="po">Oral (PO) if stable</option>
+              </select>
+            </div>
+          </div>
+
+          <h3>Antibiotic Allergies / Adverse Reactions</h3>
+          <div class="checkbox-group">
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="sepsis-allergy-penicillin"
+                value="penicillin"
+              />
+              <label for="sepsis-allergy-penicillin">Penicillins</label>
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="sepsis-allergy-cephalosporin"
+                value="cephalosporin"
+              />
+              <label for="sepsis-allergy-cephalosporin">Cephalosporins</label>
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="sepsis-allergy-fluoroquinolone"
+                value="fluoroquinolone"
+              />
+              <label for="sepsis-allergy-fluoroquinolone"
+                >Fluoroquinolones</label
+              >
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="sepsis-allergy-carbapenem"
+                value="carbapenem"
+              />
+              <label for="sepsis-allergy-carbapenem">Carbapenems</label>
+            </div>
+            <div class="checkbox-item">
+              <input
+                type="checkbox"
+                id="sepsis-allergy-vancomycin"
+                value="vancomycin"
+              />
+              <label for="sepsis-allergy-vancomycin">Vancomycin</label>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateSepsisRecommendation()">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('sepsis')">
+              Reset
+            </button>
+            <button class="btn btn-secondary" onclick="copyEMRNote('sepsis')">
+              Documentation for EMR
+            </button>
+          </div>
+
+          <div
+            id="sepsis-recommendation"
+            class="recommendation-box hidden"
+          ></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <script>
-    // TAB SWITCHING
-    document.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const tabName = tab.dataset.tab;
-        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-        document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
-        tab.classList.add("active");
-        document.getElementById(tabName).classList.add("active");
-      });
-    });
-
-    window.lastRecommendation = {
-      uti: null,
-      pneumonia: null,
-      skin: null,
-      sepsis: null,
-    };
-
-    function safe(v) {
-      return v === undefined || v === null || v === "" ? "Not documented" : v;
-    }
-
-    // Get values from checkbox groups, ignoring NONE if selected
-    function getRecentFromCheckboxGroup(prefix) {
-      const none = document.getElementById(prefix + "-none");
-      const ids = Array.from(document.querySelectorAll("[id^='" + prefix + "-']"))
-        .filter((el) => el.type === "checkbox" && el.id !== prefix + "-none");
-      if (none && none.checked) {
-        return [];
-      }
-      return ids.filter((el) => el.checked).map((el) => el.value);
-    }
-
-    // Enforce NONE exclusivity within each recently-trialed group
-    function initNoneExclusivity() {
-      document.querySelectorAll("[data-recent-group]").forEach((groupEl) => {
-        const prefix = groupEl.getAttribute("data-recent-group");
-        const noneId = prefix + "-none";
-        const noneEl = document.getElementById(noneId);
-        const allBoxes = groupEl.querySelectorAll("input[type='checkbox']");
-
-        if (noneEl) {
-          noneEl.addEventListener("change", () => {
-            if (noneEl.checked) {
-              allBoxes.forEach((cb) => {
-                if (cb !== noneEl) cb.checked = false;
-              });
-            }
-          });
-        }
-
-        allBoxes.forEach((cb) => {
-          if (cb.id === noneId) return;
-          cb.addEventListener("change", () => {
-            if (cb.checked && noneEl && noneEl.checked) {
-              noneEl.checked = false;
-            }
-          });
+    <script>
+      // TAB SWITCHING
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const tabName = tab.dataset.tab;
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tabName).classList.add("active");
         });
       });
-    }
 
-    document.addEventListener("DOMContentLoaded", initNoneExclusivity);
+      window.lastRecommendation = {
+        uti: null,
+        pneumonia: null,
+        skin: null,
+        sepsis: null,
+      };
 
-    // RESET FORM
-    function resetForm(type) {
-      const sel =
-        type === "uti"
-          ? "#uti"
-          : type === "pneumonia"
-          ? "#pneumonia"
-          : type === "skin"
-          ? "#skin"
-          : type === "sepsis"
-          ? "#sepsis"
-          : null;
-      const container = document.querySelector(sel);
-      if (!container) return;
-
-      container.querySelectorAll("input, select, textarea").forEach((field) => {
-        if (field.type === "checkbox") {
-          field.checked = false;
-        } else if (field.tagName.toLowerCase() === "select") {
-          field.value = "";
-        } else {
-          field.value = "";
-        }
-      });
-
-      const recId =
-        type === "uti"
-          ? "uti-recommendation"
-          : type === "pneumonia"
-          ? "pna-recommendation"
-          : type === "skin"
-          ? "ssti-recommendation"
-          : type === "sepsis"
-          ? "sepsis-recommendation"
-          : null;
-      const recBox = document.getElementById(recId);
-      if (recBox) {
-        recBox.classList.add("hidden");
-        recBox.innerHTML = "";
+      function safe(v) {
+        return v === undefined || v === null || v === "" ? "Not documented" : v;
       }
-    }
 
-    // Recommendation display + mini chat
-    function displayRecommendation(elementId, rec, area) {
-      const e = document.getElementById(elementId);
-      if (!e) return;
+      // Get values from checkbox groups, ignoring NONE if selected
+      function getRecentFromCheckboxGroup(prefix) {
+        const none = document.getElementById(prefix + "-none");
+        const ids = Array.from(
+          document.querySelectorAll("[id^='" + prefix + "-']"),
+        ).filter((el) => el.type === "checkbox" && el.id !== prefix + "-none");
+        if (none && none.checked) {
+          return [];
+        }
+        return ids.filter((el) => el.checked).map((el) => el.value);
+      }
 
-      e.classList.remove("hidden");
+      // Enforce NONE exclusivity within each recently-trialed group
+      function initNoneExclusivity() {
+        document.querySelectorAll("[data-recent-group]").forEach((groupEl) => {
+          const prefix = groupEl.getAttribute("data-recent-group");
+          const noneId = prefix + "-none";
+          const noneEl = document.getElementById(noneId);
+          const allBoxes = groupEl.querySelectorAll("input[type='checkbox']");
 
-      const appropriatenessText = rec.appropriate
-        ? "Antibiotic therapy is considered appropriate based on entered prognosis, goals of care, and clinical context."
-        : "Antibiotic therapy is NOT recommended based on prognosis, goals of care, and expected limited benefit.";
+          if (noneEl) {
+            noneEl.addEventListener("change", () => {
+              if (noneEl.checked) {
+                allBoxes.forEach((cb) => {
+                  if (cb !== noneEl) cb.checked = false;
+                });
+              }
+            });
+          }
 
-      const decisionTrace = rec.decisionTrace || [];
+          allBoxes.forEach((cb) => {
+            if (cb.id === noneId) return;
+            cb.addEventListener("change", () => {
+              if (cb.checked && noneEl && noneEl.checked) {
+                noneEl.checked = false;
+              }
+            });
+          });
+        });
+      }
 
-      e.innerHTML = `
+      document.addEventListener("DOMContentLoaded", initNoneExclusivity);
+
+      // RESET FORM
+      function resetForm(type) {
+        const sel =
+          type === "uti"
+            ? "#uti"
+            : type === "pneumonia"
+              ? "#pneumonia"
+              : type === "skin"
+                ? "#skin"
+                : type === "sepsis"
+                  ? "#sepsis"
+                  : null;
+        const container = document.querySelector(sel);
+        if (!container) return;
+
+        container
+          .querySelectorAll("input, select, textarea")
+          .forEach((field) => {
+            if (field.type === "checkbox") {
+              field.checked = false;
+            } else if (field.tagName.toLowerCase() === "select") {
+              field.value = "";
+            } else {
+              field.value = "";
+            }
+          });
+
+        const recId =
+          type === "uti"
+            ? "uti-recommendation"
+            : type === "pneumonia"
+              ? "pna-recommendation"
+              : type === "skin"
+                ? "ssti-recommendation"
+                : type === "sepsis"
+                  ? "sepsis-recommendation"
+                  : null;
+        const recBox = document.getElementById(recId);
+        if (recBox) {
+          recBox.classList.add("hidden");
+          recBox.innerHTML = "";
+        }
+      }
+
+      // Recommendation display + mini chat
+      function displayRecommendation(elementId, rec, area) {
+        const e = document.getElementById(elementId);
+        if (!e) return;
+
+        e.classList.remove("hidden");
+
+        const appropriatenessText = rec.appropriate
+          ? "Antibiotic therapy is considered appropriate based on entered prognosis, goals of care, and clinical context."
+          : "Antibiotic therapy is NOT recommended based on prognosis, goals of care, and expected limited benefit.";
+
+        const decisionTrace = rec.decisionTrace || [];
+
+        e.innerHTML = `
         <h2>Recommendation</h2>
         <div class="rec-item">
           <div class="rec-label">Appropriateness</div>
@@ -1280,708 +1640,935 @@
           <div id="${area}-rec-chat-response" class="small-chat-response"></div>
         </div>
       `;
-    }
-
-    function handleRecChatChange(area, topic) {
-      const target = document.getElementById(area + "-rec-chat-response");
-      if (!target) return;
-      const rec = window.lastRecommendation[area];
-      if (!rec) {
-        target.textContent = "No recommendation found yet.";
-        return;
       }
-      if (!topic) {
-        target.textContent = "";
-        return;
-      }
-      const med = (rec.medication || "").toLowerCase();
-      let text = "";
 
-      if (topic === "monitoring") {
-        text = "Monitor for overall comfort change within 48–72 hours.";
-        if (med.includes("levofloxacin") || med.includes("ciprofloxacin")) {
-          text +=
-            " Watch for new tendon pain (especially Achilles), confusion, or worsening neuropathy. If these occur, contact the prescriber and consider stopping.";
-        } else if (med.includes("vancomycin")) {
-          text +=
-            " Monitor for infusion-related reactions (flushing, itching) and any drop in urine output. Lab monitoring (levels, creatinine) is usually guided by the prescriber.";
-        } else if (med.includes("clindamycin")) {
-          text +=
-            " Monitor bowel pattern; new or severe diarrhea can suggest C. difficile and should be reported promptly.";
+      function handleRecChatChange(area, topic) {
+        const target = document.getElementById(area + "-rec-chat-response");
+        if (!target) return;
+        const rec = window.lastRecommendation[area];
+        if (!rec) {
+          target.textContent = "No recommendation found yet.";
+          return;
+        }
+        if (!topic) {
+          target.textContent = "";
+          return;
+        }
+        const med = (rec.medication || "").toLowerCase();
+        let text = "";
+
+        if (topic === "monitoring") {
+          text = "Monitor for overall comfort change within 48–72 hours.";
+          if (med.includes("levofloxacin") || med.includes("ciprofloxacin")) {
+            text +=
+              " Watch for new tendon pain (especially Achilles), confusion, or worsening neuropathy. If these occur, contact the prescriber and consider stopping.";
+          } else if (med.includes("vancomycin")) {
+            text +=
+              " Monitor for infusion-related reactions (flushing, itching) and any drop in urine output. Lab monitoring (levels, creatinine) is usually guided by the prescriber.";
+          } else if (med.includes("clindamycin")) {
+            text +=
+              " Monitor bowel pattern; new or severe diarrhea can suggest C. difficile and should be reported promptly.";
+          } else {
+            text +=
+              " Monitor fever, pain, breathing, mental status, and any new rash or GI upset. If symptoms worsen or new concerning effects appear, call the prescriber.";
+          }
+        } else if (topic === "sideeffects") {
+          if (med.includes("levofloxacin") || med.includes("ciprofloxacin")) {
+            text =
+              "Fluoroquinolones may cause nausea, diarrhea, headache, difficulty sleeping, or tendon pain. Rare but serious effects include tendon rupture or mood/mental changes.";
+          } else if (
+            med.includes("bactrim") ||
+            med.includes("sulfamethoxazole") ||
+            med.includes("trimethoprim")
+          ) {
+            text =
+              "Common effects include nausea, rash, and sun sensitivity. Rare severe reactions include blistering rash or mucosal involvement—stop and seek care if seen.";
+          } else if (
+            med.includes("amoxicillin") ||
+            med.includes("augmentin") ||
+            med.includes("piperacillin")
+          ) {
+            text =
+              "Beta-lactams can cause diarrhea, rash, or allergic reactions. Watch for facial swelling, trouble breathing, or widespread hives and seek emergency care if they occur.";
+          } else if (med.includes("vancomycin")) {
+            text =
+              "Possible side effects include infusion-related redness/itching, nausea, and over time, kidney effects that are monitored with labs.";
+          } else {
+            text =
+              "Many antibiotics can cause mild stomach upset, loose stools, change in appetite, and occasional rash. Severe reactions (trouble breathing, facial swelling, severe rash) are emergencies.";
+          }
+        } else if (topic === "counseling") {
+          text =
+            "Explain that the main goal is comfort—to see whether this antibiotic improves distressing symptoms rather than curing the underlying illness.";
+          if (area === "uti") {
+            text +=
+              " Focus on relief of urinary burning, frequency, or discomfort. If there is no clear comfort benefit in a few days, the team may stop the medicine.";
+          } else if (area === "pneumonia") {
+            text +=
+              " In advanced illness, antibiotics may or may not change the pneumonia course, so you are using a short trial to see if breathing and comfort improve.";
+          } else if (area === "skin") {
+            text +=
+              " The aim is to reduce pain, drainage, and odor. Comfort measures (dressings, topical agents, analgesics) remain central even with antibiotics.";
+          } else if (area === "sepsis") {
+            text +=
+              " Antibiotics, if used, are a time-limited trial consistent with goals, and you will reassess whether the patient is getting any meaningful comfort benefit.";
+          }
+        } else if (topic === "goals") {
+          text =
+            "You can describe that the team reviewed prognosis, goals of care, and expected benefits vs burdens. If antibiotics are used, emphasize that this is a time-limited trial focused on comfort, with a plan to reassess in 48–72 hours and discontinue if there is no clear improvement. If antibiotics were not recommended, explain that this choice avoids burdensome treatment and focuses on comfort—relief of pain, fever, breathlessness, and other symptoms.";
+        }
+
+        target.textContent = text;
+      }
+
+      // UTI RECOMMENDATION
+      function generateUTIRecommendation() {
+        const prognosis = document.getElementById("uti-prognosis").value;
+        const goals = document.getElementById("uti-goals").value;
+        const crcl = document.getElementById("uti-crcl").value;
+        const sex = document.getElementById("uti-sex").value;
+        const route = document.getElementById("uti-route").value;
+        const catheter = document.getElementById("uti-catheter").value;
+        const recently = getRecentFromCheckboxGroup("uti-recent");
+
+        const allergies = [];
+        if (document.getElementById("uti-allergy-penicillin").checked)
+          allergies.push("penicillin");
+        if (document.getElementById("uti-allergy-cephalosporin").checked)
+          allergies.push("cephalosporin");
+        if (document.getElementById("uti-allergy-fluoroquinolone").checked)
+          allergies.push("fluoroquinolone");
+        if (document.getElementById("uti-allergy-sulfa").checked)
+          allergies.push("sulfa");
+        if (document.getElementById("uti-allergy-nitrofurantoin").checked)
+          allergies.push("nitrofurantoin");
+
+        const decisionTrace = [];
+        const recommendation = {
+          appropriate: true,
+          medication: "",
+          dose: "",
+          duration: "",
+          rationale: "",
+          monitoring: "",
+          followUpPlan:
+            "Reassess symptom relief and tolerance in 48–72 hours when feasible.",
+          decisionTrace: decisionTrace,
+        };
+
+        if (!prognosis || !goals) {
+          alert(
+            "Please complete prognosis and goals of care before generating a recommendation.",
+          );
+          return;
+        }
+
+        decisionTrace.push(["Prognosis: " + prognosis, "Goals: " + goals]);
+
+        if (prognosis === "days" && goals === "comfort") {
+          recommendation.appropriate = false;
+          recommendation.rationale =
+            "With a prognosis of days and comfort-focused goals, non-antibiotic symptom management is preferred (e.g., phenazopyridine for dysuria, acetaminophen for fever, opioids for pain).";
+          decisionTrace.push([
+            "Short prognosis, comfort-only goals — no antibiotics recommended.",
+          ]);
         } else {
-          text +=
-            " Monitor fever, pain, breathing, mental status, and any new rash or GI upset. If symptoms worsen or new concerning effects appear, call the prescriber.";
+          recommendation.appropriate = true;
+          decisionTrace.push([
+            "Goals and prognosis allow a time-limited antibiotic trial for symptom relief.",
+          ]);
+
+          const isRecent = (key) => recently.includes(key);
+
+          if (catheter === "yes") {
+            decisionTrace.push([
+              "Catheter present — treat as catheter-associated UTI, consider pseudomonal coverage.",
+            ]);
+
+            if (route === "po") {
+              if (
+                !allergies.includes("fluoroquinolone") &&
+                !isRecent("ciprofloxacin")
+              ) {
+                recommendation.medication = "Ciprofloxacin";
+                if (crcl === "normal" || crcl === "mild") {
+                  recommendation.dose = "500–750 mg PO twice daily";
+                } else if (crcl === "moderate") {
+                  recommendation.dose = "500 mg PO every 18–24 hours";
+                } else if (crcl === "severe") {
+                  recommendation.dose = "250–500 mg PO daily";
+                } else {
+                  recommendation.dose = "Adjust dose based on renal function.";
+                }
+                recommendation.monitoring =
+                  "Monitor for tendon pain, neuropathy, and QT prolongation; use with caution in elderly.";
+              } else {
+                recommendation.medication =
+                  "Levofloxacin (or IV therapy if oral options limited)";
+                recommendation.dose =
+                  "Dose depends on CrCl (e.g., 750 mg PO daily if normal renal function).";
+                recommendation.monitoring =
+                  "Monitor for fluoroquinolone toxicity in elderly (tendon, CNS, QT).";
+              }
+            } else {
+              if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("cefepime")
+              ) {
+                recommendation.medication = "Cefepime";
+                if (crcl === "normal") {
+                  recommendation.dose = "1–2 g IV every 8–12 hours";
+                } else if (crcl === "mild") {
+                  recommendation.dose = "1–2 g IV every 12 hours";
+                } else if (crcl === "moderate") {
+                  recommendation.dose = "1 g IV every 24 hours";
+                } else if (crcl === "severe") {
+                  recommendation.dose = "500 mg–1 g IV every 24 hours";
+                } else {
+                  recommendation.dose = "Adjust dose based on renal function.";
+                }
+                recommendation.monitoring =
+                  "Monitor for neurotoxicity in renal impairment.";
+              } else if (
+                !allergies.includes("penicillin") &&
+                !isRecent("piptazo")
+              ) {
+                recommendation.medication = "Piperacillin–tazobactam";
+                recommendation.dose =
+                  "3.375–4.5 g IV every 6–8 hours (adjust for CrCl).";
+                recommendation.monitoring =
+                  "Monitor renal function, sodium load, and for hypersensitivity reactions.";
+              } else {
+                recommendation.medication =
+                  "Meropenem or fluoroquinolone-based regimen";
+                recommendation.dose =
+                  "Dosing requires renal adjustment; consider infectious diseases input.";
+                recommendation.monitoring =
+                  "Monitor renal function and for seizure risk in severe renal impairment.";
+              }
+            }
+
+            recommendation.duration =
+              catheter === "yes"
+                ? "7–10 days (catheter-associated UTI often needs longer course)"
+                : "7 days";
+            recommendation.rationale =
+              "Catheter-associated UTI with systemic symptoms warrants IV or high‑bioavailability oral coverage aligned with patient goals.";
+          } else {
+            decisionTrace.push(["No catheter — treat as non-catheter UTI."]);
+
+            if (route === "po") {
+              if (
+                !allergies.includes("sulfa") &&
+                crcl !== "severe" &&
+                !isRecent("bactrim")
+              ) {
+                recommendation.medication =
+                  "Trimethoprim–sulfamethoxazole (Bactrim DS)";
+                if (crcl === "normal" || crcl === "mild") {
+                  recommendation.dose = "1 tablet (160/800 mg) PO twice daily";
+                } else if (crcl === "moderate") {
+                  recommendation.dose = "1 tablet (160/800 mg) PO once daily";
+                } else {
+                  recommendation.dose = "Adjust dose based on renal function.";
+                }
+              } else if (
+                !allergies.includes("nitrofurantoin") &&
+                crcl === "normal" &&
+                !isRecent("nitrofurantoin")
+              ) {
+                recommendation.medication = "Nitrofurantoin (Macrobid)";
+                recommendation.dose = "100 mg PO twice daily";
+              } else if (
+                !allergies.includes("fluoroquinolone") &&
+                !isRecent("ciprofloxacin")
+              ) {
+                recommendation.medication = "Ciprofloxacin";
+                recommendation.dose =
+                  "250–500 mg PO twice daily (adjust for CrCl).";
+              } else if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("cephalexin")
+              ) {
+                recommendation.medication = "Cephalexin (Keflex)";
+                recommendation.dose =
+                  "500 mg PO four times daily (adjust in severe renal impairment).";
+              } else if (
+                !allergies.includes("penicillin") &&
+                !isRecent("augmentin")
+              ) {
+                recommendation.medication =
+                  "Amoxicillin–clavulanate (Augmentin)";
+                recommendation.dose =
+                  "875/125 mg PO twice daily (renal adjustment as needed).";
+              } else {
+                recommendation.medication = "Fosfomycin (Monurol)";
+                recommendation.dose =
+                  "3 g single oral dose (uncomplicated female UTI).";
+              }
+            } else {
+              if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("ceftriaxone")
+              ) {
+                recommendation.medication = "Ceftriaxone";
+                recommendation.dose =
+                  "1–2 g IV daily (no renal adjustment needed).";
+              } else if (
+                !allergies.includes("fluoroquinolone") &&
+                !isRecent("ciprofloxacin")
+              ) {
+                recommendation.medication = "Ciprofloxacin";
+                recommendation.dose =
+                  "400 mg IV every 12 hours (adjust for CrCl).";
+              } else if (!allergies.includes("penicillin")) {
+                recommendation.medication = "Ampicillin–sulbactam";
+                recommendation.dose =
+                  "1.5–3 g IV every 6 hours (renal adjustment needed).";
+              } else {
+                recommendation.medication =
+                  "Limited IV options — consider specialist input.";
+                recommendation.dose =
+                  "Renal- and allergy-adjusted as per infectious diseases guidance.";
+              }
+            }
+
+            if (sex === "female") {
+              recommendation.duration = "3 days for uncomplicated female UTI.";
+            } else if (sex === "male") {
+              recommendation.duration = "7 days (longer course for males).";
+            } else {
+              recommendation.duration =
+                "3–7 days depending on clinical response.";
+            }
+
+            recommendation.rationale =
+              "UTIs show high rates of symptomatic response in hospice patients. Given the entered prognosis and goals, a time‑limited course may provide symptom relief.";
+            recommendation.monitoring =
+              recommendation.monitoring ||
+              "Monitor for improvement in dysuria, frequency, suprapubic pain, and overall comfort; adjust or discontinue if no benefit.";
+          }
         }
-      } else if (topic === "sideeffects") {
-        if (med.includes("levofloxacin") || med.includes("ciprofloxacin")) {
-          text =
-            "Fluoroquinolones may cause nausea, diarrhea, headache, difficulty sleeping, or tendon pain. Rare but serious effects include tendon rupture or mood/mental changes.";
-        } else if (
-          med.includes("bactrim") ||
-          med.includes("sulfamethoxazole") ||
-          med.includes("trimethoprim")
-        ) {
-          text =
-            "Common effects include nausea, rash, and sun sensitivity. Rare severe reactions include blistering rash or mucosal involvement—stop and seek care if seen.";
-        } else if (
-          med.includes("amoxicillin") ||
-          med.includes("augmentin") ||
-          med.includes("piperacillin")
-        ) {
-          text =
-            "Beta-lactams can cause diarrhea, rash, or allergic reactions. Watch for facial swelling, trouble breathing, or widespread hives and seek emergency care if they occur.";
-        } else if (med.includes("vancomycin")) {
-          text =
-            "Possible side effects include infusion-related redness/itching, nausea, and over time, kidney effects that are monitored with labs.";
-        } else {
-          text =
-            "Many antibiotics can cause mild stomach upset, loose stools, change in appetite, and occasional rash. Severe reactions (trouble breathing, facial swelling, severe rash) are emergencies.";
-        }
-      } else if (topic === "counseling") {
-        text =
-          "Explain that the main goal is comfort—to see whether this antibiotic improves distressing symptoms rather than curing the underlying illness.";
-        if (area === "uti") {
-          text +=
-            " Focus on relief of urinary burning, frequency, or discomfort. If there is no clear comfort benefit in a few days, the team may stop the medicine.";
-        } else if (area === "pneumonia") {
-          text +=
-            " In advanced illness, antibiotics may or may not change the pneumonia course, so you are using a short trial to see if breathing and comfort improve.";
-        } else if (area === "skin") {
-          text +=
-            " The aim is to reduce pain, drainage, and odor. Comfort measures (dressings, topical agents, analgesics) remain central even with antibiotics.";
-        } else if (area === "sepsis") {
-          text +=
-            " Antibiotics, if used, are a time-limited trial consistent with goals, and you will reassess whether the patient is getting any meaningful comfort benefit.";
-        }
-      } else if (topic === "goals") {
-        text =
-          "You can describe that the team reviewed prognosis, goals of care, and expected benefits vs burdens. If antibiotics are used, emphasize that this is a time-limited trial focused on comfort, with a plan to reassess in 48–72 hours and discontinue if there is no clear improvement. If antibiotics were not recommended, explain that this choice avoids burdensome treatment and focuses on comfort—relief of pain, fever, breathlessness, and other symptoms.";
+
+        window.lastRecommendation.uti = recommendation;
+        displayRecommendation("uti-recommendation", recommendation, "uti");
       }
 
-      target.textContent = text;
-    }
+      // PNEUMONIA RECOMMENDATION
+      function generatePneumoniaRecommendation() {
+        const prognosis = document.getElementById("pna-prognosis").value;
+        const goals = document.getElementById("pna-goals").value;
+        const crcl = document.getElementById("pna-crcl").value;
+        const route = document.getElementById("pna-route").value;
+        const aspiration = document.getElementById("pna-aspiration").value;
+        const recently = getRecentFromCheckboxGroup("pna-recent");
 
-    // UTI RECOMMENDATION
-    function generateUTIRecommendation() {
-      const prognosis = document.getElementById("uti-prognosis").value;
-      const goals = document.getElementById("uti-goals").value;
-      const crcl = document.getElementById("uti-crcl").value;
-      const sex = document.getElementById("uti-sex").value;
-      const route = document.getElementById("uti-route").value;
-      const catheter = document.getElementById("uti-catheter").value;
-      const recently = getRecentFromCheckboxGroup("uti-recent");
+        const allergies = [];
+        if (document.getElementById("pna-allergy-penicillin").checked)
+          allergies.push("penicillin");
+        if (document.getElementById("pna-allergy-cephalosporin").checked)
+          allergies.push("cephalosporin");
+        if (document.getElementById("pna-allergy-fluoroquinolone").checked)
+          allergies.push("fluoroquinolone");
+        if (document.getElementById("pna-allergy-macrolide").checked)
+          allergies.push("macrolide");
+        if (document.getElementById("pna-allergy-tetracycline").checked)
+          allergies.push("tetracycline");
 
-      const allergies = [];
-      if (document.getElementById("uti-allergy-penicillin").checked) allergies.push("penicillin");
-      if (document.getElementById("uti-allergy-cephalosporin").checked) allergies.push("cephalosporin");
-      if (document.getElementById("uti-allergy-fluoroquinolone").checked) allergies.push("fluoroquinolone");
-      if (document.getElementById("uti-allergy-sulfa").checked) allergies.push("sulfa");
-      if (document.getElementById("uti-allergy-nitrofurantoin").checked) allergies.push("nitrofurantoin");
+        const decisionTrace = [];
+        const recommendation = {
+          appropriate: true,
+          medication: "",
+          dose: "",
+          duration: "",
+          rationale: "",
+          monitoring: "",
+          followUpPlan:
+            "Reassess respiratory symptoms and comfort in 48–72 hours; discontinue if no meaningful benefit.",
+          decisionTrace: decisionTrace,
+        };
 
-      const decisionTrace = [];
-      const recommendation = {
-        appropriate: true,
-        medication: "",
-        dose: "",
-        duration: "",
-        rationale: "",
-        monitoring: "",
-        followUpPlan: "Reassess symptom relief and tolerance in 48–72 hours when feasible.",
-        decisionTrace: decisionTrace,
-      };
+        if (!prognosis || !goals) {
+          alert(
+            "Please complete prognosis and goals of care before generating a recommendation.",
+          );
+          return;
+        }
 
-      if (!prognosis || !goals) {
-        alert("Please complete prognosis and goals of care before generating a recommendation.");
-        return;
-      }
-
-      decisionTrace.push(["Prognosis: " + prognosis, "Goals: " + goals]);
-
-      if (prognosis === "days" && goals === "comfort") {
-        recommendation.appropriate = false;
-        recommendation.rationale =
-          "With a prognosis of days and comfort-focused goals, non-antibiotic symptom management is preferred (e.g., phenazopyridine for dysuria, acetaminophen for fever, opioids for pain).";
-        decisionTrace.push(["Short prognosis, comfort-only goals — no antibiotics recommended."]);
-      } else {
-        recommendation.appropriate = true;
-        decisionTrace.push(["Goals and prognosis allow a time-limited antibiotic trial for symptom relief."]);
+        decisionTrace.push(["Prognosis: " + prognosis, "Goals: " + goals]);
 
         const isRecent = (key) => recently.includes(key);
 
-        if (catheter === "yes") {
-          decisionTrace.push(["Catheter present — treat as catheter-associated UTI, consider pseudomonal coverage."]);
+        if (
+          (prognosis === "days" || prognosis === "weeks") &&
+          goals === "comfort"
+        ) {
+          recommendation.appropriate = false;
+          recommendation.rationale =
+            "Pneumonia shows poor symptomatic response (0–53%) to antibiotics when prognosis is days to weeks. Recommend non‑antibiotic symptom management (opioids for dyspnea, acetaminophen for fever, oxygen for comfort, anticholinergics for secretions).";
+          decisionTrace.push([
+            "Short prognosis, comfort-only goals — antibiotics not recommended.",
+          ]);
+        } else {
+          recommendation.appropriate = true;
+          decisionTrace.push([
+            "Goals and prognosis allow a time‑limited antibiotic trial.",
+          ]);
 
-          if (route === "po") {
-            if (!allergies.includes("fluoroquinolone") && !isRecent("ciprofloxacin")) {
-              recommendation.medication = "Ciprofloxacin";
-              if (crcl === "normal" || crcl === "mild") {
-                recommendation.dose = "500–750 mg PO twice daily";
-              } else if (crcl === "moderate") {
-                recommendation.dose = "500 mg PO every 18–24 hours";
-              } else if (crcl === "severe") {
-                recommendation.dose = "250–500 mg PO daily";
+          if (aspiration === "yes") {
+            decisionTrace.push([
+              "Aspiration suspected — anaerobic coverage needed.",
+            ]);
+
+            if (route === "po") {
+              if (!allergies.includes("penicillin") && !isRecent("augmentin")) {
+                recommendation.medication =
+                  "Amoxicillin–clavulanate (Augmentin)";
+                if (crcl === "normal" || crcl === "mild") {
+                  recommendation.dose = "875/125 mg PO twice daily";
+                } else {
+                  recommendation.dose =
+                    "500/125 mg PO twice daily (renal adjustment).";
+                }
+              } else if (
+                !allergies.includes("fluoroquinolone") &&
+                !isRecent("levofloxacin")
+              ) {
+                recommendation.medication = "Levofloxacin + Metronidazole";
+                if (crcl === "normal") {
+                  recommendation.dose =
+                    "Levofloxacin 750 mg PO daily + Metronidazole 500 mg PO TID";
+                } else if (crcl === "moderate" || crcl === "severe") {
+                  recommendation.dose =
+                    "Levofloxacin 750 mg PO every 48 h + Metronidazole 500 mg PO BID (renal adjustment).";
+                } else {
+                  recommendation.dose = "Adjust doses based on renal function.";
+                }
+                recommendation.monitoring =
+                  "Monitor for fluoroquinolone toxicity in elderly (tendon, CNS, QT) and metronidazole-related GI upset or neuropathy.";
               } else {
-                recommendation.dose = "Adjust dose based on renal function.";
+                recommendation.medication = "Alternative aspiration regimen";
+                recommendation.dose =
+                  "Consider ID consult for penicillin-allergic, fluoroquinolone-allergic patient.";
               }
-              recommendation.monitoring =
-                "Monitor for tendon pain, neuropathy, and QT prolongation; use with caution in elderly.";
             } else {
-              recommendation.medication = "Levofloxacin (or IV therapy if oral options limited)";
-              recommendation.dose = "Dose depends on CrCl (e.g., 750 mg PO daily if normal renal function).";
-              recommendation.monitoring =
-                "Monitor for fluoroquinolone toxicity in elderly (tendon, CNS, QT).";
+              if (
+                !allergies.includes("penicillin") &&
+                !isRecent("amp-sulbactam")
+              ) {
+                recommendation.medication = "Ampicillin–sulbactam";
+                recommendation.dose =
+                  "3 g IV every 6 h (adjust for renal impairment).";
+              } else if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("ceftriaxone")
+              ) {
+                recommendation.medication = "Ceftriaxone + Metronidazole";
+                recommendation.dose =
+                  "Ceftriaxone 1–2 g IV daily + Metronidazole 500 mg IV every 8 h.";
+              } else {
+                recommendation.medication = "Alternative aspiration regimen";
+                recommendation.dose =
+                  "Renal- and allergy-adjusted; consider specialist guidance.";
+              }
             }
           } else {
-            if (!allergies.includes("cephalosporin") && !isRecent("cefepime")) {
-              recommendation.medication = "Cefepime";
-              if (crcl === "normal") {
-                recommendation.dose = "1–2 g IV every 8–12 hours";
-              } else if (crcl === "mild") {
-                recommendation.dose = "1–2 g IV every 12 hours";
-              } else if (crcl === "moderate") {
-                recommendation.dose = "1 g IV every 24 hours";
-              } else if (crcl === "severe") {
-                recommendation.dose = "500 mg–1 g IV every 24 hours";
+            decisionTrace.push([
+              "No aspiration risk — treat as community-acquired pneumonia.",
+            ]);
+            if (route === "po") {
+              if (
+                !allergies.includes("macrolide") &&
+                !isRecent("azithromycin")
+              ) {
+                recommendation.medication = "Azithromycin";
+                recommendation.dose =
+                  "500 mg PO on day 1, then 250 mg PO daily (no renal adjustment).";
+              } else if (
+                !allergies.includes("tetracycline") &&
+                !isRecent("doxycycline")
+              ) {
+                recommendation.medication = "Doxycycline";
+                recommendation.dose =
+                  "100 mg PO twice daily (no renal adjustment).";
+              } else if (
+                !allergies.includes("fluoroquinolone") &&
+                !isRecent("levofloxacin")
+              ) {
+                recommendation.medication = "Levofloxacin";
+                if (crcl === "normal") {
+                  recommendation.dose = "750 mg PO daily";
+                } else if (crcl === "moderate") {
+                  recommendation.dose = "750 mg PO every 48 h";
+                } else if (crcl === "severe") {
+                  recommendation.dose =
+                    "500 mg PO once, then 250 mg PO every 48 h (adjusted).";
+                } else {
+                  recommendation.dose = "Adjust dose based on renal function.";
+                }
+                recommendation.monitoring =
+                  "Monitor for tendon rupture, neuropathy, CNS effects, and QT prolongation.";
+              } else if (
+                !allergies.includes("penicillin") &&
+                !isRecent("amoxicillin")
+              ) {
+                recommendation.medication = "Amoxicillin";
+                recommendation.dose = "1000 mg PO three times daily.";
               } else {
-                recommendation.dose = "Adjust dose based on renal function.";
+                recommendation.medication = "Alternative CAP regimen";
+                recommendation.dose =
+                  "Allergy‑ and renal‑adjusted; consider specialist input.";
               }
-              recommendation.monitoring = "Monitor for neurotoxicity in renal impairment.";
-            } else if (!allergies.includes("penicillin") && !isRecent("piptazo")) {
-              recommendation.medication = "Piperacillin–tazobactam";
-              recommendation.dose = "3.375–4.5 g IV every 6–8 hours (adjust for CrCl).";
-              recommendation.monitoring =
-                "Monitor renal function, sodium load, and for hypersensitivity reactions.";
             } else {
-              recommendation.medication = "Meropenem or fluoroquinolone-based regimen";
-              recommendation.dose = "Dosing requires renal adjustment; consider infectious diseases input.";
-              recommendation.monitoring = "Monitor renal function and for seizure risk in severe renal impairment.";
+              if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("ceftriaxone")
+              ) {
+                recommendation.medication = "Ceftriaxone ± Azithromycin";
+                recommendation.dose =
+                  "Ceftriaxone 1–2 g IV daily; consider Azithromycin 500 mg IV/PO daily if atypical coverage desired.";
+              } else if (
+                !allergies.includes("fluoroquinolone") &&
+                !isRecent("levofloxacin")
+              ) {
+                recommendation.medication = "Levofloxacin";
+                recommendation.dose = "750 mg IV daily (renal-adjusted).";
+              } else {
+                recommendation.medication = "Alternative IV CAP regimen";
+                recommendation.dose =
+                  "Renal- and allergy-adjusted; consider ID consult.";
+              }
             }
           }
 
           recommendation.duration =
-            catheter === "yes" ? "7–10 days (catheter-associated UTI often needs longer course)" : "7 days";
+            "5–7 days, individualized to response and goals of care.";
           recommendation.rationale =
-            "Catheter-associated UTI with systemic symptoms warrants IV or high‑bioavailability oral coverage aligned with patient goals.";
-        } else {
-          decisionTrace.push(["No catheter — treat as non-catheter UTI."]);
-
-          if (route === "po") {
-            if (!allergies.includes("sulfa") && crcl !== "severe" && !isRecent("bactrim")) {
-              recommendation.medication = "Trimethoprim–sulfamethoxazole (Bactrim DS)";
-              if (crcl === "normal" || crcl === "mild") {
-                recommendation.dose = "1 tablet (160/800 mg) PO twice daily";
-              } else if (crcl === "moderate") {
-                recommendation.dose = "1 tablet (160/800 mg) PO once daily";
-              } else {
-                recommendation.dose = "Adjust dose based on renal function.";
-              }
-            } else if (!allergies.includes("nitrofurantoin") && crcl === "normal" && !isRecent("nitrofurantoin")) {
-              recommendation.medication = "Nitrofurantoin (Macrobid)";
-              recommendation.dose = "100 mg PO twice daily";
-            } else if (!allergies.includes("fluoroquinolone") && !isRecent("ciprofloxacin")) {
-              recommendation.medication = "Ciprofloxacin";
-              recommendation.dose = "250–500 mg PO twice daily (adjust for CrCl).";
-            } else if (!allergies.includes("cephalosporin") && !isRecent("cephalexin")) {
-              recommendation.medication = "Cephalexin (Keflex)";
-              recommendation.dose = "500 mg PO four times daily (adjust in severe renal impairment).";
-            } else if (!allergies.includes("penicillin") && !isRecent("augmentin")) {
-              recommendation.medication = "Amoxicillin–clavulanate (Augmentin)";
-              recommendation.dose = "875/125 mg PO twice daily (renal adjustment as needed).";
-            } else {
-              recommendation.medication = "Fosfomycin (Monurol)";
-              recommendation.dose = "3 g single oral dose (uncomplicated female UTI).";
-            }
-          } else {
-            if (!allergies.includes("cephalosporin") && !isRecent("ceftriaxone")) {
-              recommendation.medication = "Ceftriaxone";
-              recommendation.dose = "1–2 g IV daily (no renal adjustment needed).";
-            } else if (!allergies.includes("fluoroquinolone") && !isRecent("ciprofloxacin")) {
-              recommendation.medication = "Ciprofloxacin";
-              recommendation.dose = "400 mg IV every 12 hours (adjust for CrCl).";
-            } else if (!allergies.includes("penicillin")) {
-              recommendation.medication = "Ampicillin–sulbactam";
-              recommendation.dose = "1.5–3 g IV every 6 hours (renal adjustment needed).";
-            } else {
-              recommendation.medication = "Limited IV options — consider specialist input.";
-              recommendation.dose = "Renal- and allergy-adjusted as per infectious diseases guidance.";
-            }
-          }
-
-          if (sex === "female") {
-            recommendation.duration = "3 days for uncomplicated female UTI.";
-          } else if (sex === "male") {
-            recommendation.duration = "7 days (longer course for males).";
-          } else {
-            recommendation.duration = "3–7 days depending on clinical response.";
-          }
-
-          recommendation.rationale =
-            "UTIs show high rates of symptomatic response in hospice patients. Given the entered prognosis and goals, a time‑limited course may provide symptom relief.";
+            "In hospice, pneumonia treatment focuses on short courses aimed at dyspnea and comfort improvement rather than cure.";
           recommendation.monitoring =
             recommendation.monitoring ||
-            "Monitor for improvement in dysuria, frequency, suprapubic pain, and overall comfort; adjust or discontinue if no benefit.";
+            "Monitor work of breathing, oxygen needs, mental status, and overall comfort; discontinue if no clear improvement.";
         }
+
+        window.lastRecommendation.pneumonia = recommendation;
+        displayRecommendation(
+          "pna-recommendation",
+          recommendation,
+          "pneumonia",
+        );
       }
 
-      window.lastRecommendation.uti = recommendation;
-      displayRecommendation("uti-recommendation", recommendation, "uti");
-    }
+      // SSTI RECOMMENDATION
+      function generateSSTIRecommendation() {
+        const prognosis = document.getElementById("ssti-prognosis").value;
+        const goals = document.getElementById("ssti-goals").value;
+        const type = document.getElementById("ssti-type").value;
+        const crcl = document.getElementById("ssti-crcl").value;
+        const mrsa = document.getElementById("ssti-mrsa").value;
+        const route = document.getElementById("ssti-route").value;
+        const recently = getRecentFromCheckboxGroup("ssti-recent");
 
-    // PNEUMONIA RECOMMENDATION
-    function generatePneumoniaRecommendation() {
-      const prognosis = document.getElementById("pna-prognosis").value;
-      const goals = document.getElementById("pna-goals").value;
-      const crcl = document.getElementById("pna-crcl").value;
-      const route = document.getElementById("pna-route").value;
-      const aspiration = document.getElementById("pna-aspiration").value;
-      const recently = getRecentFromCheckboxGroup("pna-recent");
+        const allergies = [];
+        if (document.getElementById("ssti-allergy-penicillin").checked)
+          allergies.push("penicillin");
+        if (document.getElementById("ssti-allergy-cephalosporin").checked)
+          allergies.push("cephalosporin");
+        if (document.getElementById("ssti-allergy-fluoroquinolone").checked)
+          allergies.push("fluoroquinolone");
+        if (document.getElementById("ssti-allergy-sulfa").checked)
+          allergies.push("sulfa");
+        if (document.getElementById("ssti-allergy-clindamycin").checked)
+          allergies.push("clindamycin");
 
-      const allergies = [];
-      if (document.getElementById("pna-allergy-penicillin").checked) allergies.push("penicillin");
-      if (document.getElementById("pna-allergy-cephalosporin").checked) allergies.push("cephalosporin");
-      if (document.getElementById("pna-allergy-fluoroquinolone").checked) allergies.push("fluoroquinolone");
-      if (document.getElementById("pna-allergy-macrolide").checked) allergies.push("macrolide");
-      if (document.getElementById("pna-allergy-tetracycline").checked) allergies.push("tetracycline");
+        const decisionTrace = [];
+        const recommendation = {
+          appropriate: true,
+          medication: "",
+          dose: "",
+          duration: "",
+          rationale: "",
+          monitoring: "",
+          followUpPlan:
+            "Reassess local pain, erythema, drainage, and odor in 48–72 hours.",
+          decisionTrace: decisionTrace,
+        };
 
-      const decisionTrace = [];
-      const recommendation = {
-        appropriate: true,
-        medication: "",
-        dose: "",
-        duration: "",
-        rationale: "",
-        monitoring: "",
-        followUpPlan: "Reassess respiratory symptoms and comfort in 48–72 hours; discontinue if no meaningful benefit.",
-        decisionTrace: decisionTrace,
-      };
+        if (!prognosis || !goals) {
+          alert(
+            "Please complete prognosis and goals of care before generating a recommendation.",
+          );
+          return;
+        }
 
-      if (!prognosis || !goals) {
-        alert("Please complete prognosis and goals of care before generating a recommendation.");
-        return;
-      }
+        decisionTrace.push([
+          "Prognosis: " + prognosis,
+          "Goals: " + goals,
+          "Infection type: " + type,
+        ]);
 
-      decisionTrace.push(["Prognosis: " + prognosis, "Goals: " + goals]);
-
-      const isRecent = (key) => recently.includes(key);
-
-      if ((prognosis === "days" || prognosis === "weeks") && goals === "comfort") {
-        recommendation.appropriate = false;
-        recommendation.rationale =
-          "Pneumonia shows poor symptomatic response (0–53%) to antibiotics when prognosis is days to weeks. Recommend non‑antibiotic symptom management (opioids for dyspnea, acetaminophen for fever, oxygen for comfort, anticholinergics for secretions).";
-        decisionTrace.push(["Short prognosis, comfort-only goals — antibiotics not recommended."]);
-      } else {
-        recommendation.appropriate = true;
-        decisionTrace.push(["Goals and prognosis allow a time‑limited antibiotic trial."]);
-
-        if (aspiration === "yes") {
-          decisionTrace.push(["Aspiration suspected — anaerobic coverage needed."]);
-
-          if (route === "po") {
-            if (!allergies.includes("penicillin") && !isRecent("augmentin")) {
-              recommendation.medication = "Amoxicillin–clavulanate (Augmentin)";
-              if (crcl === "normal" || crcl === "mild") {
-                recommendation.dose = "875/125 mg PO twice daily";
-              } else {
-                recommendation.dose = "500/125 mg PO twice daily (renal adjustment).";
-              }
-            } else if (!allergies.includes("fluoroquinolone") && !isRecent("levofloxacin")) {
-              recommendation.medication = "Levofloxacin + Metronidazole";
-              if (crcl === "normal") {
-                recommendation.dose = "Levofloxacin 750 mg PO daily + Metronidazole 500 mg PO TID";
-              } else if (crcl === "moderate" || crcl === "severe") {
-                recommendation.dose =
-                  "Levofloxacin 750 mg PO every 48 h + Metronidazole 500 mg PO BID (renal adjustment).";
-              } else {
-                recommendation.dose = "Adjust doses based on renal function.";
-              }
-              recommendation.monitoring =
-                "Monitor for fluoroquinolone toxicity in elderly (tendon, CNS, QT) and metronidazole-related GI upset or neuropathy.";
-            } else {
-              recommendation.medication = "Alternative aspiration regimen";
-              recommendation.dose = "Consider ID consult for penicillin-allergic, fluoroquinolone-allergic patient.";
-            }
-          } else {
-            if (!allergies.includes("penicillin") && !isRecent("amp-sulbactam")) {
-              recommendation.medication = "Ampicillin–sulbactam";
-              recommendation.dose = "3 g IV every 6 h (adjust for renal impairment).";
-            } else if (!allergies.includes("cephalosporin") && !isRecent("ceftriaxone")) {
-              recommendation.medication = "Ceftriaxone + Metronidazole";
-              recommendation.dose = "Ceftriaxone 1–2 g IV daily + Metronidazole 500 mg IV every 8 h.";
-            } else {
-              recommendation.medication = "Alternative aspiration regimen";
-              recommendation.dose = "Renal- and allergy-adjusted; consider specialist guidance.";
-            }
-          }
+        if (
+          (prognosis === "days" || prognosis === "weeks") &&
+          goals === "comfort"
+        ) {
+          recommendation.appropriate = false;
+          recommendation.rationale =
+            "With short prognosis and comfort-only goals, focus on local wound care, dressing changes, topical antimicrobials for odor, and analgesia rather than systemic antibiotics.";
+          decisionTrace.push([
+            "Short prognosis, comfort-only goals — consider avoiding systemic antibiotics.",
+          ]);
         } else {
-          decisionTrace.push(["No aspiration risk — treat as community-acquired pneumonia."]);
+          recommendation.appropriate = true;
+          decisionTrace.push([
+            "Goals and prognosis allow a time‑limited antibiotic trial.",
+          ]);
+
+          if (type === "abscess") {
+            decisionTrace.push([
+              "Abscess — source control (I&D) remains key where feasible.",
+            ]);
+          }
+
+          const isRecent = (key) => recently.includes(key);
+
           if (route === "po") {
-            if (!allergies.includes("macrolide") && !isRecent("azithromycin")) {
-              recommendation.medication = "Azithromycin";
-              recommendation.dose = "500 mg PO on day 1, then 250 mg PO daily (no renal adjustment).";
-            } else if (!allergies.includes("tetracycline") && !isRecent("doxycycline")) {
-              recommendation.medication = "Doxycycline";
-              recommendation.dose = "100 mg PO twice daily (no renal adjustment).";
-            } else if (!allergies.includes("fluoroquinolone") && !isRecent("levofloxacin")) {
-              recommendation.medication = "Levofloxacin";
-              if (crcl === "normal") {
-                recommendation.dose = "750 mg PO daily";
-              } else if (crcl === "moderate") {
-                recommendation.dose = "750 mg PO every 48 h";
-              } else if (crcl === "severe") {
-                recommendation.dose = "500 mg PO once, then 250 mg PO every 48 h (adjusted).";
+            if (mrsa === "yes") {
+              if (!allergies.includes("sulfa") && !isRecent("bactrim")) {
+                recommendation.medication =
+                  "Trimethoprim–sulfamethoxazole (Bactrim DS)";
+                if (crcl === "normal" || crcl === "mild") {
+                  recommendation.dose =
+                    "1–2 tablets (160/800 mg each) PO twice daily";
+                } else if (crcl === "moderate") {
+                  recommendation.dose =
+                    "1 tablet (160/800 mg) PO twice daily or once daily (renal‑adjust).";
+                } else {
+                  recommendation.dose = "Adjust dose for renal function.";
+                }
+              } else if (
+                !allergies.includes("clindamycin") &&
+                !isRecent("clindamycin")
+              ) {
+                recommendation.medication = "Clindamycin";
+                recommendation.dose = "300–450 mg PO three times daily.";
               } else {
-                recommendation.dose = "Adjust dose based on renal function.";
+                recommendation.medication = "Oral MRSA options limited";
+                recommendation.dose =
+                  "Consider ID consult or IV therapy if aligned with goals.";
               }
-              recommendation.monitoring =
-                "Monitor for tendon rupture, neuropathy, CNS effects, and QT prolongation.";
-            } else if (!allergies.includes("penicillin") && !isRecent("amoxicillin")) {
-              recommendation.medication = "Amoxicillin";
-              recommendation.dose = "1000 mg PO three times daily.";
             } else {
-              recommendation.medication = "Alternative CAP regimen";
-              recommendation.dose = "Allergy‑ and renal‑adjusted; consider specialist input.";
+              if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("cephalexin")
+              ) {
+                recommendation.medication = "Cephalexin (Keflex)";
+                recommendation.dose =
+                  "500 mg PO four times daily (renal adjust in severe impairment).";
+              } else if (
+                !allergies.includes("penicillin") &&
+                !isRecent("augmentin")
+              ) {
+                recommendation.medication =
+                  "Amoxicillin–clavulanate (Augmentin)";
+                recommendation.dose =
+                  "875/125 mg PO twice daily (renal adjust).";
+              } else if (!isRecent("doxycycline")) {
+                recommendation.medication = "Doxycycline";
+                recommendation.dose =
+                  "100 mg PO twice daily (no renal adjustment).";
+              } else {
+                recommendation.medication = "Alternative oral regimen";
+                recommendation.dose =
+                  "Renal- and allergy-adjusted; consider specialist input.";
+              }
             }
           } else {
-            if (!allergies.includes("cephalosporin") && !isRecent("ceftriaxone")) {
-              recommendation.medication = "Ceftriaxone ± Azithromycin";
-              recommendation.dose =
-                "Ceftriaxone 1–2 g IV daily; consider Azithromycin 500 mg IV/PO daily if atypical coverage desired.";
-            } else if (!allergies.includes("fluoroquinolone") && !isRecent("levofloxacin")) {
-              recommendation.medication = "Levofloxacin";
-              recommendation.dose = "750 mg IV daily (renal-adjusted).";
+            if (mrsa === "yes") {
+              if (
+                !allergies.includes("vancomycin") &&
+                !isRecent("vancomycin")
+              ) {
+                recommendation.medication = "Vancomycin";
+                recommendation.dose =
+                  "15–20 mg/kg IV every 8–12 h (extended interval and lower doses in renal impairment; follow levels).";
+              } else {
+                recommendation.medication = "Alternative IV MRSA agent";
+                recommendation.dose =
+                  "Daptomycin or linezolid-based regimens per specialist guidance.";
+              }
             } else {
-              recommendation.medication = "Alternative IV CAP regimen";
-              recommendation.dose = "Renal- and allergy-adjusted; consider ID consult.";
+              if (
+                !allergies.includes("cephalosporin") &&
+                !isRecent("cefazolin")
+              ) {
+                recommendation.medication = "Cefazolin";
+                recommendation.dose =
+                  "1–2 g IV every 8 h (renal adjust as needed).";
+              } else if (
+                !allergies.includes("penicillin") &&
+                !isRecent("amp-sulbactam")
+              ) {
+                recommendation.medication = "Ampicillin–sulbactam";
+                recommendation.dose = "1.5–3 g IV every 6 h (renal adjust).";
+              } else {
+                recommendation.medication = "Alternative IV SSTI regimen";
+                recommendation.dose =
+                  "Renal- and allergy-adjusted, consider ID input.";
+              }
             }
           }
+
+          recommendation.duration =
+            "5–7 days for mild cellulitis; 7–10 days for more extensive infection, guided by response.";
+          recommendation.rationale =
+            "For SSTI in hospice, short courses aimed at pain, erythema, and odor reduction may align with patient goals, with early discontinuation if no benefit.";
+          recommendation.monitoring =
+            "Monitor local pain, erythema, swelling, drainage, odor, and systemic signs (fever, rigors); discontinue if no clear comfort benefit.";
         }
 
-        recommendation.duration = "5–7 days, individualized to response and goals of care.";
-        recommendation.rationale =
-          "In hospice, pneumonia treatment focuses on short courses aimed at dyspnea and comfort improvement rather than cure.";
-        recommendation.monitoring =
-          recommendation.monitoring ||
-          "Monitor work of breathing, oxygen needs, mental status, and overall comfort; discontinue if no clear improvement.";
+        window.lastRecommendation.skin = recommendation;
+        displayRecommendation("ssti-recommendation", recommendation, "skin");
       }
 
-      window.lastRecommendation.pneumonia = recommendation;
-      displayRecommendation("pna-recommendation", recommendation, "pneumonia");
-    }
+      // SEPSIS RECOMMENDATION
+      function generateSepsisRecommendation() {
+        const prognosis = document.getElementById("sepsis-prognosis").value;
+        const goals = document.getElementById("sepsis-goals").value;
+        const crcl = document.getElementById("sepsis-crcl").value;
+        const route = document.getElementById("sepsis-route").value;
+        const sourceType = document.getElementById("sepsis-source-type").value;
+        const recently = getRecentFromCheckboxGroup("sepsis-recent");
 
-    // SSTI RECOMMENDATION
-    function generateSSTIRecommendation() {
-      const prognosis = document.getElementById("ssti-prognosis").value;
-      const goals = document.getElementById("ssti-goals").value;
-      const type = document.getElementById("ssti-type").value;
-      const crcl = document.getElementById("ssti-crcl").value;
-      const mrsa = document.getElementById("ssti-mrsa").value;
-      const route = document.getElementById("ssti-route").value;
-      const recently = getRecentFromCheckboxGroup("ssti-recent");
+        const allergies = [];
+        if (document.getElementById("sepsis-allergy-penicillin").checked)
+          allergies.push("penicillin");
+        if (document.getElementById("sepsis-allergy-cephalosporin").checked)
+          allergies.push("cephalosporin");
+        if (document.getElementById("sepsis-allergy-fluoroquinolone").checked)
+          allergies.push("fluoroquinolone");
+        if (document.getElementById("sepsis-allergy-carbapenem").checked)
+          allergies.push("carbapenem");
+        if (document.getElementById("sepsis-allergy-vancomycin").checked)
+          allergies.push("vancomycin");
 
-      const allergies = [];
-      if (document.getElementById("ssti-allergy-penicillin").checked) allergies.push("penicillin");
-      if (document.getElementById("ssti-allergy-cephalosporin").checked) allergies.push("cephalosporin");
-      if (document.getElementById("ssti-allergy-fluoroquinolone").checked) allergies.push("fluoroquinolone");
-      if (document.getElementById("ssti-allergy-sulfa").checked) allergies.push("sulfa");
-      if (document.getElementById("ssti-allergy-clindamycin").checked) allergies.push("clindamycin");
+        const decisionTrace = [];
+        const recommendation = {
+          appropriate: true,
+          medication: "",
+          dose: "",
+          duration: "",
+          rationale: "",
+          monitoring: "",
+          followUpPlan:
+            "Reassess overall comfort, hemodynamics, and mental status within 24–48 hours; consider de‑escalation or discontinuation based on goals.",
+          decisionTrace: decisionTrace,
+        };
 
-      const decisionTrace = [];
-      const recommendation = {
-        appropriate: true,
-        medication: "",
-        dose: "",
-        duration: "",
-        rationale: "",
-        monitoring: "",
-        followUpPlan: "Reassess local pain, erythema, drainage, and odor in 48–72 hours.",
-        decisionTrace: decisionTrace,
-      };
-
-      if (!prognosis || !goals) {
-        alert("Please complete prognosis and goals of care before generating a recommendation.");
-        return;
-      }
-
-      decisionTrace.push(["Prognosis: " + prognosis, "Goals: " + goals, "Infection type: " + type]);
-
-      if ((prognosis === "days" || prognosis === "weeks") && goals === "comfort") {
-        recommendation.appropriate = false;
-        recommendation.rationale =
-          "With short prognosis and comfort-only goals, focus on local wound care, dressing changes, topical antimicrobials for odor, and analgesia rather than systemic antibiotics.";
-        decisionTrace.push(["Short prognosis, comfort-only goals — consider avoiding systemic antibiotics."]);
-      } else {
-        recommendation.appropriate = true;
-        decisionTrace.push(["Goals and prognosis allow a time‑limited antibiotic trial."]);
-
-        if (type === "abscess") {
-          decisionTrace.push(["Abscess — source control (I&D) remains key where feasible."]);
+        if (!prognosis || !goals) {
+          alert(
+            "Please complete prognosis and goals of care before generating a recommendation.",
+          );
+          return;
         }
+
+        decisionTrace.push([
+          "Prognosis: " + prognosis,
+          "Goals: " + goals,
+          "Suspected source: " + (sourceType || "not specified"),
+        ]);
 
         const isRecent = (key) => recently.includes(key);
 
-        if (route === "po") {
-          if (mrsa === "yes") {
-            if (!allergies.includes("sulfa") && !isRecent("bactrim")) {
-              recommendation.medication = "Trimethoprim–sulfamethoxazole (Bactrim DS)";
-              if (crcl === "normal" || crcl === "mild") {
-                recommendation.dose = "1–2 tablets (160/800 mg each) PO twice daily";
-              } else if (crcl === "moderate") {
-                recommendation.dose = "1 tablet (160/800 mg) PO twice daily or once daily (renal‑adjust).";
-              } else {
-                recommendation.dose = "Adjust dose for renal function.";
-              }
-            } else if (!allergies.includes("clindamycin") && !isRecent("clindamycin")) {
-              recommendation.medication = "Clindamycin";
-              recommendation.dose = "300–450 mg PO three times daily.";
-            } else {
-              recommendation.medication = "Oral MRSA options limited";
-              recommendation.dose = "Consider ID consult or IV therapy if aligned with goals.";
-            }
-          } else {
-            if (!allergies.includes("cephalosporin") && !isRecent("cephalexin")) {
-              recommendation.medication = "Cephalexin (Keflex)";
-              recommendation.dose = "500 mg PO four times daily (renal adjust in severe impairment).";
-            } else if (!allergies.includes("penicillin") && !isRecent("augmentin")) {
-              recommendation.medication = "Amoxicillin–clavulanate (Augmentin)";
-              recommendation.dose = "875/125 mg PO twice daily (renal adjust).";
-            } else if (!isRecent("doxycycline")) {
-              recommendation.medication = "Doxycycline";
-              recommendation.dose = "100 mg PO twice daily (no renal adjustment).";
-            } else {
-              recommendation.medication = "Alternative oral regimen";
-              recommendation.dose = "Renal- and allergy-adjusted; consider specialist input.";
-            }
-          }
+        if (
+          (prognosis === "days" || prognosis === "weeks") &&
+          goals === "comfort"
+        ) {
+          recommendation.appropriate = false;
+          recommendation.rationale =
+            "Bacteremia in hospice patients with days–weeks prognosis rarely yields symptom improvement with antibiotics. Emphasize comfort measures (opioids for dyspnea/pain, antipyretics, management of delirium) and family support.";
+          decisionTrace.push([
+            "Short prognosis, comfort-only goals — consider no antibiotics, focus on comfort.",
+          ]);
         } else {
-          if (mrsa === "yes") {
-            if (!allergies.includes("vancomycin") && !isRecent("vancomycin")) {
-              recommendation.medication = "Vancomycin";
+          recommendation.appropriate = true;
+          decisionTrace.push([
+            "Goals and prognosis allow consideration of broad‑spectrum antibiotics as a trial.",
+          ]);
+
+          if (route === "po") {
+            recommendation.medication =
+              "Oral therapy for sepsis is generally insufficient";
+            recommendation.dose =
+              "If patient is stable and source is known (e.g., urinary, respiratory), consider source‑specific oral regimen from corresponding tab; otherwise, IV therapy preferred.";
+          } else {
+            if (!allergies.includes("cephalosporin") && !isRecent("cefepime")) {
+              recommendation.medication =
+                "Cefepime + Vancomycin (or similar broad-spectrum regimen)";
               recommendation.dose =
-                "15–20 mg/kg IV every 8–12 h (extended interval and lower doses in renal impairment; follow levels).";
+                "Cefepime 1–2 g IV every 8–12 h (renal-adjusted) + Vancomycin 15–20 mg/kg IV (interval per renal function and levels).";
+            } else if (
+              !allergies.includes("penicillin") &&
+              !isRecent("piptazo")
+            ) {
+              recommendation.medication =
+                "Piperacillin–tazobactam ± Vancomycin";
+              recommendation.dose =
+                "Piperacillin–tazobactam 3.375–4.5 g IV every 6–8 h (renal-adjusted); add Vancomycin if MRSA risk or line-related infection suspected.";
+            } else if (
+              !allergies.includes("carbapenem") &&
+              !isRecent("meropenem")
+            ) {
+              recommendation.medication = "Meropenem ± Vancomycin";
+              recommendation.dose =
+                "Meropenem 1 g IV every 8 h (renal‑adjusted); add Vancomycin if MRSA/line source suspected.";
+            } else if (
+              !allergies.includes("fluoroquinolone") &&
+              !isRecent("levofloxacin")
+            ) {
+              recommendation.medication = "Levofloxacin-based regimen";
+              recommendation.dose =
+                "Levofloxacin 750 mg IV daily (renal‑adjusted) plus additional agents guided by source and local patterns.";
             } else {
-              recommendation.medication = "Alternative IV MRSA agent";
-              recommendation.dose = "Daptomycin or linezolid-based regimens per specialist guidance.";
+              recommendation.medication = "Highly restricted options";
+              recommendation.dose =
+                "Consider ID consult for tailored regimen given extensive allergies and prior trials.";
             }
-          } else {
-            if (!allergies.includes("cephalosporin") && !isRecent("cefazolin")) {
-              recommendation.medication = "Cefazolin";
-              recommendation.dose = "1–2 g IV every 8 h (renal adjust as needed).";
-            } else if (!allergies.includes("penicillin") && !isRecent("amp-sulbactam")) {
-              recommendation.medication = "Ampicillin–sulbactam";
-              recommendation.dose = "1.5–3 g IV every 6 h (renal adjust).";
-            } else {
-              recommendation.medication = "Alternative IV SSTI regimen";
-              recommendation.dose = "Renal- and allergy-adjusted, consider ID input.";
-            }
+            decisionTrace.push([
+              "Empiric regimen selected based on need for broad Gram-negative ± MRSA coverage.",
+            ]);
           }
+
+          recommendation.duration =
+            "Typically 5–7 days for bacteremia in palliative context when response is seen; shorter or time‑limited trial may be reasonable.";
+          recommendation.rationale =
+            "In hospice, sepsis management focuses on comfort and, when consistent with goals, a short empiric trial of broad‑spectrum therapy with early reassessment.";
+          recommendation.monitoring =
+            "Monitor blood pressure, heart rate, mental status, urine output, and overall comfort. Discuss in advance the thresholds for ICU transfer or escalation based on goals of care.";
         }
 
-        recommendation.duration = "5–7 days for mild cellulitis; 7–10 days for more extensive infection, guided by response.";
-        recommendation.rationale =
-          "For SSTI in hospice, short courses aimed at pain, erythema, and odor reduction may align with patient goals, with early discontinuation if no benefit.";
-        recommendation.monitoring =
-          "Monitor local pain, erythema, swelling, drainage, odor, and systemic signs (fever, rigors); discontinue if no clear comfort benefit.";
+        window.lastRecommendation.sepsis = recommendation;
+        displayRecommendation(
+          "sepsis-recommendation",
+          recommendation,
+          "sepsis",
+        );
       }
 
-      window.lastRecommendation.skin = recommendation;
-      displayRecommendation("ssti-recommendation", recommendation, "skin");
-    }
+      // Helper to list recent antibiotics with human-readable names
+      function describeRecentForType(type) {
+        const map = {
+          uti: {
+            prefix: "uti-recent",
+            labels: {
+              bactrim: "Bactrim (TMP-SMX)",
+              nitrofurantoin: "Nitrofurantoin",
+              ciprofloxacin: "Ciprofloxacin",
+              levofloxacin: "Levofloxacin",
+              cephalexin: "Cephalexin",
+              augmentin: "Amoxicillin–clavulanate",
+              ceftriaxone: "Ceftriaxone",
+              piptazo: "Piperacillin–tazobactam",
+              cefepime: "Cefepime",
+            },
+          },
+          pneumonia: {
+            prefix: "pna-recent",
+            labels: {
+              azithromycin: "Azithromycin",
+              doxycycline: "Doxycycline",
+              amoxicillin: "Amoxicillin",
+              augmentin: "Amoxicillin–clavulanate",
+              levofloxacin: "Levofloxacin",
+              ceftriaxone: "Ceftriaxone",
+              "amp-sulbactam": "Ampicillin–sulbactam",
+            },
+          },
+          skin: {
+            prefix: "ssti-recent",
+            labels: {
+              cephalexin: "Cephalexin",
+              augmentin: "Amoxicillin–clavulanate",
+              doxycycline: "Doxycycline",
+              clindamycin: "Clindamycin",
+              bactrim: "Trimethoprim–sulfamethoxazole",
+              vancomycin: "Vancomycin",
+              cefazolin: "Cefazolin",
+              "amp-sulbactam": "Ampicillin–sulbactam",
+            },
+          },
+          sepsis: {
+            prefix: "sepsis-recent",
+            labels: {
+              cefepime: "Cefepime",
+              piptazo: "Piperacillin–tazobactam",
+              meropenem: "Meropenem",
+              vancomycin: "Vancomycin",
+              levofloxacin: "Levofloxacin",
+              ceftriaxone: "Ceftriaxone",
+            },
+          },
+        };
 
-    // SEPSIS RECOMMENDATION
-    function generateSepsisRecommendation() {
-      const prognosis = document.getElementById("sepsis-prognosis").value;
-      const goals = document.getElementById("sepsis-goals").value;
-      const crcl = document.getElementById("sepsis-crcl").value;
-      const route = document.getElementById("sepsis-route").value;
-      const sourceType = document.getElementById("sepsis-source-type").value;
-      const recently = getRecentFromCheckboxGroup("sepsis-recent");
-
-      const allergies = [];
-      if (document.getElementById("sepsis-allergy-penicillin").checked) allergies.push("penicillin");
-      if (document.getElementById("sepsis-allergy-cephalosporin").checked) allergies.push("cephalosporin");
-      if (document.getElementById("sepsis-allergy-fluoroquinolone").checked) allergies.push("fluoroquinolone");
-      if (document.getElementById("sepsis-allergy-carbapenem").checked) allergies.push("carbapenem");
-      if (document.getElementById("sepsis-allergy-vancomycin").checked) allergies.push("vancomycin");
-
-      const decisionTrace = [];
-      const recommendation = {
-        appropriate: true,
-        medication: "",
-        dose: "",
-        duration: "",
-        rationale: "",
-        monitoring: "",
-        followUpPlan:
-          "Reassess overall comfort, hemodynamics, and mental status within 24–48 hours; consider de‑escalation or discontinuation based on goals.",
-        decisionTrace: decisionTrace,
-      };
-
-      if (!prognosis || !goals) {
-        alert("Please complete prognosis and goals of care before generating a recommendation.");
-        return;
+        const cfg = map[type];
+        if (!cfg) return "Recently trialed antibiotics: Not documented.";
+        const recent = getRecentFromCheckboxGroup(cfg.prefix);
+        if (!recent.length)
+          return "Recently trialed antibiotics: None reported.";
+        const names = recent.map((k) => cfg.labels[k] || k);
+        return (
+          "Recently trialed antibiotics (avoided in this recommendation): " +
+          names.join(", ") +
+          "."
+        );
       }
 
-      decisionTrace.push([
-        "Prognosis: " + prognosis,
-        "Goals: " + goals,
-        "Suspected source: " + (sourceType || "not specified"),
-      ]);
+      // EMR NOTE COPY
+      function copyEMRNote(type) {
+        const rec =
+          type === "uti"
+            ? window.lastRecommendation.uti
+            : type === "pneumonia"
+              ? window.lastRecommendation.pneumonia
+              : type === "skin"
+                ? window.lastRecommendation.skin
+                : type === "sepsis"
+                  ? window.lastRecommendation.sepsis
+                  : null;
 
-      const isRecent = (key) => recently.includes(key);
-
-      if ((prognosis === "days" || prognosis === "weeks") && goals === "comfort") {
-        recommendation.appropriate = false;
-        recommendation.rationale =
-          "Bacteremia in hospice patients with days–weeks prognosis rarely yields symptom improvement with antibiotics. Emphasize comfort measures (opioids for dyspnea/pain, antipyretics, management of delirium) and family support.";
-        decisionTrace.push(["Short prognosis, comfort-only goals — consider no antibiotics, focus on comfort."]);
-      } else {
-        recommendation.appropriate = true;
-        decisionTrace.push(["Goals and prognosis allow consideration of broad‑spectrum antibiotics as a trial."]);
-
-        if (route === "po") {
-          recommendation.medication = "Oral therapy for sepsis is generally insufficient";
-          recommendation.dose =
-            "If patient is stable and source is known (e.g., urinary, respiratory), consider source‑specific oral regimen from corresponding tab; otherwise, IV therapy preferred.";
-        } else {
-          if (!allergies.includes("cephalosporin") && !isRecent("cefepime")) {
-            recommendation.medication = "Cefepime + Vancomycin (or similar broad-spectrum regimen)";
-            recommendation.dose =
-              "Cefepime 1–2 g IV every 8–12 h (renal-adjusted) + Vancomycin 15–20 mg/kg IV (interval per renal function and levels).";
-          } else if (!allergies.includes("penicillin") && !isRecent("piptazo")) {
-            recommendation.medication = "Piperacillin–tazobactam ± Vancomycin";
-            recommendation.dose =
-              "Piperacillin–tazobactam 3.375–4.5 g IV every 6–8 h (renal-adjusted); add Vancomycin if MRSA risk or line-related infection suspected.";
-          } else if (!allergies.includes("carbapenem") && !isRecent("meropenem")) {
-            recommendation.medication = "Meropenem ± Vancomycin";
-            recommendation.dose =
-              "Meropenem 1 g IV every 8 h (renal‑adjusted); add Vancomycin if MRSA/line source suspected.";
-          } else if (!allergies.includes("fluoroquinolone") && !isRecent("levofloxacin")) {
-            recommendation.medication = "Levofloxacin-based regimen";
-            recommendation.dose =
-              "Levofloxacin 750 mg IV daily (renal‑adjusted) plus additional agents guided by source and local patterns.";
-          } else {
-            recommendation.medication = "Highly restricted options";
-            recommendation.dose =
-              "Consider ID consult for tailored regimen given extensive allergies and prior trials.";
-          }
-          decisionTrace.push(["Empiric regimen selected based on need for broad Gram-negative ± MRSA coverage."]);
+        if (!rec) {
+          alert("Generate a recommendation first.");
+          return;
         }
 
-        recommendation.duration =
-          "Typically 5–7 days for bacteremia in palliative context when response is seen; shorter or time‑limited trial may be reasonable.";
-        recommendation.rationale =
-          "In hospice, sepsis management focuses on comfort and, when consistent with goals, a short empiric trial of broad‑spectrum therapy with early reassessment.";
-        recommendation.monitoring =
-          "Monitor blood pressure, heart rate, mental status, urine output, and overall comfort. Discuss in advance the thresholds for ICU transfer or escalation based on goals of care.";
+        const recentLine = describeRecentForType(type);
+
+        const text = [
+          "Antibiotic Decision Summary – " + type.toUpperCase(),
+          "",
+          "Appropriateness: " +
+            (rec.appropriate
+              ? "Recommended as time-limited trial"
+              : "Not recommended"),
+          "Selected agent: " + safe(rec.medication),
+          "Dose/route/duration: " + safe(rec.dose) + "; " + safe(rec.duration),
+          recentLine,
+          "Clinical rationale: " + safe(rec.rationale),
+          "Monitoring/follow-up: " +
+            safe(rec.monitoring) +
+            " " +
+            safe(rec.followUpPlan),
+        ].join("\n");
+
+        navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            alert("Summary copied to clipboard for EMR documentation.");
+          })
+          .catch(() => {
+            alert(
+              "Unable to copy to clipboard in this environment; you can manually copy from the recommendation box.",
+            );
+          });
       }
-
-      window.lastRecommendation.sepsis = recommendation;
-      displayRecommendation("sepsis-recommendation", recommendation, "sepsis");
-    }
-
-    // Helper to list recent antibiotics with human-readable names
-    function describeRecentForType(type) {
-      const map = {
-        uti: {
-          prefix: "uti-recent",
-          labels: {
-            bactrim: "Bactrim (TMP-SMX)",
-            nitrofurantoin: "Nitrofurantoin",
-            ciprofloxacin: "Ciprofloxacin",
-            levofloxacin: "Levofloxacin",
-            cephalexin: "Cephalexin",
-            augmentin: "Amoxicillin–clavulanate",
-            ceftriaxone: "Ceftriaxone",
-            piptazo: "Piperacillin–tazobactam",
-            cefepime: "Cefepime",
-          },
-        },
-        pneumonia: {
-          prefix: "pna-recent",
-          labels: {
-            azithromycin: "Azithromycin",
-            doxycycline: "Doxycycline",
-            amoxicillin: "Amoxicillin",
-            augmentin: "Amoxicillin–clavulanate",
-            levofloxacin: "Levofloxacin",
-            ceftriaxone: "Ceftriaxone",
-            "amp-sulbactam": "Ampicillin–sulbactam",
-          },
-        },
-        skin: {
-          prefix: "ssti-recent",
-          labels: {
-            cephalexin: "Cephalexin",
-            augmentin: "Amoxicillin–clavulanate",
-            doxycycline: "Doxycycline",
-            clindamycin: "Clindamycin",
-            bactrim: "Trimethoprim–sulfamethoxazole",
-            vancomycin: "Vancomycin",
-            cefazolin: "Cefazolin",
-            "amp-sulbactam": "Ampicillin–sulbactam",
-          },
-        },
-        sepsis: {
-          prefix: "sepsis-recent",
-          labels: {
-            cefepime: "Cefepime",
-            piptazo: "Piperacillin–tazobactam",
-            meropenem: "Meropenem",
-            vancomycin: "Vancomycin",
-            levofloxacin: "Levofloxacin",
-            ceftriaxone: "Ceftriaxone",
-          },
-        },
-      };
-
-      const cfg = map[type];
-      if (!cfg) return "Recently trialed antibiotics: Not documented.";
-      const recent = getRecentFromCheckboxGroup(cfg.prefix);
-      if (!recent.length) return "Recently trialed antibiotics: None reported.";
-      const names = recent.map((k) => cfg.labels[k] || k);
-      return "Recently trialed antibiotics (avoided in this recommendation): " + names.join(", ") + ".";
-    }
-
-    // EMR NOTE COPY
-    function copyEMRNote(type) {
-      const rec =
-        type === "uti"
-          ? window.lastRecommendation.uti
-          : type === "pneumonia"
-          ? window.lastRecommendation.pneumonia
-          : type === "skin"
-          ? window.lastRecommendation.skin
-          : type === "sepsis"
-          ? window.lastRecommendation.sepsis
-          : null;
-
-      if (!rec) {
-        alert("Generate a recommendation first.");
-        return;
-      }
-
-      const recentLine = describeRecentForType(type);
-
-      const text = [
-        "Antibiotic Decision Summary – " + type.toUpperCase(),
-        "",
-        "Appropriateness: " + (rec.appropriate ? "Recommended as time-limited trial" : "Not recommended"),
-        "Selected agent: " + safe(rec.medication),
-        "Dose/route/duration: " + safe(rec.dose) + "; " + safe(rec.duration),
-        recentLine,
-        "Clinical rationale: " + safe(rec.rationale),
-        "Monitoring/follow-up: " + safe(rec.monitoring) + " " + safe(rec.followUpPlan),
-      ].join("\n");
-
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          alert("Summary copied to clipboard for EMR documentation.");
-        })
-        .catch(() => {
-          alert("Unable to copy to clipboard in this environment; you can manually copy from the recommendation box.");
-        });
-    }
-  </script>
-</body>
+    </script>
+  </body>
 </html>

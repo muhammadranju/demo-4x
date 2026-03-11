@@ -1,1428 +1,1852 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hospice Medication Crush/Open Reference Tool</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #7CB9E8 0%, #5A9FD4 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(135deg, #7cb9e8 0%, #5a9fd4 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
 
-        .header {
-            background: linear-gradient(135deg, #1B3A57 0%, #0F2537 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
+      .header {
+        background: linear-gradient(135deg, #1b3a57 0%, #0f2537 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
 
-        .header h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
 
-        .header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
+      .header p {
+        font-size: 14px;
+        opacity: 0.9;
+      }
 
-        .content {
-            padding: 30px;
-        }
+      .content {
+        padding: 30px;
+      }
 
-        .med-input-group {
-            background: #f8f9fa;
-            border: 2px solid #e9ecef;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 15px;
-            position: relative;
-        }
+      .med-input-group {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        position: relative;
+      }
 
-        .med-input-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #495057;
-            font-size: 14px;
-        }
+      .med-input-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #495057;
+        font-size: 14px;
+      }
 
-        .autocomplete-wrapper {
-            position: relative;
-        }
+      .autocomplete-wrapper {
+        position: relative;
+      }
 
-        .med-input-group input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
+      .med-input-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
 
-        .med-input-group input:focus {
-            outline: none;
-            border-color: #4A90E2;
-        }
+      .med-input-group input:focus {
+        outline: none;
+        border-color: #4a90e2;
+      }
 
-        .autocomplete-list {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: white;
-            border: 2px solid #4A90E2;
-            border-top: none;
-            border-radius: 0 0 8px 8px;
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 1000;
-            display: none;
-        }
+      .autocomplete-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 2px solid #4a90e2;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+      }
 
-        .autocomplete-list.show {
-            display: block;
-        }
+      .autocomplete-list.show {
+        display: block;
+      }
 
-        .autocomplete-item {
-            padding: 10px 12px;
-            cursor: pointer;
-            border-bottom: 1px solid #e9ecef;
-        }
+      .autocomplete-item {
+        padding: 10px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #e9ecef;
+      }
 
-        .autocomplete-item:last-child {
-            border-bottom: none;
-        }
+      .autocomplete-item:last-child {
+        border-bottom: none;
+      }
 
-        .autocomplete-item:hover {
-            background: #f8f9fa;
-        }
+      .autocomplete-item:hover {
+        background: #f8f9fa;
+      }
 
-        .remove-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: #dc3545;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 12px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: background 0.3s;
-        }
+      .remove-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: background 0.3s;
+      }
 
-        .remove-btn:hover {
-            background: #c82333;
-        }
+      .remove-btn:hover {
+        background: #c82333;
+      }
 
-        .add-med-btn {
-            background: white;
-            color: #4A90E2;
-            border: 2px dashed #4A90E2;
-            border-radius: 8px;
-            padding: 12px;
-            width: 100%;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
-            transition: all 0.3s;
-            margin-bottom: 20px;
-        }
+      .add-med-btn {
+        background: white;
+        color: #4a90e2;
+        border: 2px dashed #4a90e2;
+        border-radius: 8px;
+        padding: 12px;
+        width: 100%;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+      }
 
-        .add-med-btn:hover {
-            background: #f8f9fa;
-            border-color: #2C5F8D;
-            color: #2C5F8D;
-        }
+      .add-med-btn:hover {
+        background: #f8f9fa;
+        border-color: #2c5f8d;
+        color: #2c5f8d;
+      }
 
-        .check-btn {
-            background: linear-gradient(135deg, #1B3A57 0%, #0F2537 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 16px 32px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: transform 0.2s;
-        }
+      .check-btn {
+        background: linear-gradient(135deg, #1b3a57 0%, #0f2537 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 16px 32px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: transform 0.2s;
+      }
 
-        .check-btn:hover {
-            transform: translateY(-2px);
-        }
+      .check-btn:hover {
+        transform: translateY(-2px);
+      }
 
-        .check-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+      .check-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
 
-        .clear-btn {
-            background: white;
-            color: #6c757d;
-            border: 2px solid #6c757d;
-            border-radius: 8px;
-            padding: 16px 32px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.3s;
-            margin-bottom: 20px;
-        }
+      .clear-btn {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #6c757d;
+        border-radius: 8px;
+        padding: 16px 32px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+      }
 
-        .clear-btn:hover {
-            background: #6c757d;
-            color: white;
-        }
+      .clear-btn:hover {
+        background: #6c757d;
+        color: white;
+      }
 
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #4A90E2;
-            font-size: 18px;
-        }
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #4a90e2;
+        font-size: 18px;
+      }
 
-        .results {
-            margin-top: 30px;
-        }
+      .results {
+        margin-top: 30px;
+      }
 
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
+      .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
 
-        .results-table thead {
-            background: linear-gradient(135deg, #1B3A57 0%, #0F2537 100%);
-            color: white;
-        }
+      .results-table thead {
+        background: linear-gradient(135deg, #1b3a57 0%, #0f2537 100%);
+        color: white;
+      }
 
-        .results-table th {
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 14px;
-        }
+      .results-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 14px;
+      }
 
-        .results-table td {
-            padding: 15px;
-            border-bottom: 1px solid #e9ecef;
-            font-size: 14px;
-        }
+      .results-table td {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 14px;
+      }
 
-        .results-table tr:last-child td {
-            border-bottom: none;
-        }
+      .results-table tr:last-child td {
+        border-bottom: none;
+      }
 
-        .results-table tbody tr:hover {
-            background: #f8f9fa;
-        }
+      .results-table tbody tr:hover {
+        background: #f8f9fa;
+      }
 
-        .can-crush-yes {
-            color: #28a745;
-            font-weight: 600;
-        }
+      .can-crush-yes {
+        color: #28a745;
+        font-weight: 600;
+      }
 
-        .can-crush-no {
-            color: #dc3545;
-            font-weight: 600;
-        }
+      .can-crush-no {
+        color: #dc3545;
+        font-weight: 600;
+      }
 
-        .macy-compatible {
-            color: #28a745;
-            font-weight: 600;
-        }
+      .macy-compatible {
+        color: #28a745;
+        font-weight: 600;
+      }
 
-        .macy-not-compatible {
-            color: #dc3545;
-            font-weight: 600;
-        }
+      .macy-not-compatible {
+        color: #dc3545;
+        font-weight: 600;
+      }
 
-        .cost-savings {
-            color: #28a745;
-            font-weight: 600;
-        }
+      .cost-savings {
+        color: #28a745;
+        font-weight: 600;
+      }
 
-        .cost-neutral {
-            color: #6c757d;
-            font-style: italic;
-        }
+      .cost-neutral {
+        color: #6c757d;
+        font-style: italic;
+      }
 
-        .disclaimer {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-            font-size: 13px;
-            color: #856404;
-        }
+      .disclaimer {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #856404;
+      }
 
-        .disclaimer strong {
-            display: block;
-            margin-bottom: 5px;
-        }
+      .disclaimer strong {
+        display: block;
+        margin-bottom: 5px;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <div class="header">
-            <h1>Hospice Medication Crush/Open Reference Tool</h1>
-            <p>Evidence-based guidance for medication administration in patients with dysphagia</p>
+      <header style="padding: 20px; background: #f5f5f5">
+        <ul style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 10px">
+            <a
+              href="/index.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Medication Crush/Open Reference Tool
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="/2.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Buprenorphine Decision Tool for Hospice
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="/3.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Antibiotic Decision Tool
+            </a>
+          </li>
+
+          <li>
+            <a
+              href="/4.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Anticoagulation Deprescribing Tool
+            </a>
+          </li>
+        </ul>
+      </header>
+
+      <div class="header">
+        <h1>Hospice Medication Crush/Open Reference Tool</h1>
+        <p>
+          Evidence-based guidance for medication administration in patients with
+          dysphagia
+        </p>
+      </div>
+
+      <div class="content">
+        <div id="medInputs">
+          <div class="med-input-group" data-index="0">
+            <label for="med0">Medication Name</label>
+            <div class="autocomplete-wrapper">
+              <input
+                type="text"
+                id="med0"
+                placeholder="Start typing medication name..."
+                autocomplete="off"
+              />
+              <div class="autocomplete-list" id="autocomplete0"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="content">
-            <div id="medInputs">
-                <div class="med-input-group" data-index="0">
-                    <label for="med0">Medication Name</label>
-                    <div class="autocomplete-wrapper">
-                        <input type="text" id="med0" placeholder="Start typing medication name..." autocomplete="off">
-                        <div class="autocomplete-list" id="autocomplete0"></div>
-                    </div>
-                </div>
-            </div>
+        <button class="add-med-btn" id="addMedBtn">+ Additional Med</button>
+        <button class="clear-btn" id="clearBtn">Clear All</button>
+        <button class="check-btn" id="checkBtn">Crush/Open Check</button>
 
-            <button class="add-med-btn" id="addMedBtn">+ Additional Med</button>
-            <button class="clear-btn" id="clearBtn">Clear All</button>
-            <button class="check-btn" id="checkBtn">Crush/Open Check</button>
-
-            <div id="loading" class="loading" style="display: none;">
-                Analyzing medications...
-            </div>
-
-            <div id="results" class="results" style="display: none;">
-                <h2 style="color: #495057; margin-bottom: 15px;">Results</h2>
-                <table class="results-table">
-                    <thead>
-                        <tr>
-                            <th>Medication Name</th>
-                            <th>Can Crush/Open</th>
-                            <th>Additional Notes</th>
-                            <th>Macy Catheter</th>
-                            <th>Alternatives to Consider</th>
-                            <th>Macy Catheter Cost Savings</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultsBody">
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="disclaimer">
-                <strong>Clinical Disclaimer:</strong>
-                This tool provides general guidance based on current literature and resources including ISMP, NIOSH, and clinical practice guidelines. Always verify with current prescribing information, consult with pharmacy, and use clinical judgment. For hazardous drugs, follow USP <800> standards. This information does not replace professional medical advice.
-            </div>
+        <div id="loading" class="loading" style="display: none">
+          Analyzing medications...
         </div>
+
+        <div id="results" class="results" style="display: none">
+          <h2 style="color: #495057; margin-bottom: 15px">Results</h2>
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Medication Name</th>
+                <th>Can Crush/Open</th>
+                <th>Additional Notes</th>
+                <th>Macy Catheter</th>
+                <th>Alternatives to Consider</th>
+                <th>Macy Catheter Cost Savings</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Clinical Disclaimer:</strong>
+          This tool provides general guidance based on current literature and
+          resources including ISMP, NIOSH, and clinical practice guidelines.
+          Always verify with current prescribing information, consult with
+          pharmacy, and use clinical judgment. For hazardous drugs, follow USP
+          <800> standards. This information does not replace professional
+          medical advice.
+        </div>
+      </div>
     </div>
 
     <script>
-        let medCount = 1;
+      let medCount = 1;
 
-        // Typical monthly cost data for hospice medications (based on common dosing)
-        // Format: { tabletCost: monthly cost for tablet form, liquidCost: monthly cost for liquid/alternative }
-        const costDatabase = {
-            'morphine': { tablet: 15, liquid: 120, notes: 'IR morphine 15mg tablets vs. concentrated liquid 20mg/mL' },
-            'oxycodone': { tablet: 25, liquid: 180, notes: 'IR oxycodone 5mg tablets vs. liquid solution' },
-            'hydromorphone': { tablet: 30, liquid: 150, notes: 'Dilaudid 2mg tablets vs. liquid 1mg/mL' },
-            'methadone': { tablet: 20, liquid: 90, notes: 'Methadone 10mg tablets vs. liquid concentrate' },
-            'acetaminophen': { tablet: 8, liquid: 35, suppository: 45, notes: 'Tylenol 500mg tablets vs. liquid or suppositories' },
-            'lorazepam': { tablet: 12, liquid: 95, injectable: 250, notes: 'Ativan 0.5mg tablets vs. concentrated liquid or injectable' },
-            'haloperidol': { tablet: 15, liquid: 85, injectable: 180, notes: 'Haldol 1mg tablets vs. liquid or injectable' },
-            'ondansetron': { tablet: 40, odt: 120, liquid: 150, notes: 'Zofran 4mg tablets vs. ODT or liquid' },
-            'olanzapine': { tablet: 35, odt: 180, notes: 'Zyprexa 5mg tablets vs. Zydis ODT' },
-            'mirtazapine': { tablet: 10, odt: 85, notes: 'Remeron 15mg tablets vs. SolTab ODT' },
-            'metoclopramide': { tablet: 8, liquid: 65, injectable: 120, notes: 'Reglan 10mg tablets vs. liquid or injectable' },
-            'prochlorperazine': { tablet: 12, suppository: 95, notes: 'Compazine 10mg tablets vs. suppositories' },
-            'senna': { tablet: 5, liquid: 25, notes: 'Senokot tablets vs. liquid' },
-            'docusate': { tablet: 6, liquid: 30, notes: 'Colace 100mg capsules vs. liquid' },
-            'gabapentin': { tablet: 15, liquid: 120, notes: 'Gabapentin 300mg capsules vs. liquid suspension' },
-            'levetiracetam': { tablet: 25, liquid: 140, notes: 'Keppra 500mg tablets vs. liquid solution' },
-            'sertraline': { tablet: 10, liquid: 95, notes: 'Zoloft 50mg tablets vs. liquid concentrate' },
-            'dexamethasone': { tablet: 8, liquid: 55, injectable: 90, notes: 'Decadron 4mg tablets vs. elixir or injectable' },
-            'promethazine': { tablet: 10, suppository: 75, liquid: 60, notes: 'Phenergan 25mg tablets vs. suppositories or liquid' },
-            'metformin': { tablet: 8, liquid: 150, notes: 'Metformin 500mg tablets vs. liquid (rarely used in hospice)' },
-            'glipizide': { tablet: 10, notes: 'Often discontinued in hospice - insulin PRN more appropriate' },
-            'tamsulosin': { capsule: 15, notes: 'Flomax - consider discontinuation or terazosin (crushable) at $12/month' },
-            'oxybutynin': { tablet: 8, liquid: 55, patch: 180, notes: 'Ditropan IR tablets vs. liquid or patch' },
-            'quetiapine': { tablet: 20, notes: 'Seroquel IR 25mg tablets (no liquid available)' },
-            'trazodone': { tablet: 8, notes: 'Trazodone 50mg tablets (no liquid available)' },
-            'bisacodyl': { tablet: 5, suppository: 18, notes: 'Dulcolax tablets vs. suppositories' },
-            'lactulose': { liquid: 35, notes: 'Already liquid formulation' },
-            'polyethylene glycol': { powder: 20, notes: 'MiraLAX powder (mix with liquid)' },
-            'amitriptyline': { tablet: 10, liquid: 75, notes: 'Elavil 25mg tablets vs. liquid' },
-            'phenobarbital': { tablet: 12, liquid: 65, injectable: 95, notes: 'Phenobarbital 30mg tablets vs. elixir or injectable' }
-        };
+      // Typical monthly cost data for hospice medications (based on common dosing)
+      // Format: { tabletCost: monthly cost for tablet form, liquidCost: monthly cost for liquid/alternative }
+      const costDatabase = {
+        morphine: {
+          tablet: 15,
+          liquid: 120,
+          notes: "IR morphine 15mg tablets vs. concentrated liquid 20mg/mL",
+        },
+        oxycodone: {
+          tablet: 25,
+          liquid: 180,
+          notes: "IR oxycodone 5mg tablets vs. liquid solution",
+        },
+        hydromorphone: {
+          tablet: 30,
+          liquid: 150,
+          notes: "Dilaudid 2mg tablets vs. liquid 1mg/mL",
+        },
+        methadone: {
+          tablet: 20,
+          liquid: 90,
+          notes: "Methadone 10mg tablets vs. liquid concentrate",
+        },
+        acetaminophen: {
+          tablet: 8,
+          liquid: 35,
+          suppository: 45,
+          notes: "Tylenol 500mg tablets vs. liquid or suppositories",
+        },
+        lorazepam: {
+          tablet: 12,
+          liquid: 95,
+          injectable: 250,
+          notes: "Ativan 0.5mg tablets vs. concentrated liquid or injectable",
+        },
+        haloperidol: {
+          tablet: 15,
+          liquid: 85,
+          injectable: 180,
+          notes: "Haldol 1mg tablets vs. liquid or injectable",
+        },
+        ondansetron: {
+          tablet: 40,
+          odt: 120,
+          liquid: 150,
+          notes: "Zofran 4mg tablets vs. ODT or liquid",
+        },
+        olanzapine: {
+          tablet: 35,
+          odt: 180,
+          notes: "Zyprexa 5mg tablets vs. Zydis ODT",
+        },
+        mirtazapine: {
+          tablet: 10,
+          odt: 85,
+          notes: "Remeron 15mg tablets vs. SolTab ODT",
+        },
+        metoclopramide: {
+          tablet: 8,
+          liquid: 65,
+          injectable: 120,
+          notes: "Reglan 10mg tablets vs. liquid or injectable",
+        },
+        prochlorperazine: {
+          tablet: 12,
+          suppository: 95,
+          notes: "Compazine 10mg tablets vs. suppositories",
+        },
+        senna: { tablet: 5, liquid: 25, notes: "Senokot tablets vs. liquid" },
+        docusate: {
+          tablet: 6,
+          liquid: 30,
+          notes: "Colace 100mg capsules vs. liquid",
+        },
+        gabapentin: {
+          tablet: 15,
+          liquid: 120,
+          notes: "Gabapentin 300mg capsules vs. liquid suspension",
+        },
+        levetiracetam: {
+          tablet: 25,
+          liquid: 140,
+          notes: "Keppra 500mg tablets vs. liquid solution",
+        },
+        sertraline: {
+          tablet: 10,
+          liquid: 95,
+          notes: "Zoloft 50mg tablets vs. liquid concentrate",
+        },
+        dexamethasone: {
+          tablet: 8,
+          liquid: 55,
+          injectable: 90,
+          notes: "Decadron 4mg tablets vs. elixir or injectable",
+        },
+        promethazine: {
+          tablet: 10,
+          suppository: 75,
+          liquid: 60,
+          notes: "Phenergan 25mg tablets vs. suppositories or liquid",
+        },
+        metformin: {
+          tablet: 8,
+          liquid: 150,
+          notes: "Metformin 500mg tablets vs. liquid (rarely used in hospice)",
+        },
+        glipizide: {
+          tablet: 10,
+          notes: "Often discontinued in hospice - insulin PRN more appropriate",
+        },
+        tamsulosin: {
+          capsule: 15,
+          notes:
+            "Flomax - consider discontinuation or terazosin (crushable) at $12/month",
+        },
+        oxybutynin: {
+          tablet: 8,
+          liquid: 55,
+          patch: 180,
+          notes: "Ditropan IR tablets vs. liquid or patch",
+        },
+        quetiapine: {
+          tablet: 20,
+          notes: "Seroquel IR 25mg tablets (no liquid available)",
+        },
+        trazodone: {
+          tablet: 8,
+          notes: "Trazodone 50mg tablets (no liquid available)",
+        },
+        bisacodyl: {
+          tablet: 5,
+          suppository: 18,
+          notes: "Dulcolax tablets vs. suppositories",
+        },
+        lactulose: { liquid: 35, notes: "Already liquid formulation" },
+        "polyethylene glycol": {
+          powder: 20,
+          notes: "MiraLAX powder (mix with liquid)",
+        },
+        amitriptyline: {
+          tablet: 10,
+          liquid: 75,
+          notes: "Elavil 25mg tablets vs. liquid",
+        },
+        phenobarbital: {
+          tablet: 12,
+          liquid: 65,
+          injectable: 95,
+          notes: "Phenobarbital 30mg tablets vs. elixir or injectable",
+        },
+      };
 
-        // COMPREHENSIVE medication database with crushing information
-        const crushDatabase = {
-            // ============ SEIZURE MEDICATIONS (ANTICONVULSANTS) ============
-            
-            'levetiracetam': {
-                canCrush: 'Yes',
-                alternatives: 'Levetiracetam liquid (100mg/mL)',
-                notes: 'Can be crushed. Liquid formulation widely available and preferred in hospice. Used for seizure prevention. Generally well-tolerated. Dose adjust for renal impairment. May continue in hospice if actively preventing seizures. Can cause behavioral changes (irritability, aggression, mood changes).'
-            },
-            'keppra': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid formulation preferred',
-                notes: 'Can be crushed. Oral solution readily available. First-line for many seizure types. Continue in hospice if preventing active seizures. Minimal drug interactions compared to older anticonvulsants. Renal dosing required.'
-            },
-            'phenytoin': {
-                canCrush: 'Yes',
-                alternatives: 'Phenytoin suspension (125mg/5mL); injectable (IV/IM - IM painful)',
-                notes: 'Can be crushed. Suspension available. Narrow therapeutic index - monitor levels if concern for toxicity. Multiple drug interactions (strong CYP inducer). Continue if actively treating seizures. Can cause gingival hyperplasia, confusion, ataxia. Dose adjust for low albumin.'
-            },
-            'dilantin': {
-                canCrush: 'Yes',
-                alternatives: 'Suspension or injectable',
-                notes: 'Can be crushed. Suspension preferred for consistent dosing. Continue in hospice if preventing seizures. Monitor for signs of toxicity (nystagmus, ataxia, confusion). Many drug interactions - especially with other hospice medications.'
-            },
-            'phenobarbital': {
-                canCrush: 'Yes',
-                alternatives: 'Phenobarbital elixir (20mg/5mL); injectable (SC/IM/IV)',
-                notes: 'Can be crushed. Elixir and injectable formulations available. Very long half-life (2-6 days). Used for seizures and as sedative in hospice. Can be given subcutaneously. Useful for terminal agitation and seizure prevention. Strong CYP inducer - many drug interactions. Very sedating.'
-            },
-            'topiramate': {
-                canCrush: 'Yes',
-                alternatives: 'Topiramate sprinkle capsules (can open and sprinkle)',
-                notes: 'Can be crushed. Sprinkle capsules available (can open but do NOT crush beads). Bitter taste when crushed - mix with food. Used for seizures, migraine prevention, neuropathic pain. Consider discontinuation in hospice if for migraine prevention. Continue if for active seizure control. Can cause cognitive slowing, word-finding difficulty.'
-            },
-            'topamax': {
-                canCrush: 'Yes',
-                alternatives: 'Sprinkle capsules preferred',
-                notes: 'Can be crushed or use sprinkle capsule formulation. Bitter taste. Evaluate necessity in hospice - discontinue if for migraine prophylaxis, continue if for seizure control. Cognitive side effects common.'
-            },
+      // COMPREHENSIVE medication database with crushing information
+      const crushDatabase = {
+        // ============ SEIZURE MEDICATIONS (ANTICONVULSANTS) ============
 
-            // ============ DIABETES MEDICATIONS ============
-            
-            // Biguanides
-            'metformin': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Metformin liquid (500mg/5mL available)',
-                notes: 'Immediate-release can be crushed. Do NOT crush extended-release (ER, XR, Glucophage XR, Fortamet, Glumetza). Consider discontinuation in hospice - limited benefit with short prognosis, risk of lactic acidosis with declining renal function.'
-            },
-            'glucophage': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Metformin liquid',
-                notes: 'Immediate-release can be crushed. Extended-release (Glucophage XR) cannot be crushed. Evaluate necessity in hospice setting.'
-            },
+        levetiracetam: {
+          canCrush: "Yes",
+          alternatives: "Levetiracetam liquid (100mg/mL)",
+          notes:
+            "Can be crushed. Liquid formulation widely available and preferred in hospice. Used for seizure prevention. Generally well-tolerated. Dose adjust for renal impairment. May continue in hospice if actively preventing seizures. Can cause behavioral changes (irritability, aggression, mood changes).",
+        },
+        keppra: {
+          canCrush: "Yes",
+          alternatives: "Liquid formulation preferred",
+          notes:
+            "Can be crushed. Oral solution readily available. First-line for many seizure types. Continue in hospice if preventing active seizures. Minimal drug interactions compared to older anticonvulsants. Renal dosing required.",
+        },
+        phenytoin: {
+          canCrush: "Yes",
+          alternatives:
+            "Phenytoin suspension (125mg/5mL); injectable (IV/IM - IM painful)",
+          notes:
+            "Can be crushed. Suspension available. Narrow therapeutic index - monitor levels if concern for toxicity. Multiple drug interactions (strong CYP inducer). Continue if actively treating seizures. Can cause gingival hyperplasia, confusion, ataxia. Dose adjust for low albumin.",
+        },
+        dilantin: {
+          canCrush: "Yes",
+          alternatives: "Suspension or injectable",
+          notes:
+            "Can be crushed. Suspension preferred for consistent dosing. Continue in hospice if preventing seizures. Monitor for signs of toxicity (nystagmus, ataxia, confusion). Many drug interactions - especially with other hospice medications.",
+        },
+        phenobarbital: {
+          canCrush: "Yes",
+          alternatives:
+            "Phenobarbital elixir (20mg/5mL); injectable (SC/IM/IV)",
+          notes:
+            "Can be crushed. Elixir and injectable formulations available. Very long half-life (2-6 days). Used for seizures and as sedative in hospice. Can be given subcutaneously. Useful for terminal agitation and seizure prevention. Strong CYP inducer - many drug interactions. Very sedating.",
+        },
+        topiramate: {
+          canCrush: "Yes",
+          alternatives: "Topiramate sprinkle capsules (can open and sprinkle)",
+          notes:
+            "Can be crushed. Sprinkle capsules available (can open but do NOT crush beads). Bitter taste when crushed - mix with food. Used for seizures, migraine prevention, neuropathic pain. Consider discontinuation in hospice if for migraine prevention. Continue if for active seizure control. Can cause cognitive slowing, word-finding difficulty.",
+        },
+        topamax: {
+          canCrush: "Yes",
+          alternatives: "Sprinkle capsules preferred",
+          notes:
+            "Can be crushed or use sprinkle capsule formulation. Bitter taste. Evaluate necessity in hospice - discontinue if for migraine prophylaxis, continue if for seizure control. Cognitive side effects common.",
+        },
 
-            // Sulfonylureas
-            'glipizide': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Insulin sliding scale PRN for symptomatic hyperglycemia',
-                notes: 'Immediate-release can be crushed. Do NOT crush extended-release (Glucotrol XL). Consider discontinuation in hospice - risk of hypoglycemia outweighs benefit. Use insulin PRN only for symptomatic hyperglycemia.'
-            },
-            'glyburide': {
-                canCrush: 'Yes',
-                alternatives: 'Insulin sliding scale PRN only',
-                notes: 'Can be crushed. Consider discontinuation in hospice - high risk of prolonged hypoglycemia, especially with renal impairment. Micronized and non-micronized forms are NOT bioequivalent.'
-            },
-            'glimepiride': {
-                canCrush: 'Yes',
-                alternatives: 'Insulin PRN for symptomatic control',
-                notes: 'Can be crushed. Consider deprescribing in hospice - tight glycemic control not needed with limited prognosis. Risk of hypoglycemia increases with declining oral intake.'
-            },
+        // ============ DIABETES MEDICATIONS ============
 
-            // DPP-4 Inhibitors
-            'sitagliptin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Can be crushed. Low risk of hypoglycemia but limited benefit in hospice setting. Does not require dose adjustment for hepatic impairment. Dose adjust for renal impairment.'
-            },
-            'saxagliptin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation',
-                notes: 'Can be crushed. Consider deprescribing in hospice. Dose reduction needed if CrCl <45 mL/min. Associated with risk of heart failure - use with caution.'
-            },
-            'linagliptin': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Can be crushed. No dose adjustment needed for renal or hepatic impairment. Consider discontinuation in hospice - limited benefit with short prognosis.'
-            },
-            'alogliptin': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue',
-                notes: 'Can be crushed. Dose adjust for renal impairment. Consider discontinuation in hospice setting.'
-            },
+        // Biguanides
+        metformin: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Metformin liquid (500mg/5mL available)",
+          notes:
+            "Immediate-release can be crushed. Do NOT crush extended-release (ER, XR, Glucophage XR, Fortamet, Glumetza). Consider discontinuation in hospice - limited benefit with short prognosis, risk of lactic acidosis with declining renal function.",
+        },
+        glucophage: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Metformin liquid",
+          notes:
+            "Immediate-release can be crushed. Extended-release (Glucophage XR) cannot be crushed. Evaluate necessity in hospice setting.",
+        },
 
-            // SGLT2 Inhibitors
-            'empagliflozin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Can be crushed. Evaluate necessity in hospice - risk of DKA, genital infections, and dehydration. May be beneficial if symptomatic heart failure present. Monitor for volume depletion in declining patients.'
-            },
-            'jardiance': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue unless symptomatic HF',
-                notes: 'Can be crushed. Consider deprescribing in hospice unless managing symptomatic heart failure. Risk of euglycemic DKA, UTIs, and volume depletion.'
-            },
-            'dapagliflozin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation',
-                notes: 'Can be crushed. Evaluate need in hospice - increased urination may worsen quality of life. Risk of DKA and genital infections. May continue if managing symptomatic heart failure.'
-            },
-            'farxiga': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue unless HF symptoms',
-                notes: 'Can be crushed. Consider deprescribing unless needed for symptomatic heart failure or volume management.'
-            },
-            'canagliflozin': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Can be crushed. Higher risk of amputations noted in trials - NOT recommended in hospice. Also associated with increased fracture risk and DKA.'
-            },
-            'invokana': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue',
-                notes: 'Can be crushed but NOT recommended in hospice due to amputation and fracture risks.'
-            },
-            'ertugliflozin': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue',
-                notes: 'Can be crushed. Consider discontinuation in hospice - similar risks to other SGLT2 inhibitors (DKA, infections, volume depletion).'
-            },
-            'bexagliflozin': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue',
-                notes: 'Can be crushed. Newer SGLT2 inhibitor with similar profile. Consider discontinuation in hospice setting.'
-            },
+        // Sulfonylureas
+        glipizide: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Insulin sliding scale PRN for symptomatic hyperglycemia",
+          notes:
+            "Immediate-release can be crushed. Do NOT crush extended-release (Glucotrol XL). Consider discontinuation in hospice - risk of hypoglycemia outweighs benefit. Use insulin PRN only for symptomatic hyperglycemia.",
+        },
+        glyburide: {
+          canCrush: "Yes",
+          alternatives: "Insulin sliding scale PRN only",
+          notes:
+            "Can be crushed. Consider discontinuation in hospice - high risk of prolonged hypoglycemia, especially with renal impairment. Micronized and non-micronized forms are NOT bioequivalent.",
+        },
+        glimepiride: {
+          canCrush: "Yes",
+          alternatives: "Insulin PRN for symptomatic control",
+          notes:
+            "Can be crushed. Consider deprescribing in hospice - tight glycemic control not needed with limited prognosis. Risk of hypoglycemia increases with declining oral intake.",
+        },
 
-            // GLP-1 Agonists (Injectable)
-            'semaglutide': {
-                canCrush: 'N/A - Injectable/Oral',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Ozempic, Wegovy = weekly SC injection. Rybelsus = oral tablet (can be crushed if unable to swallow but must take on empty stomach with minimal water). Common GI side effects (nausea, vomiting). Consider discontinuation in hospice - takes weeks to reach steady state, GI effects worsen quality of life.'
-            },
-            'ozempic': {
-                canCrush: 'N/A - Injectable',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Weekly subcutaneous injection. Cannot be crushed. Consider discontinuation in hospice due to delayed gastric emptying, nausea, and vomiting which worsen with disease progression.'
-            },
-            'liraglutide': {
-                canCrush: 'N/A - Injectable',
-                alternatives: 'Discontinue',
-                notes: 'Daily subcutaneous injection (Victoza for diabetes, Saxenda for weight loss). Cannot be crushed. Discontinue in hospice - common GI side effects reduce quality of life.'
-            },
-            'dulaglutide': {
-                canCrush: 'N/A - Injectable',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Weekly SC injection (Trulicity). Cannot be crushed. Discontinue in hospice - GI side effects problematic at end of life.'
-            },
-            'exenatide': {
-                canCrush: 'N/A - Injectable',
-                alternatives: 'Discontinue',
-                notes: 'Twice daily (Byetta) or weekly (Bydureon) SC injection. Cannot be crushed. Discontinue in hospice.'
-            },
-            'tirzepatide': {
-                canCrush: 'N/A - Injectable',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Weekly SC injection (Mounjaro for diabetes, Zepbound for weight loss). Dual GLP-1/GIP agonist. Cannot be crushed. High incidence of GI side effects - discontinue in hospice.'
-            },
+        // DPP-4 Inhibitors
+        sitagliptin: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Can be crushed. Low risk of hypoglycemia but limited benefit in hospice setting. Does not require dose adjustment for hepatic impairment. Dose adjust for renal impairment.",
+        },
+        saxagliptin: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation",
+          notes:
+            "Can be crushed. Consider deprescribing in hospice. Dose reduction needed if CrCl <45 mL/min. Associated with risk of heart failure - use with caution.",
+        },
+        linagliptin: {
+          canCrush: "Yes",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Can be crushed. No dose adjustment needed for renal or hepatic impairment. Consider discontinuation in hospice - limited benefit with short prognosis.",
+        },
+        alogliptin: {
+          canCrush: "Yes",
+          alternatives: "Discontinue",
+          notes:
+            "Can be crushed. Dose adjust for renal impairment. Consider discontinuation in hospice setting.",
+        },
 
-            // Thiazolidinediones (TZDs)
-            'pioglitazone': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Can be crushed. Consider discontinuation in hospice - takes weeks to reach full effect, associated with fluid retention and heart failure exacerbation, increased fracture risk.'
-            },
-            'rosiglitazone': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue',
-                notes: 'Can be crushed. Rarely used due to cardiovascular concerns. Discontinue in hospice - delayed onset of action, fluid retention risks.'
-            },
+        // SGLT2 Inhibitors
+        empagliflozin: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Can be crushed. Evaluate necessity in hospice - risk of DKA, genital infections, and dehydration. May be beneficial if symptomatic heart failure present. Monitor for volume depletion in declining patients.",
+        },
+        jardiance: {
+          canCrush: "Yes",
+          alternatives: "Discontinue unless symptomatic HF",
+          notes:
+            "Can be crushed. Consider deprescribing in hospice unless managing symptomatic heart failure. Risk of euglycemic DKA, UTIs, and volume depletion.",
+        },
+        dapagliflozin: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation",
+          notes:
+            "Can be crushed. Evaluate need in hospice - increased urination may worsen quality of life. Risk of DKA and genital infections. May continue if managing symptomatic heart failure.",
+        },
+        farxiga: {
+          canCrush: "Yes",
+          alternatives: "Discontinue unless HF symptoms",
+          notes:
+            "Can be crushed. Consider deprescribing unless needed for symptomatic heart failure or volume management.",
+        },
+        canagliflozin: {
+          canCrush: "Yes",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Can be crushed. Higher risk of amputations noted in trials - NOT recommended in hospice. Also associated with increased fracture risk and DKA.",
+        },
+        invokana: {
+          canCrush: "Yes",
+          alternatives: "Discontinue",
+          notes:
+            "Can be crushed but NOT recommended in hospice due to amputation and fracture risks.",
+        },
+        ertugliflozin: {
+          canCrush: "Yes",
+          alternatives: "Discontinue",
+          notes:
+            "Can be crushed. Consider discontinuation in hospice - similar risks to other SGLT2 inhibitors (DKA, infections, volume depletion).",
+        },
+        bexagliflozin: {
+          canCrush: "Yes",
+          alternatives: "Discontinue",
+          notes:
+            "Can be crushed. Newer SGLT2 inhibitor with similar profile. Consider discontinuation in hospice setting.",
+        },
 
-            // Alpha-glucosidase inhibitors
-            'acarbose': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Can be crushed but MUST be taken with first bite of meal. Common GI side effects (gas, diarrhea, abdominal pain). Discontinue in hospice - GI effects worsen quality of life.'
-            },
+        // GLP-1 Agonists (Injectable)
+        semaglutide: {
+          canCrush: "N/A - Injectable/Oral",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Ozempic, Wegovy = weekly SC injection. Rybelsus = oral tablet (can be crushed if unable to swallow but must take on empty stomach with minimal water). Common GI side effects (nausea, vomiting). Consider discontinuation in hospice - takes weeks to reach steady state, GI effects worsen quality of life.",
+        },
+        ozempic: {
+          canCrush: "N/A - Injectable",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Weekly subcutaneous injection. Cannot be crushed. Consider discontinuation in hospice due to delayed gastric emptying, nausea, and vomiting which worsen with disease progression.",
+        },
+        liraglutide: {
+          canCrush: "N/A - Injectable",
+          alternatives: "Discontinue",
+          notes:
+            "Daily subcutaneous injection (Victoza for diabetes, Saxenda for weight loss). Cannot be crushed. Discontinue in hospice - common GI side effects reduce quality of life.",
+        },
+        dulaglutide: {
+          canCrush: "N/A - Injectable",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Weekly SC injection (Trulicity). Cannot be crushed. Discontinue in hospice - GI side effects problematic at end of life.",
+        },
+        exenatide: {
+          canCrush: "N/A - Injectable",
+          alternatives: "Discontinue",
+          notes:
+            "Twice daily (Byetta) or weekly (Bydureon) SC injection. Cannot be crushed. Discontinue in hospice.",
+        },
+        tirzepatide: {
+          canCrush: "N/A - Injectable",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Weekly SC injection (Mounjaro for diabetes, Zepbound for weight loss). Dual GLP-1/GIP agonist. Cannot be crushed. High incidence of GI side effects - discontinue in hospice.",
+        },
 
-            // Insulin (for reference)
-            'insulin': {
-                canCrush: 'N/A - Injectable',
-                alternatives: 'Continue if managing symptomatic hyperglycemia',
-                notes: 'Injectable medication. May continue in hospice for symptom management (polyuria, dehydration from severe hyperglycemia). Transition to simpler regimen - basal insulin or sliding scale only. Relax glucose targets (150-250 acceptable).'
-            },
+        // Thiazolidinediones (TZDs)
+        pioglitazone: {
+          canCrush: "Yes",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Can be crushed. Consider discontinuation in hospice - takes weeks to reach full effect, associated with fluid retention and heart failure exacerbation, increased fracture risk.",
+        },
+        rosiglitazone: {
+          canCrush: "Yes",
+          alternatives: "Discontinue",
+          notes:
+            "Can be crushed. Rarely used due to cardiovascular concerns. Discontinue in hospice - delayed onset of action, fluid retention risks.",
+        },
 
-            // ============ PAIN MEDICATIONS ============
-            
-            // Opioids - Immediate Release (CAN crush)
-            'methadone': {
-                canCrush: 'Yes',
-                alternatives: 'Methadone liquid (10mg/5mL concentrate available); injectable (SC/IM/IV)',
-                notes: 'Can be crushed. Liquid formulation preferred. NIOSH Table 2 hazardous drug - use gloves. Unique opioid: very long and variable half-life (8-59 hours), accumulation risk with repeated dosing. NMDA antagonist properties - excellent for neuropathic pain. QT prolongation risk - get EKG if high doses. Complex conversion ratios from other opioids. Dosing q8-12h for pain (q6h for first few days). Requires expertise - consult palliative care. Can cause sedation days after dose changes due to accumulation.'
-            },
-            'morphine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Morphine liquid (20mg/mL concentrate available); sublingual morphine',
-                notes: 'Immediate-release tablets can be crushed. Do NOT crush extended-release (MS Contin, Kadian, Avinza). NIOSH Table 2 hazardous drug - use gloves when handling crushed medication. Preferred opioid in hospice care. Available in liquid form if preferred.'
-            },
-            'oxycodone': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Oxycodone liquid (1mg/mL or 20mg/mL concentrate); morphine liquid',
-                notes: 'Immediate-release tablets can be crushed. Do NOT crush extended-release (OxyContin, Xtampza ER). NIOSH Table 2 hazardous drug - use PPE. Liquid formulation available.'
-            },
-            'hydromorphone': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Hydromorphone liquid (1mg/mL); injectable (SC/IV/IM)',
-                notes: 'Immediate-release can be crushed. Do NOT crush extended-release (Exalgo). NIOSH Table 2 hazardous drug - use gloves. Very water soluble - good for sublingual use. 5-7 times more potent than morphine.'
-            },
-            'dilaudid': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Hydromorphone liquid; injectable',
-                notes: 'Immediate-release can be crushed. NIOSH Table 2 hazardous drug. Commonly used in hospice due to high potency and availability of multiple routes.'
-            },
-            'hydrocodone': {
-                canCrush: 'Yes',
-                alternatives: 'Hydrocodone/acetaminophen elixir; morphine or oxycodone liquid',
-                notes: 'Can be crushed but often combined with acetaminophen. Consider total acetaminophen dose from all sources (max 3-4g/day). NIOSH Table 2 hazardous drug. Monitor for constipation.'
-            },
-            'codeine': {
-                canCrush: 'Yes',
-                alternatives: 'Codeine/acetaminophen elixir (Tylenol #3 elixir); morphine liquid',
-                notes: 'Can be crushed. Weak opioid, requires hepatic conversion to morphine via CYP2D6. Poor metabolizers get minimal analgesia. Often combined with acetaminophen. Not preferred in hospice - use stronger opioids.'
-            },
+        // Alpha-glucosidase inhibitors
+        acarbose: {
+          canCrush: "Yes",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Can be crushed but MUST be taken with first bite of meal. Common GI side effects (gas, diarrhea, abdominal pain). Discontinue in hospice - GI effects worsen quality of life.",
+        },
 
-            // Opioids - Extended Release (CANNOT crush)
-            'oxycontin': {
-                canCrush: 'No',
-                alternatives: 'Immediate-release oxycodone liquid (1mg/mL) or IR tablets (can be crushed); morphine liquid; hydromorphone',
-                notes: 'Extended-release formulation. Crushing causes immediate release of entire dose leading to overdose risk and respiratory depression. NIOSH Table 2 hazardous drug - use appropriate PPE. Convert to IR opioids divided q4h.'
-            },
-            'ms contin': {
-                canCrush: 'No',
-                alternatives: 'Morphine liquid (concentrated 20mg/mL available); immediate-release morphine tablets (can be crushed)',
-                notes: 'Extended-release morphine. Crushing eliminates controlled-release mechanism and causes dangerous dose dumping. NIOSH Table 2 hazardous drug. Convert to IR morphine divided q4h or liquid formulation.'
-            },
-            'kadian': {
-                canCrush: 'No - but can open capsule',
-                alternatives: 'Morphine liquid; IR morphine',
-                notes: 'Extended-release morphine capsules. Can open capsule and sprinkle beads on soft food, but do NOT crush beads. NIOSH Table 2 hazardous drug. Beads provide 24-hour release - crushing destroys this.'
-            },
-            'exalgo': {
-                canCrush: 'No',
-                alternatives: 'Hydromorphone IR tablets (can crush); hydromorphone liquid',
-                notes: 'Extended-release hydromorphone. Do NOT crush - designed for once-daily dosing. Convert to IR hydromorphone divided q4h. NIOSH Table 2 hazardous.'
-            },
+        // Insulin (for reference)
+        insulin: {
+          canCrush: "N/A - Injectable",
+          alternatives: "Continue if managing symptomatic hyperglycemia",
+          notes:
+            "Injectable medication. May continue in hospice for symptom management (polyuria, dehydration from severe hyperglycemia). Transition to simpler regimen - basal insulin or sliding scale only. Relax glucose targets (150-250 acceptable).",
+        },
 
-            // Tramadol and Tapentadol
-            'tramadol': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Tramadol liquid; morphine or oxycodone for better pain control',
-                notes: 'IR can be crushed. Do NOT crush ER (Ultram ER, ConZip). Dual mechanism: weak opioid + SNRI effects. Risk of seizures especially with SSRIs, SNRIs. Risk of serotonin syndrome with serotonergic drugs. Less effective than traditional opioids in hospice. CYP2D6 poor metabolizers get minimal benefit.'
-            },
-            'ultram': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Morphine or oxycodone liquid preferred in hospice',
-                notes: 'Immediate-release tramadol can be crushed. Extended-release (Ultram ER) cannot. Higher seizure risk than traditional opioids. Not ideal for hospice pain management.'
-            },
-            'tapentadol': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Morphine, oxycodone, or hydromorphone liquid',
-                notes: 'IR (Nucynta) can be crushed. Do NOT crush ER (Nucynta ER). Dual mechanism like tramadol but more potent opioid. Schedule II controlled substance. Risk of seizures and serotonin syndrome (lower than tramadol). NIOSH Table 2 hazardous drug. Expensive - consider traditional opioids in hospice.'
-            },
-            'nucynta': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Traditional opioid liquids preferred',
-                notes: 'IR can be crushed; ER cannot. More potent than tramadol. Consider using traditional opioids with better-established safety profiles in hospice.'
-            },
+        // ============ PAIN MEDICATIONS ============
 
-            // Transdermal Opioids
-            'fentanyl patch': {
-                canCrush: 'N/A - transdermal',
-                alternatives: 'Continue patch if pain controlled; morphine or hydromorphone liquid for breakthrough',
-                notes: 'Transdermal patch for continuous opioid delivery. Do NOT cut patches. For breakthrough pain, use immediate-release alternatives (morphine, hydromorphone liquid). Patches contain hazardous residue after use - fold sticky sides together, flush, or return to pharmacy. Takes 12-24hr to reach steady state, 12-24hr to clear after removal. NIOSH hazardous.'
-            },
-            'buprenorphine patch': {
-                canCrush: 'N/A - transdermal',
-                alternatives: 'Continue if managing pain; consider rotation to full agonist if pain escalates',
-                notes: 'Partial opioid agonist transdermal patch. Do NOT cut. Ceiling effect limits use in severe pain. May precipitate withdrawal if patient on high-dose full agonist. If rotating from buprenorphine in hospice, transition to full agonist (morphine, hydromorphone). NIOSH hazardous.'
-            },
-            'butrans': {
-                canCrush: 'N/A - transdermal',
-                alternatives: 'Morphine or hydromorphone for escalating pain',
-                notes: 'Buprenorphine patch (weekly). Partial agonist with ceiling effect - not ideal for moderate to severe hospice pain. Consider switching to full agonist opioid.'
-            },
+        // Opioids - Immediate Release (CAN crush)
+        methadone: {
+          canCrush: "Yes",
+          alternatives:
+            "Methadone liquid (10mg/5mL concentrate available); injectable (SC/IM/IV)",
+          notes:
+            "Can be crushed. Liquid formulation preferred. NIOSH Table 2 hazardous drug - use gloves. Unique opioid: very long and variable half-life (8-59 hours), accumulation risk with repeated dosing. NMDA antagonist properties - excellent for neuropathic pain. QT prolongation risk - get EKG if high doses. Complex conversion ratios from other opioids. Dosing q8-12h for pain (q6h for first few days). Requires expertise - consult palliative care. Can cause sedation days after dose changes due to accumulation.",
+        },
+        morphine: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Morphine liquid (20mg/mL concentrate available); sublingual morphine",
+          notes:
+            "Immediate-release tablets can be crushed. Do NOT crush extended-release (MS Contin, Kadian, Avinza). NIOSH Table 2 hazardous drug - use gloves when handling crushed medication. Preferred opioid in hospice care. Available in liquid form if preferred.",
+        },
+        oxycodone: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Oxycodone liquid (1mg/mL or 20mg/mL concentrate); morphine liquid",
+          notes:
+            "Immediate-release tablets can be crushed. Do NOT crush extended-release (OxyContin, Xtampza ER). NIOSH Table 2 hazardous drug - use PPE. Liquid formulation available.",
+        },
+        hydromorphone: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Hydromorphone liquid (1mg/mL); injectable (SC/IV/IM)",
+          notes:
+            "Immediate-release can be crushed. Do NOT crush extended-release (Exalgo). NIOSH Table 2 hazardous drug - use gloves. Very water soluble - good for sublingual use. 5-7 times more potent than morphine.",
+        },
+        dilaudid: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Hydromorphone liquid; injectable",
+          notes:
+            "Immediate-release can be crushed. NIOSH Table 2 hazardous drug. Commonly used in hospice due to high potency and availability of multiple routes.",
+        },
+        hydrocodone: {
+          canCrush: "Yes",
+          alternatives:
+            "Hydrocodone/acetaminophen elixir; morphine or oxycodone liquid",
+          notes:
+            "Can be crushed but often combined with acetaminophen. Consider total acetaminophen dose from all sources (max 3-4g/day). NIOSH Table 2 hazardous drug. Monitor for constipation.",
+        },
+        codeine: {
+          canCrush: "Yes",
+          alternatives:
+            "Codeine/acetaminophen elixir (Tylenol #3 elixir); morphine liquid",
+          notes:
+            "Can be crushed. Weak opioid, requires hepatic conversion to morphine via CYP2D6. Poor metabolizers get minimal analgesia. Often combined with acetaminophen. Not preferred in hospice - use stronger opioids.",
+        },
 
-            // Other Pain Medications
-            'acetaminophen': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid suspension (160mg/5mL); suppository (120mg, 325mg, 650mg); IV formulation (Ofirmev)',
-                notes: 'Can be crushed. Most commonly prescribed medication in hospice. Multiple formulations available. Monitor cumulative dose - max 3g/day in elderly or liver disease (4g/day in healthy adults). Check all meds for hidden acetaminophen.'
-            },
-            'tylenol': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid, suppository, IV available',
-                notes: 'Can be crushed. Most prescribed medication in hospice care. Multiple alternative formulations. Watch total daily dose from all sources.'
-            },
-            'ibuprofen': {
-                canCrush: 'Yes',
-                alternatives: 'Ibuprofen suspension (100mg/5mL); ketorolac injection (short-term only)',
-                notes: 'Can be crushed. Suspension available for easier dosing. Consider GI and renal risks in hospice patients. May increase bleeding risk if concurrent anticoagulation. Use lowest effective dose for shortest duration.'
-            },
-            'naproxen': {
-                canCrush: 'Yes',
-                alternatives: 'Naproxen suspension; consider discontinuation in hospice',
-                notes: 'Can be crushed. Do NOT crush delayed-release or enteric-coated formulations. Consider discontinuation in hospice due to GI/renal/CV risks with limited benefit.'
-            },
-            'celecoxib': {
-                canCrush: 'Yes',
-                alternatives: 'Capsule can be opened and sprinkled on applesauce; consider discontinuation in hospice',
-                notes: 'Capsule contents can be mixed with applesauce. COX-2 selective NSAID - lower GI risk than traditional NSAIDs but still has renal and CV risks. Evaluate necessity in hospice.'
-            },
-            'ketorolac': {
-                canCrush: 'Yes (tablets)',
-                alternatives: 'Injectable ketorolac (IM/IV)',
-                notes: 'Tablets can be crushed. Injectable often preferred for acute pain in hospice. Potent NSAID - HIGH risk GI bleed, renal toxicity. Limit use to 5 days maximum. Useful for renal colic, bone pain when short-term use needed.'
-            },
-            'gabapentin': {
-                canCrush: 'Yes',
-                alternatives: 'Gabapentin liquid (250mg/5mL)',
-                notes: 'Can be crushed. Capsule can be opened. Liquid formulation available. Useful for neuropathic pain in hospice. Dose reduction needed in renal impairment. May cause sedation - can be therapeutic benefit in hospice. Start low, titrate slowly.'
-            },
-            'pregabalin': {
-                canCrush: 'Yes',
-                alternatives: 'Pregabalin liquid (20mg/mL)',
-                notes: 'Capsule can be opened and contents mixed with liquid. Oral solution available. For neuropathic pain. More predictable absorption than gabapentin. Dose adjust for renal impairment. Sedation common - may aid with anxiety and sleep in hospice.'
-            },
-            'lyrica': {
-                canCrush: 'Yes',
-                alternatives: 'Oral solution available',
-                notes: 'Capsule can be opened. Similar to gabapentin but more potent and predictable. Schedule V controlled substance. Useful adjunct for neuropathic pain in hospice.'
-            },
+        // Opioids - Extended Release (CANNOT crush)
+        oxycontin: {
+          canCrush: "No",
+          alternatives:
+            "Immediate-release oxycodone liquid (1mg/mL) or IR tablets (can be crushed); morphine liquid; hydromorphone",
+          notes:
+            "Extended-release formulation. Crushing causes immediate release of entire dose leading to overdose risk and respiratory depression. NIOSH Table 2 hazardous drug - use appropriate PPE. Convert to IR opioids divided q4h.",
+        },
+        "ms contin": {
+          canCrush: "No",
+          alternatives:
+            "Morphine liquid (concentrated 20mg/mL available); immediate-release morphine tablets (can be crushed)",
+          notes:
+            "Extended-release morphine. Crushing eliminates controlled-release mechanism and causes dangerous dose dumping. NIOSH Table 2 hazardous drug. Convert to IR morphine divided q4h or liquid formulation.",
+        },
+        kadian: {
+          canCrush: "No - but can open capsule",
+          alternatives: "Morphine liquid; IR morphine",
+          notes:
+            "Extended-release morphine capsules. Can open capsule and sprinkle beads on soft food, but do NOT crush beads. NIOSH Table 2 hazardous drug. Beads provide 24-hour release - crushing destroys this.",
+        },
+        exalgo: {
+          canCrush: "No",
+          alternatives:
+            "Hydromorphone IR tablets (can crush); hydromorphone liquid",
+          notes:
+            "Extended-release hydromorphone. Do NOT crush - designed for once-daily dosing. Convert to IR hydromorphone divided q4h. NIOSH Table 2 hazardous.",
+        },
 
-            // ============ NAUSEA/ANTIEMETIC MEDICATIONS ============
-            
-            'ondansetron': {
-                canCrush: 'Yes',
-                alternatives: 'Ondansetron ODT (preferred - dissolves in seconds); ondansetron liquid (4mg/5mL); injectable (IV/IM)',
-                notes: 'Can be crushed but ODT strongly preferred - dissolves without water. First-line antiemetic in hospice. Very effective for chemotherapy-induced nausea, post-op nausea. QT prolongation risk - caution with other QT-prolonging drugs. Can cause constipation. Typical dose 4-8mg q8h PRN.'
-            },
-            'zofran': {
-                canCrush: 'Yes',
-                alternatives: 'ODT formulation preferred',
-                notes: 'Can be crushed. ODT ideal for hospice - dissolves on tongue. Excellent for nausea control. Monitor for constipation as side effect. QT prolongation with high doses.'
-            },
-            'metoclopramide': {
-                canCrush: 'Yes',
-                alternatives: 'Metoclopramide liquid (5mg/5mL); injectable (IV/IM/SC)',
-                notes: 'Can be crushed. Liquid and injectable available. Prokinetic + antiemetic - good for gastroparesis and nausea. Can cause extrapyramidal symptoms (especially in young patients). Black box warning for tardive dyskinesia with long-term use. Contraindicated in bowel obstruction. Typical dose 5-10mg q6h.'
-            },
-            'reglan': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid or injectable',
-                notes: 'Can be crushed. Useful for nausea with gastric stasis. Risk of EPS and tardive dyskinesia - use lowest effective dose for shortest time. Not for use with complete bowel obstruction.'
-            },
-            'promethazine': {
-                canCrush: 'Yes',
-                alternatives: 'Promethazine suppository (12.5mg, 25mg, 50mg); promethazine liquid (6.25mg/5mL); injectable (IM only - IV causes tissue necrosis)',
-                notes: 'Can be crushed. Suppository often preferred in hospice when oral route lost. Phenothiazine antiemetic with strong sedative and anticholinergic effects. Useful for nausea and as sedative. Do NOT give IV - causes severe tissue damage. Can give IM. Black box warning: respiratory depression in children <2 years.'
-            },
-            'phenergan': {
-                canCrush: 'Yes',
-                alternatives: 'Suppository preferred; liquid available',
-                notes: 'Can be crushed. Suppository very useful in hospice for nausea when PO route unavailable. Strong sedative - can help with sleep and agitation. NEVER IV - severe tissue injury risk. IM or rectal routes safe.'
-            },
-            'granisetron': {
-                canCrush: 'Yes',
-                alternatives: 'Granisetron liquid; granisetron patch (lasts 7 days); injectable',
-                notes: 'Can be crushed. 5-HT3 antagonist like ondansetron but longer half-life. Transdermal patch available - apply 24-48hr before chemotherapy, lasts up to 7 days. Useful in hospice when oral route difficult. QT prolongation risk. Less constipation than ondansetron.'
-            },
-            'dexamethasone': {
-                canCrush: 'Yes',
-                alternatives: 'Dexamethasone liquid/elixir (0.5mg/5mL, 1mg/mL); injectable (IV/IM/SC)',
-                notes: 'Can be crushed. Liquid and injectable formulations available. Multiple uses in hospice: antiemetic (chemo nausea, bowel obstruction), appetite stimulant, reduce cerebral edema, reduce inflammation/pain (bone pain, nerve compression). Potent, long-acting steroid. Typical dose 2-8mg daily for nausea/appetite; higher doses (8-16mg) for cerebral edema. Can cause insomnia if given late in day, hyperglycemia, agitation/delirium.'
-            },
-            'decadron': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid or injectable preferred',
-                notes: 'Can be crushed. Versatile hospice medication - nausea, appetite, cerebral edema, pain. Give in morning to avoid insomnia. Monitor blood sugars in diabetics. Can improve energy and well-being in short term.'
-            },
-            'scopolamine patch': {
-                canCrush: 'N/A - transdermal patch',
-                alternatives: 'Continue patch; injectable scopolamine for secretions',
-                notes: 'Transdermal patch (Transderm Scop) - apply behind ear, lasts 3 days. Used for motion sickness and nausea. Also used off-label for reducing secretions in hospice (death rattle). Anticholinergic side effects: dry mouth, urinary retention, confusion, blurred vision. Cannot be cut or crushed. Alternative for secretions: injectable hyoscyamine or glycopyrrolate.'
-            },
+        // Tramadol and Tapentadol
+        tramadol: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Tramadol liquid; morphine or oxycodone for better pain control",
+          notes:
+            "IR can be crushed. Do NOT crush ER (Ultram ER, ConZip). Dual mechanism: weak opioid + SNRI effects. Risk of seizures especially with SSRIs, SNRIs. Risk of serotonin syndrome with serotonergic drugs. Less effective than traditional opioids in hospice. CYP2D6 poor metabolizers get minimal benefit.",
+        },
+        ultram: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Morphine or oxycodone liquid preferred in hospice",
+          notes:
+            "Immediate-release tramadol can be crushed. Extended-release (Ultram ER) cannot. Higher seizure risk than traditional opioids. Not ideal for hospice pain management.",
+        },
+        tapentadol: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Morphine, oxycodone, or hydromorphone liquid",
+          notes:
+            "IR (Nucynta) can be crushed. Do NOT crush ER (Nucynta ER). Dual mechanism like tramadol but more potent opioid. Schedule II controlled substance. Risk of seizures and serotonin syndrome (lower than tramadol). NIOSH Table 2 hazardous drug. Expensive - consider traditional opioids in hospice.",
+        },
+        nucynta: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Traditional opioid liquids preferred",
+          notes:
+            "IR can be crushed; ER cannot. More potent than tramadol. Consider using traditional opioids with better-established safety profiles in hospice.",
+        },
 
-            // ============ BOWEL MEDICATIONS ============
-            
-            'senna': {
-                canCrush: 'Yes',
-                alternatives: 'Senna liquid/syrup (8.8mg/5mL)',
-                notes: 'Can be crushed. Liquid formulation available and preferred. Stimulant laxative - essential in hospice for opioid-induced constipation. Start with opioids, not after constipation develops. Typical dose 2 tablets (17.2mg) at bedtime, can give BID. Can cause cramping. Chronic use may lead to melanosis coli (harmless).'
-            },
-            'senokot': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid formulation',
-                notes: 'Can be crushed. Stimulant laxative. Standard of care for opioid-induced constipation prevention. Start when starting opioids. Liquid available for easier administration.'
-            },
-            'docusate': {
-                canCrush: 'Yes',
-                alternatives: 'Docusate liquid (50mg/5mL, 150mg/15mL)',
-                notes: 'Can be crushed. Liquid widely available. Stool softener - less effective than stimulant laxatives for opioid-induced constipation. Often used in combination with senna. Generally well-tolerated. Typical dose 100mg BID, can increase to 300mg BID.'
-            },
-            'colace': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid formulation',
-                notes: 'Can be crushed. Stool softener. Better when combined with stimulant laxative (senna) for opioid constipation. Liquid available. Safe in hospice.'
-            },
-            'bisacodyl': {
-                canCrush: 'No (enteric-coated)',
-                alternatives: 'Bisacodyl suppository (10mg); senna tablets (can crush)',
-                notes: 'Tablet is enteric-coated - do NOT crush (causes gastric irritation). Suppository form available and very effective in hospice when oral route difficult or rapid action needed. Stimulant laxative. Suppository works in 15-60 minutes. Can cause cramping.'
-            },
-            'dulcolax': {
-                canCrush: 'No (tablets)',
-                alternatives: 'Suppository preferred',
-                notes: 'Enteric-coated tablet - cannot crush. Suppository form excellent for hospice use when need rapid bowel movement or oral route unavailable. Works quickly (15-60 min). Use suppository form in hospice setting.'
-            },
-            'lactulose': {
-                canCrush: 'N/A - liquid only',
-                alternatives: 'Polyethylene glycol (MiraLAX); sorbitol',
-                notes: 'Already liquid formulation (syrup). Osmotic laxative - draws water into colon. Sweet taste - some patients dislike. Can cause gas, bloating, cramping. Takes 24-48 hours to work. Dose 15-30mL daily, titrate up to BID-QID. Also used for hepatic encephalopathy. More expensive than other laxatives.'
-            },
-            'polyethylene glycol': {
-                canCrush: 'N/A - powder',
-                alternatives: 'Lactulose liquid',
-                notes: 'Powder dissolved in liquid (8oz). Osmotic laxative. Tasteless, odorless - well-tolerated. Takes 1-3 days to work. Very effective for chronic constipation. Typical dose 17g (1 capful) daily in 8oz liquid. Safe for long-term use. Good option in hospice for maintenance.'
-            },
-            'miralax': {
-                canCrush: 'N/A - powder',
-                alternatives: 'Lactulose',
-                notes: 'Powder form - dissolves in any beverage. Osmotic laxative. Well-tolerated, tasteless. Takes 1-3 days for effect. Can be used long-term safely. Mix one capful (17g) in 8oz liquid daily.'
-            },
-            'magnesium citrate': {
-                canCrush: 'N/A - liquid',
-                alternatives: 'Polyethylene glycol; bisacodyl suppository',
-                notes: 'Liquid preparation. Strong osmotic laxative - use for acute constipation or bowel prep. Works in 30 min to 6 hours. Can cause dehydration, electrolyte imbalance. Use with caution in renal impairment (magnesium accumulation). Not for daily use. Typical dose 10oz bottle.'
-            },
-            'methylnaltrexone': {
-                canCrush: 'N/A - injectable',
-                alternatives: 'Senna + docusate; polyethylene glycol; consider naloxegol (oral)',
-                notes: 'Subcutaneous injection. Peripheral opioid antagonist - treats opioid-induced constipation without affecting analgesia. Does not cross blood-brain barrier. Useful when oral laxatives fail in hospice patients on high-dose opioids. Can cause rapid bowel movement - stay near bathroom. Dose based on weight: <38kg=0.15mg/kg; 38-61kg=8mg; 62-114kg=12mg. Give every other day or less frequently. Expensive. Contraindicated in bowel obstruction.'
-            },
-            'relistor': {
-                canCrush: 'N/A - injectable',
-                alternatives: 'Maximize oral laxatives first',
-                notes: 'Injectable methylnaltrexone. For opioid-induced constipation refractory to oral laxatives. Does not affect pain control. Can cause abdominal cramping, diarrhea. Use when traditional bowel regimen inadequate. Expensive - usually requires authorization.'
-            },
+        // Transdermal Opioids
+        "fentanyl patch": {
+          canCrush: "N/A - transdermal",
+          alternatives:
+            "Continue patch if pain controlled; morphine or hydromorphone liquid for breakthrough",
+          notes:
+            "Transdermal patch for continuous opioid delivery. Do NOT cut patches. For breakthrough pain, use immediate-release alternatives (morphine, hydromorphone liquid). Patches contain hazardous residue after use - fold sticky sides together, flush, or return to pharmacy. Takes 12-24hr to reach steady state, 12-24hr to clear after removal. NIOSH hazardous.",
+        },
+        "buprenorphine patch": {
+          canCrush: "N/A - transdermal",
+          alternatives:
+            "Continue if managing pain; consider rotation to full agonist if pain escalates",
+          notes:
+            "Partial opioid agonist transdermal patch. Do NOT cut. Ceiling effect limits use in severe pain. May precipitate withdrawal if patient on high-dose full agonist. If rotating from buprenorphine in hospice, transition to full agonist (morphine, hydromorphone). NIOSH hazardous.",
+        },
+        butrans: {
+          canCrush: "N/A - transdermal",
+          alternatives: "Morphine or hydromorphone for escalating pain",
+          notes:
+            "Buprenorphine patch (weekly). Partial agonist with ceiling effect - not ideal for moderate to severe hospice pain. Consider switching to full agonist opioid.",
+        },
 
-            // ============ PSYCHIATRIC MEDICATIONS ============
-            
-            // Antidepressants - SSRIs
-            'sertraline': {
-                canCrush: 'Yes',
-                alternatives: 'Sertraline liquid concentrate (20mg/mL)',
-                notes: 'Can be crushed. Concentrate available (mix with 4 oz liquid). Evaluate necessity in hospice setting - consider discontinuation if prognosis limited and started for chronic depression. Takes 2-4 weeks for antidepressant effect. May continue if actively treating anxiety or managing symptoms.'
-            },
-            'zoloft': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid concentrate',
-                notes: 'Can be crushed. Liquid available. Reassess need in hospice - if for chronic depression, may discontinue. If for anxiety or symptom management, may continue.'
-            },
-            'fluoxetine': {
-                canCrush: 'Yes',
-                alternatives: 'Fluoxetine liquid (20mg/5mL)',
-                notes: 'Capsule can be opened or tablet crushed. Liquid available. Long half-life (4-6 days) - takes weeks to clear after stopping. Consider discontinuation in hospice if used for chronic depression. May cause activation/agitation.'
-            },
-            'prozac': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid formulation',
-                notes: 'Can be crushed or capsule opened. Long half-life means slow onset and offset. Evaluate need in hospice setting.'
-            },
-            'citalopram': {
-                canCrush: 'Yes',
-                alternatives: 'Citalopram liquid (10mg/5mL); escitalopram liquid',
-                notes: 'Can be crushed. Liquid formulation available. Consider deprescribing in hospice if used for chronic condition rather than symptom management. QT prolongation risk at doses >40mg. Takes 2-4 weeks for effect.'
-            },
-            'escitalopram': {
-                canCrush: 'Yes',
-                alternatives: 'Escitalopram liquid (5mg/5mL)',
-                notes: 'Can be crushed. Liquid available. Active enantiomer of citalopram. Evaluate necessity in hospice - may discontinue if limited prognosis. Takes weeks for antidepressant effect.'
-            },
-            'lexapro': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid formulation',
-                notes: 'Can be crushed. Liquid available. Reassess need in hospice setting - consider discontinuation if used for chronic depression rather than active symptom management.'
-            },
-            'paroxetine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Paroxetine suspension (10mg/5mL)',
-                notes: 'IR can be crushed. Do NOT crush CR (controlled-release). Suspension available. Short half-life - higher withdrawal risk if stopped abruptly. Consider taper if discontinuing. May help with hot flashes in hospice.'
-            },
-            'fluvoxamine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Consider mirtazapine ODT instead',
-                notes: 'IR can be crushed. Do NOT crush CR. Rarely used SSRI. Multiple drug interactions. Consider alternative or discontinuation in hospice.'
-            },
+        // Other Pain Medications
+        acetaminophen: {
+          canCrush: "Yes",
+          alternatives:
+            "Liquid suspension (160mg/5mL); suppository (120mg, 325mg, 650mg); IV formulation (Ofirmev)",
+          notes:
+            "Can be crushed. Most commonly prescribed medication in hospice. Multiple formulations available. Monitor cumulative dose - max 3g/day in elderly or liver disease (4g/day in healthy adults). Check all meds for hidden acetaminophen.",
+        },
+        tylenol: {
+          canCrush: "Yes",
+          alternatives: "Liquid, suppository, IV available",
+          notes:
+            "Can be crushed. Most prescribed medication in hospice care. Multiple alternative formulations. Watch total daily dose from all sources.",
+        },
+        ibuprofen: {
+          canCrush: "Yes",
+          alternatives:
+            "Ibuprofen suspension (100mg/5mL); ketorolac injection (short-term only)",
+          notes:
+            "Can be crushed. Suspension available for easier dosing. Consider GI and renal risks in hospice patients. May increase bleeding risk if concurrent anticoagulation. Use lowest effective dose for shortest duration.",
+        },
+        naproxen: {
+          canCrush: "Yes",
+          alternatives:
+            "Naproxen suspension; consider discontinuation in hospice",
+          notes:
+            "Can be crushed. Do NOT crush delayed-release or enteric-coated formulations. Consider discontinuation in hospice due to GI/renal/CV risks with limited benefit.",
+        },
+        celecoxib: {
+          canCrush: "Yes",
+          alternatives:
+            "Capsule can be opened and sprinkled on applesauce; consider discontinuation in hospice",
+          notes:
+            "Capsule contents can be mixed with applesauce. COX-2 selective NSAID - lower GI risk than traditional NSAIDs but still has renal and CV risks. Evaluate necessity in hospice.",
+        },
+        ketorolac: {
+          canCrush: "Yes (tablets)",
+          alternatives: "Injectable ketorolac (IM/IV)",
+          notes:
+            "Tablets can be crushed. Injectable often preferred for acute pain in hospice. Potent NSAID - HIGH risk GI bleed, renal toxicity. Limit use to 5 days maximum. Useful for renal colic, bone pain when short-term use needed.",
+        },
+        gabapentin: {
+          canCrush: "Yes",
+          alternatives: "Gabapentin liquid (250mg/5mL)",
+          notes:
+            "Can be crushed. Capsule can be opened. Liquid formulation available. Useful for neuropathic pain in hospice. Dose reduction needed in renal impairment. May cause sedation - can be therapeutic benefit in hospice. Start low, titrate slowly.",
+        },
+        pregabalin: {
+          canCrush: "Yes",
+          alternatives: "Pregabalin liquid (20mg/mL)",
+          notes:
+            "Capsule can be opened and contents mixed with liquid. Oral solution available. For neuropathic pain. More predictable absorption than gabapentin. Dose adjust for renal impairment. Sedation common - may aid with anxiety and sleep in hospice.",
+        },
+        lyrica: {
+          canCrush: "Yes",
+          alternatives: "Oral solution available",
+          notes:
+            "Capsule can be opened. Similar to gabapentin but more potent and predictable. Schedule V controlled substance. Useful adjunct for neuropathic pain in hospice.",
+        },
 
-            // Antidepressants - SNRIs
-            'venlafaxine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Mirtazapine ODT; duloxetine capsule beads can be sprinkled',
-                notes: 'IR can be crushed. Do NOT crush XR (Effexor XR). Crushing XR may cause increased side effects, nausea, dizziness. Short half-life - discontinuation syndrome common. Consider taper if stopping. Evaluate need in hospice.'
-            },
-            'effexor': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Mirtazapine ODT preferred',
-                notes: 'IR can be crushed. XR cannot. Extended-release preferred formulation. Consider deprescribing in hospice if for chronic depression.'
-            },
-            'duloxetine': {
-                canCrush: 'No',
-                alternatives: 'Open capsule and sprinkle beads on soft food (do NOT crush beads); venlafaxine IR (can crush); mirtazapine ODT',
-                notes: 'Enteric-coated beads protect drug from stomach acid. Capsule can be opened and beads sprinkled on applesauce, but beads CANNOT be crushed. Useful for neuropathic pain in hospice. Consider alternatives with better formulations if crushing needed.'
-            },
-            'cymbalta': {
-                canCrush: 'No',
-                alternatives: 'Open capsule, sprinkle beads (do not crush beads)',
-                notes: 'Enteric-coated beads. Capsule can be opened but beads must not be crushed or chewed. May continue in hospice for pain management (neuropathy, chronic pain).'
-            },
-            'desvenlafaxine': {
-                canCrush: 'No',
-                alternatives: 'Venlafaxine IR (can crush); mirtazapine',
-                notes: 'Extended-release - do NOT crush. Active metabolite of venlafaxine. Consider discontinuation in hospice if used for chronic condition.'
-            },
-            'levomilnacipran': {
-                canCrush: 'No',
-                alternatives: 'Mirtazapine; consider discontinuation',
-                notes: 'Extended-release capsule - do NOT crush beads. Rarely used SNRI. Consider discontinuation or switch to medication with better formulation for hospice use.'
-            },
+        // ============ NAUSEA/ANTIEMETIC MEDICATIONS ============
 
-            // Antidepressants - Atypical
-            'mirtazapine': {
-                canCrush: 'Yes',
-                alternatives: 'Mirtazapine ODT (SolTab - preferred)',
-                notes: 'Can be crushed. ODT formulation available and preferred - dissolves without water. VERY useful in hospice for depression, appetite stimulation, nausea, and insomnia. Sedating at lower doses (7.5-15mg) - give at bedtime. Antihistamine properties help nausea. One of few antidepressants worth continuing/starting in hospice.'
-            },
-            'remeron': {
-                canCrush: 'Yes',
-                alternatives: 'ODT formulation preferred',
-                notes: 'Can be crushed. ODT dissolves on tongue. Excellent hospice medication - helps appetite, nausea, sleep, mood. Lower doses (7.5-15mg) more sedating than higher doses.'
-            },
-            'trazodone': {
-                canCrush: 'Yes',
-                alternatives: 'No liquid available',
-                notes: 'Can be crushed. Commonly used in hospice for sleep and agitation. Sedating at doses 25-100mg. Higher doses (150-300mg) needed for antidepressant effect. Priapism risk (rare). Can cause orthostatic hypotension.'
-            },
-            'bupropion': {
-                canCrush: 'No',
-                alternatives: 'Mirtazapine; consider discontinuation in hospice',
-                notes: 'Extended-release formulations (SR, XL) CANNOT be crushed - causes seizure risk. IR formulation rare. Activating antidepressant - may worsen anxiety/agitation. Lowers seizure threshold. Generally not ideal for hospice - consider discontinuation.'
-            },
-            'wellbutrin': {
-                canCrush: 'No',
-                alternatives: 'Discontinue or switch to mirtazapine',
-                notes: 'SR and XL cannot be crushed. Seizure risk if crushed. Consider discontinuation in hospice - activating properties may worsen symptoms.'
-            },
+        ondansetron: {
+          canCrush: "Yes",
+          alternatives:
+            "Ondansetron ODT (preferred - dissolves in seconds); ondansetron liquid (4mg/5mL); injectable (IV/IM)",
+          notes:
+            "Can be crushed but ODT strongly preferred - dissolves without water. First-line antiemetic in hospice. Very effective for chemotherapy-induced nausea, post-op nausea. QT prolongation risk - caution with other QT-prolonging drugs. Can cause constipation. Typical dose 4-8mg q8h PRN.",
+        },
+        zofran: {
+          canCrush: "Yes",
+          alternatives: "ODT formulation preferred",
+          notes:
+            "Can be crushed. ODT ideal for hospice - dissolves on tongue. Excellent for nausea control. Monitor for constipation as side effect. QT prolongation with high doses.",
+        },
+        metoclopramide: {
+          canCrush: "Yes",
+          alternatives:
+            "Metoclopramide liquid (5mg/5mL); injectable (IV/IM/SC)",
+          notes:
+            "Can be crushed. Liquid and injectable available. Prokinetic + antiemetic - good for gastroparesis and nausea. Can cause extrapyramidal symptoms (especially in young patients). Black box warning for tardive dyskinesia with long-term use. Contraindicated in bowel obstruction. Typical dose 5-10mg q6h.",
+        },
+        reglan: {
+          canCrush: "Yes",
+          alternatives: "Liquid or injectable",
+          notes:
+            "Can be crushed. Useful for nausea with gastric stasis. Risk of EPS and tardive dyskinesia - use lowest effective dose for shortest time. Not for use with complete bowel obstruction.",
+        },
+        promethazine: {
+          canCrush: "Yes",
+          alternatives:
+            "Promethazine suppository (12.5mg, 25mg, 50mg); promethazine liquid (6.25mg/5mL); injectable (IM only - IV causes tissue necrosis)",
+          notes:
+            "Can be crushed. Suppository often preferred in hospice when oral route lost. Phenothiazine antiemetic with strong sedative and anticholinergic effects. Useful for nausea and as sedative. Do NOT give IV - causes severe tissue damage. Can give IM. Black box warning: respiratory depression in children <2 years.",
+        },
+        phenergan: {
+          canCrush: "Yes",
+          alternatives: "Suppository preferred; liquid available",
+          notes:
+            "Can be crushed. Suppository very useful in hospice for nausea when PO route unavailable. Strong sedative - can help with sleep and agitation. NEVER IV - severe tissue injury risk. IM or rectal routes safe.",
+        },
+        granisetron: {
+          canCrush: "Yes",
+          alternatives:
+            "Granisetron liquid; granisetron patch (lasts 7 days); injectable",
+          notes:
+            "Can be crushed. 5-HT3 antagonist like ondansetron but longer half-life. Transdermal patch available - apply 24-48hr before chemotherapy, lasts up to 7 days. Useful in hospice when oral route difficult. QT prolongation risk. Less constipation than ondansetron.",
+        },
+        dexamethasone: {
+          canCrush: "Yes",
+          alternatives:
+            "Dexamethasone liquid/elixir (0.5mg/5mL, 1mg/mL); injectable (IV/IM/SC)",
+          notes:
+            "Can be crushed. Liquid and injectable formulations available. Multiple uses in hospice: antiemetic (chemo nausea, bowel obstruction), appetite stimulant, reduce cerebral edema, reduce inflammation/pain (bone pain, nerve compression). Potent, long-acting steroid. Typical dose 2-8mg daily for nausea/appetite; higher doses (8-16mg) for cerebral edema. Can cause insomnia if given late in day, hyperglycemia, agitation/delirium.",
+        },
+        decadron: {
+          canCrush: "Yes",
+          alternatives: "Liquid or injectable preferred",
+          notes:
+            "Can be crushed. Versatile hospice medication - nausea, appetite, cerebral edema, pain. Give in morning to avoid insomnia. Monitor blood sugars in diabetics. Can improve energy and well-being in short term.",
+        },
+        "scopolamine patch": {
+          canCrush: "N/A - transdermal patch",
+          alternatives: "Continue patch; injectable scopolamine for secretions",
+          notes:
+            "Transdermal patch (Transderm Scop) - apply behind ear, lasts 3 days. Used for motion sickness and nausea. Also used off-label for reducing secretions in hospice (death rattle). Anticholinergic side effects: dry mouth, urinary retention, confusion, blurred vision. Cannot be cut or crushed. Alternative for secretions: injectable hyoscyamine or glycopyrrolate.",
+        },
 
-            // Tricyclic Antidepressants
-            'amitriptyline': {
-                canCrush: 'Yes',
-                alternatives: 'Amitriptyline liquid (10mg/5mL)',
-                notes: 'Can be crushed. Liquid available. Useful in hospice for neuropathic pain, sleep, depression. Start low (10-25mg at bedtime), titrate slowly. Strong anticholinergic effects (dry mouth, constipation, urinary retention, confusion). May help with secretions. Contraindicated in acute MI. QT prolongation risk.'
-            },
-            'elavil': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid formulation',
-                notes: 'Can be crushed. Commonly used in hospice for pain and sleep. Anticholinergic side effects can be therapeutic (reduces secretions) or problematic (confusion, urinary retention).'
-            },
-            'nortriptyline': {
-                canCrush: 'Yes',
-                alternatives: 'Nortriptyline liquid (10mg/5mL)',
-                notes: 'Can be crushed. Liquid available. Active metabolite of amitriptyline with fewer anticholinergic effects. Useful for neuropathic pain. Therapeutic level monitoring available if needed. Start 10-25mg at bedtime.'
-            },
-            'doxepin': {
-                canCrush: 'Yes',
-                alternatives: 'Doxepin liquid concentrate (10mg/mL)',
-                notes: 'Can be crushed. Concentrate available. Low doses (3-6mg) used for insomnia with less anticholinergic effects. Higher doses (25-150mg) for depression/anxiety. Potent H1 antagonist - very sedating.'
-            },
-            'imipramine': {
-                canCrush: 'Yes',
-                alternatives: 'Consider alternatives with liquid formulations',
-                notes: 'Can be crushed. No liquid available. Rarely used TCA. Strong anticholinergic effects. Consider alternatives (amitriptyline, nortriptyline) if continuing TCA in hospice.'
-            },
+        // ============ BOWEL MEDICATIONS ============
 
-            // Antipsychotics - Typical
-            'haloperidol': {
-                canCrush: 'Yes',
-                alternatives: 'Haloperidol liquid (2mg/mL); haloperidol injection (SC/IM/IV)',
-                notes: 'Can be crushed. Liquid and injectable formulations preferred in hospice. First-line for delirium and terminal agitation. Typical dose 0.5-2mg q4-8h. Monitor for extrapyramidal symptoms and QT prolongation. Less sedating than atypicals. Can be given subcutaneously in hospice.'
-            },
-            'haldol': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid or injectable preferred',
-                notes: 'Can be crushed. Most commonly used antipsychotic in hospice for terminal delirium and agitation. Multiple routes available. Low doses effective in elderly. NIOSH Table 2 hazardous drug - use gloves when handling.'
-            },
-            'chlorpromazine': {
-                canCrush: 'Yes',
-                alternatives: 'Chlorpromazine liquid (10mg/5mL); injectable (IM)',
-                notes: 'Can be crushed. Liquid and injectable available. Very sedating - useful for terminal agitation. Strong anticholinergic and antihistamine effects. Can cause significant hypotension. Also used for intractable hiccups in hospice.'
-            },
-            'thorazine': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid or injectable',
-                notes: 'Can be crushed. Highly sedating phenothiazine. Useful for severe terminal agitation. Anticholinergic - may help secretions. Risk of hypotension. Can help intractable hiccups.'
-            },
-            'prochlorperazine': {
-                canCrush: 'Yes',
-                alternatives: 'Prochlorperazine suppository (25mg); injectable (IM/IV)',
-                notes: 'Can be crushed. Suppository often preferred in hospice. Common for nausea and terminal agitation. Risk of extrapyramidal effects. Rectal route very effective for nausea when oral route lost.'
-            },
-            'compazine': {
-                canCrush: 'Yes',
-                alternatives: 'Suppository preferred; injectable',
-                notes: 'Can be crushed. Suppository formulation often preferred in hospice patients. Effective antiemetic with some sedation. EPS risk lower than with haloperidol.'
-            },
+        senna: {
+          canCrush: "Yes",
+          alternatives: "Senna liquid/syrup (8.8mg/5mL)",
+          notes:
+            "Can be crushed. Liquid formulation available and preferred. Stimulant laxative - essential in hospice for opioid-induced constipation. Start with opioids, not after constipation develops. Typical dose 2 tablets (17.2mg) at bedtime, can give BID. Can cause cramping. Chronic use may lead to melanosis coli (harmless).",
+        },
+        senokot: {
+          canCrush: "Yes",
+          alternatives: "Liquid formulation",
+          notes:
+            "Can be crushed. Stimulant laxative. Standard of care for opioid-induced constipation prevention. Start when starting opioids. Liquid available for easier administration.",
+        },
+        docusate: {
+          canCrush: "Yes",
+          alternatives: "Docusate liquid (50mg/5mL, 150mg/15mL)",
+          notes:
+            "Can be crushed. Liquid widely available. Stool softener - less effective than stimulant laxatives for opioid-induced constipation. Often used in combination with senna. Generally well-tolerated. Typical dose 100mg BID, can increase to 300mg BID.",
+        },
+        colace: {
+          canCrush: "Yes",
+          alternatives: "Liquid formulation",
+          notes:
+            "Can be crushed. Stool softener. Better when combined with stimulant laxative (senna) for opioid constipation. Liquid available. Safe in hospice.",
+        },
+        bisacodyl: {
+          canCrush: "No (enteric-coated)",
+          alternatives:
+            "Bisacodyl suppository (10mg); senna tablets (can crush)",
+          notes:
+            "Tablet is enteric-coated - do NOT crush (causes gastric irritation). Suppository form available and very effective in hospice when oral route difficult or rapid action needed. Stimulant laxative. Suppository works in 15-60 minutes. Can cause cramping.",
+        },
+        dulcolax: {
+          canCrush: "No (tablets)",
+          alternatives: "Suppository preferred",
+          notes:
+            "Enteric-coated tablet - cannot crush. Suppository form excellent for hospice use when need rapid bowel movement or oral route unavailable. Works quickly (15-60 min). Use suppository form in hospice setting.",
+        },
+        lactulose: {
+          canCrush: "N/A - liquid only",
+          alternatives: "Polyethylene glycol (MiraLAX); sorbitol",
+          notes:
+            "Already liquid formulation (syrup). Osmotic laxative - draws water into colon. Sweet taste - some patients dislike. Can cause gas, bloating, cramping. Takes 24-48 hours to work. Dose 15-30mL daily, titrate up to BID-QID. Also used for hepatic encephalopathy. More expensive than other laxatives.",
+        },
+        "polyethylene glycol": {
+          canCrush: "N/A - powder",
+          alternatives: "Lactulose liquid",
+          notes:
+            "Powder dissolved in liquid (8oz). Osmotic laxative. Tasteless, odorless - well-tolerated. Takes 1-3 days to work. Very effective for chronic constipation. Typical dose 17g (1 capful) daily in 8oz liquid. Safe for long-term use. Good option in hospice for maintenance.",
+        },
+        miralax: {
+          canCrush: "N/A - powder",
+          alternatives: "Lactulose",
+          notes:
+            "Powder form - dissolves in any beverage. Osmotic laxative. Well-tolerated, tasteless. Takes 1-3 days for effect. Can be used long-term safely. Mix one capful (17g) in 8oz liquid daily.",
+        },
+        "magnesium citrate": {
+          canCrush: "N/A - liquid",
+          alternatives: "Polyethylene glycol; bisacodyl suppository",
+          notes:
+            "Liquid preparation. Strong osmotic laxative - use for acute constipation or bowel prep. Works in 30 min to 6 hours. Can cause dehydration, electrolyte imbalance. Use with caution in renal impairment (magnesium accumulation). Not for daily use. Typical dose 10oz bottle.",
+        },
+        methylnaltrexone: {
+          canCrush: "N/A - injectable",
+          alternatives:
+            "Senna + docusate; polyethylene glycol; consider naloxegol (oral)",
+          notes:
+            "Subcutaneous injection. Peripheral opioid antagonist - treats opioid-induced constipation without affecting analgesia. Does not cross blood-brain barrier. Useful when oral laxatives fail in hospice patients on high-dose opioids. Can cause rapid bowel movement - stay near bathroom. Dose based on weight: <38kg=0.15mg/kg; 38-61kg=8mg; 62-114kg=12mg. Give every other day or less frequently. Expensive. Contraindicated in bowel obstruction.",
+        },
+        relistor: {
+          canCrush: "N/A - injectable",
+          alternatives: "Maximize oral laxatives first",
+          notes:
+            "Injectable methylnaltrexone. For opioid-induced constipation refractory to oral laxatives. Does not affect pain control. Can cause abdominal cramping, diarrhea. Use when traditional bowel regimen inadequate. Expensive - usually requires authorization.",
+        },
 
-            // Antipsychotics - Atypical
-            'olanzapine': {
-                canCrush: 'Yes',
-                alternatives: 'Olanzapine ODT (Zyprexa Zydis - preferred); injectable IM formulation',
-                notes: 'Can be crushed but ODT is strongly preferred - dissolves in seconds without water. Useful in hospice for agitation, delirium, and nausea. Less EPS than haloperidol. Can increase appetite. Sedating. Typical dose 2.5-10mg. IM formulation available for acute agitation.'
-            },
-            'zyprexa': {
-                canCrush: 'Yes',
-                alternatives: 'ODT formulation preferred',
-                notes: 'Can be crushed but ODT ideal for hospice use. Dissolves on tongue. Effective for delirium, agitation, nausea. Sedating properties beneficial. Metabolic effects less concerning in hospice.'
-            },
-            'quetiapine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Olanzapine ODT; haloperidol liquid',
-                notes: 'Immediate-release can be crushed. Do NOT crush XR (Seroquel XR). Sedating - useful for sleep and agitation in hospice. Start low (12.5-25mg) in elderly. Higher doses (50-200mg) for agitation. Less EPS than typical antipsychotics. No liquid formulation available.'
-            },
-            'seroquel': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Olanzapine ODT preferred',
-                notes: 'IR can be crushed. XR cannot. Very sedating - commonly used for sleep and agitation in hospice. Start 12.5-25mg at bedtime. May cause orthostatic hypotension.'
-            },
-            'risperidone': {
-                canCrush: 'Yes',
-                alternatives: 'Risperidone liquid (1mg/mL); risperidone ODT (M-Tabs)',
-                notes: 'Can be crushed. ODT and liquid formulations available. Use caution in elderly - increased risk of CVA and mortality in dementia patients (black box warning). Start low (0.25-0.5mg) in elderly. Can help aggression and psychosis but weigh risks in hospice.'
-            },
-            'risperdal': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid or ODT preferred',
-                notes: 'Can be crushed. Multiple formulations available. Black box warning for dementia-related psychosis. Consider haloperidol or olanzapine as alternatives in hospice.'
-            },
-            'aripiprazole': {
-                canCrush: 'Yes',
-                alternatives: 'Aripiprazole ODT; aripiprazole liquid; injectable (IM)',
-                notes: 'Can be crushed. ODT, liquid, and injectable available. Partial dopamine agonist - different mechanism than other atypicals. Less sedating. May cause akathisia (restlessness). Less useful for sleep/sedation in hospice. Long half-life.'
-            },
-            'abilify': {
-                canCrush: 'Yes',
-                alternatives: 'ODT or liquid',
-                notes: 'Can be crushed. Multiple formulations. Less sedating than other atypicals - may not be ideal for hospice agitation/sleep. Consider olanzapine or quetiapine for sedation needs.'
-            },
-            'ziprasidone': {
-                canCrush: 'Yes',
-                alternatives: 'Injectable ziprasidone (IM); consider alternatives',
-                notes: 'Can be crushed but must be taken with food (300-500 calories) for absorption. No liquid formulation. Significant QT prolongation risk. Not ideal for hospice - consider alternatives with better formulations and safety profile.'
-            },
-            'paliperidone': {
-                canCrush: 'No',
-                alternatives: 'Risperidone (can crush); injectable paliperidone (Invega Sustenna)',
-                notes: 'Extended-release - do NOT crush. Active metabolite of risperidone. Consider using risperidone instead in hospice for oral administration. Long-acting injectable available but not typically started in hospice.'
-            },
+        // ============ PSYCHIATRIC MEDICATIONS ============
 
-            // Benzodiazepines
-            'lorazepam': {
-                canCrush: 'Yes',
-                alternatives: 'Lorazepam liquid (2mg/mL concentrate); sublingual; injectable (SC/IM/IV)',
-                notes: 'Can be crushed. Very water soluble - sublingual administration effective. Concentrated liquid available. Most commonly used benzodiazepine in hospice for anxiety, dyspnea, and terminal restlessness. Typical dose 0.5-2mg q4-6h. Can be given subcutaneously. Intermediate half-life (10-20hr).'
-            },
-            'ativan': {
-                canCrush: 'Yes',
-                alternatives: 'Liquid, sublingual, injectable',
-                notes: 'Can be crushed. Gold standard benzodiazepine in hospice. Multiple routes available. Effective for anxiety, air hunger, terminal agitation, seizures. Essential hospice medication.'
-            },
-            'alprazolam': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Alprazolam liquid; alprazolam ODT; lorazepam preferred in hospice',
-                notes: 'IR can be crushed. Do NOT crush XR. ODT and liquid available. Short half-life (6-12hr) - requires more frequent dosing. Consider lorazepam in hospice due to better sublingual absorption and longer half-life. Higher abuse potential than lorazepam.'
-            },
-            'xanax': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'ODT available; lorazepam preferred',
-                notes: 'IR can be crushed. XR cannot. Short acting - may need q6-8h dosing. Lorazepam generally preferred in hospice setting for better flexibility and dosing.'
-            },
-            'diazepam': {
-                canCrush: 'Yes',
-                alternatives: 'Diazepam liquid (5mg/5mL); diazepam rectal gel; injectable (IV/IM)',
-                notes: 'Can be crushed. Liquid and rectal formulations available. Very long half-life (20-100hr) with active metabolites - may accumulate in hospice patients with declining hepatic function. Useful for muscle spasms, seizures. Rectal gel excellent for home hospice seizure management.'
-            },
-            'valium': {
-                canCrush: 'Yes',
-                alternatives: 'Rectal gel for seizures; lorazepam for anxiety',
-                notes: 'Can be crushed. Long half-life - accumulation risk. Rectal gel (Diastat) very useful for hospice seizure management at home. Consider lorazepam for anxiety due to shorter half-life.'
-            },
-            'clonazepam': {
-                canCrush: 'Yes',
-                alternatives: 'Clonazepam ODT; lorazepam',
-                notes: 'Can be crushed. ODT formulation available. Long half-life (18-50hr) - once or twice daily dosing. NIOSH Table 2 - developmental/reproductive effects noted, use gloves when handling. Consider lorazepam for more flexible dosing in hospice.'
-            },
-            'klonopin': {
-                canCrush: 'Yes',
-                alternatives: 'ODT; lorazepam preferred',
-                notes: 'Can be crushed. Long-acting benzodiazepine. ODT available. NIOSH Table 2 hazardous drug. Consider alternatives with more dosing flexibility for hospice.'
-            },
-            'temazepam': {
-                canCrush: 'Yes (soft gel)',
-                alternatives: 'Lorazepam; zolpidem ODT for sleep',
-                notes: 'Soft gel capsule - can be punctured and contents squeezed out. Used for sleep. Intermediate half-life (8-15hr). No hangover effect. Consider lorazepam for anxiety + sleep or zolpidem ODT for sleep only in hospice.'
-            },
-            'midazolam': {
-                canCrush: 'N/A - Injectable/Intranasal',
-                alternatives: 'Continue injectable route; lorazepam for PO/SL',
-                notes: 'Primarily injectable (SC/IM/IV) or intranasal. Very commonly used in hospice for continuous infusion for terminal sedation. Short-acting - ideal for titration. Can be given subcutaneously. Typical continuous infusion 0.5-5mg/hr for palliative sedation. No oral formulation in US.'
-            },
+        // Antidepressants - SSRIs
+        sertraline: {
+          canCrush: "Yes",
+          alternatives: "Sertraline liquid concentrate (20mg/mL)",
+          notes:
+            "Can be crushed. Concentrate available (mix with 4 oz liquid). Evaluate necessity in hospice setting - consider discontinuation if prognosis limited and started for chronic depression. Takes 2-4 weeks for antidepressant effect. May continue if actively treating anxiety or managing symptoms.",
+        },
+        zoloft: {
+          canCrush: "Yes",
+          alternatives: "Liquid concentrate",
+          notes:
+            "Can be crushed. Liquid available. Reassess need in hospice - if for chronic depression, may discontinue. If for anxiety or symptom management, may continue.",
+        },
+        fluoxetine: {
+          canCrush: "Yes",
+          alternatives: "Fluoxetine liquid (20mg/5mL)",
+          notes:
+            "Capsule can be opened or tablet crushed. Liquid available. Long half-life (4-6 days) - takes weeks to clear after stopping. Consider discontinuation in hospice if used for chronic depression. May cause activation/agitation.",
+        },
+        prozac: {
+          canCrush: "Yes",
+          alternatives: "Liquid formulation",
+          notes:
+            "Can be crushed or capsule opened. Long half-life means slow onset and offset. Evaluate need in hospice setting.",
+        },
+        citalopram: {
+          canCrush: "Yes",
+          alternatives: "Citalopram liquid (10mg/5mL); escitalopram liquid",
+          notes:
+            "Can be crushed. Liquid formulation available. Consider deprescribing in hospice if used for chronic condition rather than symptom management. QT prolongation risk at doses >40mg. Takes 2-4 weeks for effect.",
+        },
+        escitalopram: {
+          canCrush: "Yes",
+          alternatives: "Escitalopram liquid (5mg/5mL)",
+          notes:
+            "Can be crushed. Liquid available. Active enantiomer of citalopram. Evaluate necessity in hospice - may discontinue if limited prognosis. Takes weeks for antidepressant effect.",
+        },
+        lexapro: {
+          canCrush: "Yes",
+          alternatives: "Liquid formulation",
+          notes:
+            "Can be crushed. Liquid available. Reassess need in hospice setting - consider discontinuation if used for chronic depression rather than active symptom management.",
+        },
+        paroxetine: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Paroxetine suspension (10mg/5mL)",
+          notes:
+            "IR can be crushed. Do NOT crush CR (controlled-release). Suspension available. Short half-life - higher withdrawal risk if stopped abruptly. Consider taper if discontinuing. May help with hot flashes in hospice.",
+        },
+        fluvoxamine: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Consider mirtazapine ODT instead",
+          notes:
+            "IR can be crushed. Do NOT crush CR. Rarely used SSRI. Multiple drug interactions. Consider alternative or discontinuation in hospice.",
+        },
 
-            // Sleep Medications
-            'zolpidem': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Zolpidem ODT (preferred); zolpidem spray; lorazepam',
-                notes: 'IR tablet can be crushed. Do NOT crush CR (Ambien CR). ODT and oral spray available - ideal for hospice. Short half-life (2-3hr) - for sleep onset only. Can cause confusion in elderly. Consider lorazepam if anxiety + sleep issues.'
-            },
-            'ambien': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'ODT or spray preferred',
-                notes: 'IR can be crushed. CR cannot. ODT dissolves without water. Risk of complex sleep behaviors (sleep-walking). Use cautiously in hospice elderly patients.'
-            },
-            'eszopiclone': {
-                canCrush: 'Yes',
-                alternatives: 'Zolpidem ODT; lorazepam; mirtazapine for depression + sleep',
-                notes: 'Can be crushed. Longer half-life (6hr) than zolpidem - helps sleep maintenance. Metallic taste common. No liquid or ODT available. Consider alternatives with better formulations.'
-            },
-            'zaleplon': {
-                canCrush: 'Yes',
-                alternatives: 'Zolpidem ODT; lorazepam',
-                notes: 'Capsule can be opened. Very short half-life (1hr) - only for sleep onset. Can re-dose if >4hr sleep time remaining. No liquid formulation. Limited utility in hospice - consider alternatives.'
-            },
-            'ramelteon': {
-                canCrush: 'Yes',
-                alternatives: 'Melatonin (OTC); mirtazapine; trazodone',
-                notes: 'Can be crushed but must take on empty stomach. Melatonin agonist - very weak sleep aid. Takes several nights for effect. Not ideal for acute sleep issues in hospice. Consider mirtazapine or trazodone instead.'
-            },
-            'suvorexant': {
-                canCrush: 'Yes',
-                alternatives: 'Mirtazapine; trazodone; lorazepam',
-                notes: 'Can be crushed. Orexin receptor antagonist - different mechanism. Expensive. Contraindicated with CYP3A4 strong inhibitors. Limited role in hospice - consider alternatives.'
-            },
+        // Antidepressants - SNRIs
+        venlafaxine: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Mirtazapine ODT; duloxetine capsule beads can be sprinkled",
+          notes:
+            "IR can be crushed. Do NOT crush XR (Effexor XR). Crushing XR may cause increased side effects, nausea, dizziness. Short half-life - discontinuation syndrome common. Consider taper if stopping. Evaluate need in hospice.",
+        },
+        effexor: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Mirtazapine ODT preferred",
+          notes:
+            "IR can be crushed. XR cannot. Extended-release preferred formulation. Consider deprescribing in hospice if for chronic depression.",
+        },
+        duloxetine: {
+          canCrush: "No",
+          alternatives:
+            "Open capsule and sprinkle beads on soft food (do NOT crush beads); venlafaxine IR (can crush); mirtazapine ODT",
+          notes:
+            "Enteric-coated beads protect drug from stomach acid. Capsule can be opened and beads sprinkled on applesauce, but beads CANNOT be crushed. Useful for neuropathic pain in hospice. Consider alternatives with better formulations if crushing needed.",
+        },
+        cymbalta: {
+          canCrush: "No",
+          alternatives: "Open capsule, sprinkle beads (do not crush beads)",
+          notes:
+            "Enteric-coated beads. Capsule can be opened but beads must not be crushed or chewed. May continue in hospice for pain management (neuropathy, chronic pain).",
+        },
+        desvenlafaxine: {
+          canCrush: "No",
+          alternatives: "Venlafaxine IR (can crush); mirtazapine",
+          notes:
+            "Extended-release - do NOT crush. Active metabolite of venlafaxine. Consider discontinuation in hospice if used for chronic condition.",
+        },
+        levomilnacipran: {
+          canCrush: "No",
+          alternatives: "Mirtazapine; consider discontinuation",
+          notes:
+            "Extended-release capsule - do NOT crush beads. Rarely used SNRI. Consider discontinuation or switch to medication with better formulation for hospice use.",
+        },
 
-            // Mood Stabilizers
-            'lithium': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Lithium liquid (300mg/5mL); consider discontinuation in hospice',
-                notes: 'IR can be crushed. Do NOT crush ER/SR. Liquid available. Narrow therapeutic index - monitor levels. Risk of toxicity with dehydration, renal impairment, drug interactions (NSAIDs, ACEi, diuretics). Consider discontinuation in hospice unless actively managing acute mania. NIOSH Table 2 hazardous drug.'
-            },
-            'valproic acid': {
-                canCrush: 'No (Depakote ER)',
-                alternatives: 'Valproic acid liquid (250mg/5mL); Depakote sprinkle capsules (can open, do NOT crush beads)',
-                notes: 'Extended-release forms cannot be crushed. Liquid and sprinkle capsules available. Depakote ER cannot be crushed. Depakote sprinkle beads can be sprinkled but not crushed. NIOSH Table 2 hazardous drug - teratogenic, use gloves. Consider discontinuation in hospice if for bipolar disorder.'
-            },
-            'depakote': {
-                canCrush: 'No (ER)',
-                alternatives: 'Liquid or sprinkle capsules',
-                notes: 'Depakote ER cannot be crushed. Sprinkle capsules can be opened but beads not crushed. NIOSH Table 2 hazardous. Multiple drug interactions. Consider need in hospice - may discontinue if stable and prognosis limited.'
-            },
-            'carbamazepine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Carbamazepine suspension (100mg/5mL)',
-                notes: 'IR can be crushed. Do NOT crush XR (Carbatrol, Tegretol-XR). Suspension available. Used for seizures, neuropathic pain, mood stabilization. Multiple drug interactions (strong CYP3A4 inducer). Levels affected by many drugs. Continue if actively treating seizures or pain.'
-            },
-            'lamotrigine': {
-                canCrush: 'Yes',
-                alternatives: 'Lamotrigine ODT (chewable/dispersible)',
-                notes: 'Can be crushed. ODT formulation disperses in water or chewed. May continue in hospice if treating active seizures. Risk of Stevens-Johnson syndrome if titrated too quickly - not a concern if already on stable dose. Consider discontinuation if for bipolar disorder.'
-            },
-            'oxcarbazepine': {
-                canCrush: 'Yes',
-                alternatives: 'Oxcarbazepine suspension (300mg/5mL)',
-                notes: 'Can be crushed. Suspension available. Similar to carbamazepine but fewer drug interactions. For seizures, neuropathic pain, mood stabilization. Continue if actively treating seizures/pain. May discontinue if prognosis very limited.'
-            },
+        // Antidepressants - Atypical
+        mirtazapine: {
+          canCrush: "Yes",
+          alternatives: "Mirtazapine ODT (SolTab - preferred)",
+          notes:
+            "Can be crushed. ODT formulation available and preferred - dissolves without water. VERY useful in hospice for depression, appetite stimulation, nausea, and insomnia. Sedating at lower doses (7.5-15mg) - give at bedtime. Antihistamine properties help nausea. One of few antidepressants worth continuing/starting in hospice.",
+        },
+        remeron: {
+          canCrush: "Yes",
+          alternatives: "ODT formulation preferred",
+          notes:
+            "Can be crushed. ODT dissolves on tongue. Excellent hospice medication - helps appetite, nausea, sleep, mood. Lower doses (7.5-15mg) more sedating than higher doses.",
+        },
+        trazodone: {
+          canCrush: "Yes",
+          alternatives: "No liquid available",
+          notes:
+            "Can be crushed. Commonly used in hospice for sleep and agitation. Sedating at doses 25-100mg. Higher doses (150-300mg) needed for antidepressant effect. Priapism risk (rare). Can cause orthostatic hypotension.",
+        },
+        bupropion: {
+          canCrush: "No",
+          alternatives: "Mirtazapine; consider discontinuation in hospice",
+          notes:
+            "Extended-release formulations (SR, XL) CANNOT be crushed - causes seizure risk. IR formulation rare. Activating antidepressant - may worsen anxiety/agitation. Lowers seizure threshold. Generally not ideal for hospice - consider discontinuation.",
+        },
+        wellbutrin: {
+          canCrush: "No",
+          alternatives: "Discontinue or switch to mirtazapine",
+          notes:
+            "SR and XL cannot be crushed. Seizure risk if crushed. Consider discontinuation in hospice - activating properties may worsen symptoms.",
+        },
 
-            // ============ BPH MEDICATIONS ============
-            
-            // Alpha-blockers for BPH
-            'tamsulosin': {
-                canCrush: 'No',
-                alternatives: 'Terazosin (can be crushed); consider discontinuation in hospice',
-                notes: 'Extended-release formulation - do NOT crush. Selective alpha-blocker. Evaluate need in hospice - urinary retention may be managed with catheter if symptomatic. May discontinue if for BPH with limited prognosis. Can cause orthostatic hypotension and syncope. Terazosin is crushable alternative if continued therapy needed.'
-            },
-            'flomax': {
-                canCrush: 'No',
-                alternatives: 'Terazosin tablets; catheter for retention',
-                notes: 'Extended-release capsule - cannot be crushed. Consider discontinuation in hospice. If urinary retention occurs, intermittent or indwelling catheter may be more appropriate for comfort. Alternative: terazosin can be crushed if alpha-blocker needed.'
-            },
-            'alfuzosin': {
-                canCrush: 'No',
-                alternatives: 'Terazosin (can crush); doxazosin (can crush); consider discontinuation',
-                notes: 'Extended-release - do NOT crush. Evaluate necessity in hospice. Catheterization may be better approach for retention. Alternative alpha-blockers (terazosin, doxazosin) can be crushed if therapy must continue.'
-            },
-            'silodosin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation; catheter for retention',
-                notes: 'Can be crushed. Highly selective alpha-blocker. Causes retrograde ejaculation in most men. Consider discontinuation in hospice - catheter may be more appropriate for symptomatic retention. Can cause orthostatic hypotension.'
-            },
-            'terazosin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation in hospice; catheter if needed',
-                notes: 'Can be crushed. Non-selective alpha-blocker - also lowers blood pressure. Useful if patient has both BPH and hypertension. Risk of first-dose orthostatic hypotension and syncope. Consider discontinuation in hospice - catheter for retention may be more appropriate. Start low if initiating (risk of hypotension).'
-            },
-            'doxazosin': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Terazosin; consider discontinuation',
-                notes: 'IR can be crushed. Do NOT crush XL. Alpha-blocker for BPH and hypertension. Risk of orthostatic hypotension. Evaluate need in hospice - catheter may be better option for urinary retention. Can cause fatigue and dizziness.'
-            },
-            'cardura': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Discontinue or use catheter',
-                notes: 'IR can be crushed. XL cannot. Consider discontinuation in hospice setting. If retention symptomatic, catheterization often more effective and comfortable than medications.'
-            },
+        // Tricyclic Antidepressants
+        amitriptyline: {
+          canCrush: "Yes",
+          alternatives: "Amitriptyline liquid (10mg/5mL)",
+          notes:
+            "Can be crushed. Liquid available. Useful in hospice for neuropathic pain, sleep, depression. Start low (10-25mg at bedtime), titrate slowly. Strong anticholinergic effects (dry mouth, constipation, urinary retention, confusion). May help with secretions. Contraindicated in acute MI. QT prolongation risk.",
+        },
+        elavil: {
+          canCrush: "Yes",
+          alternatives: "Liquid formulation",
+          notes:
+            "Can be crushed. Commonly used in hospice for pain and sleep. Anticholinergic side effects can be therapeutic (reduces secretions) or problematic (confusion, urinary retention).",
+        },
+        nortriptyline: {
+          canCrush: "Yes",
+          alternatives: "Nortriptyline liquid (10mg/5mL)",
+          notes:
+            "Can be crushed. Liquid available. Active metabolite of amitriptyline with fewer anticholinergic effects. Useful for neuropathic pain. Therapeutic level monitoring available if needed. Start 10-25mg at bedtime.",
+        },
+        doxepin: {
+          canCrush: "Yes",
+          alternatives: "Doxepin liquid concentrate (10mg/mL)",
+          notes:
+            "Can be crushed. Concentrate available. Low doses (3-6mg) used for insomnia with less anticholinergic effects. Higher doses (25-150mg) for depression/anxiety. Potent H1 antagonist - very sedating.",
+        },
+        imipramine: {
+          canCrush: "Yes",
+          alternatives: "Consider alternatives with liquid formulations",
+          notes:
+            "Can be crushed. No liquid available. Rarely used TCA. Strong anticholinergic effects. Consider alternatives (amitriptyline, nortriptyline) if continuing TCA in hospice.",
+        },
 
-            // 5-Alpha Reductase Inhibitors
-            'finasteride': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Can be crushed. NIOSH Table 2 hazardous drug - teratogenic. Pregnant women should NOT handle crushed tablets - use gloves. Takes 6-12 months for maximum effect on prostate size. Consider discontinuation in hospice - no acute benefit. May continue if preventing recurrent urinary retention and patient desires.'
-            },
-            'proscar': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Can be crushed. NIOSH Table 2 hazardous - pregnant women must not handle. Very slow onset of action - inappropriate to start in hospice. If on long-term and preventing retention, may consider continuing but reassess need.'
-            },
-            'dutasteride': {
-                canCrush: 'No - soft gel',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Soft gel capsule - do NOT puncture or crush. NIOSH Table 2 hazardous drug - teratogenic. Takes months for maximum effect. Consider discontinuation in hospice. No acute benefit. If must continue 5-ARI therapy, use finasteride (can be crushed with PPE).'
-            },
-            'avodart': {
-                canCrush: 'No',
-                alternatives: 'Finasteride if needed; discontinue in hospice',
-                notes: 'Soft gel - cannot be crushed. NIOSH Table 2 hazardous. Long half-life. Very slow onset - not appropriate for hospice. Consider discontinuation.'
-            },
+        // Antipsychotics - Typical
+        haloperidol: {
+          canCrush: "Yes",
+          alternatives:
+            "Haloperidol liquid (2mg/mL); haloperidol injection (SC/IM/IV)",
+          notes:
+            "Can be crushed. Liquid and injectable formulations preferred in hospice. First-line for delirium and terminal agitation. Typical dose 0.5-2mg q4-8h. Monitor for extrapyramidal symptoms and QT prolongation. Less sedating than atypicals. Can be given subcutaneously in hospice.",
+        },
+        haldol: {
+          canCrush: "Yes",
+          alternatives: "Liquid or injectable preferred",
+          notes:
+            "Can be crushed. Most commonly used antipsychotic in hospice for terminal delirium and agitation. Multiple routes available. Low doses effective in elderly. NIOSH Table 2 hazardous drug - use gloves when handling.",
+        },
+        chlorpromazine: {
+          canCrush: "Yes",
+          alternatives: "Chlorpromazine liquid (10mg/5mL); injectable (IM)",
+          notes:
+            "Can be crushed. Liquid and injectable available. Very sedating - useful for terminal agitation. Strong anticholinergic and antihistamine effects. Can cause significant hypotension. Also used for intractable hiccups in hospice.",
+        },
+        thorazine: {
+          canCrush: "Yes",
+          alternatives: "Liquid or injectable",
+          notes:
+            "Can be crushed. Highly sedating phenothiazine. Useful for severe terminal agitation. Anticholinergic - may help secretions. Risk of hypotension. Can help intractable hiccups.",
+        },
+        prochlorperazine: {
+          canCrush: "Yes",
+          alternatives:
+            "Prochlorperazine suppository (25mg); injectable (IM/IV)",
+          notes:
+            "Can be crushed. Suppository often preferred in hospice. Common for nausea and terminal agitation. Risk of extrapyramidal effects. Rectal route very effective for nausea when oral route lost.",
+        },
+        compazine: {
+          canCrush: "Yes",
+          alternatives: "Suppository preferred; injectable",
+          notes:
+            "Can be crushed. Suppository formulation often preferred in hospice patients. Effective antiemetic with some sedation. EPS risk lower than with haloperidol.",
+        },
 
-            // ============ OVERACTIVE BLADDER MEDICATIONS ============
-            
-            // Antimuscarinics for OAB
-            'oxybutynin': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Oxybutynin liquid (5mg/5mL); oxybutynin patch; consider discontinuation in hospice',
-                notes: 'IR can be crushed. Do NOT crush ER (Ditropan XL). Liquid and transdermal patch available. Strong anticholinergic - can cause dry mouth, constipation, confusion, urinary retention paradoxically. Crosses BBB - cognitive effects in elderly. Consider discontinuation in hospice unless managing severe urgency/frequency affecting quality of life.'
-            },
-            'ditropan': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Liquid or patch formulation',
-                notes: 'IR can be crushed. XL cannot. Multiple formulations available. High anticholinergic burden - may worsen confusion in hospice patients. Reassess need - incontinence often better managed with protective garments than medications with side effects.'
-            },
-            'tolterodine': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'IR can be crushed. Do NOT crush ER (Detrol LA). More selective than oxybutynin but still anticholinergic effects. No liquid formulation. Evaluate necessity in hospice - protective garments often better approach than anticholinergic medications. Can cause dry mouth, constipation, confusion.'
-            },
-            'detrol': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Discontinue in hospice',
-                notes: 'IR can be crushed. LA cannot. Consider discontinuation - anticholinergic burden not worth benefit in most hospice patients. Incontinence management with supplies often more appropriate.'
-            },
-            'solifenacin': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Can be crushed. Long-acting antimuscarinic. Once daily dosing. No liquid formulation. QT prolongation risk. Strong anticholinergic effects. Consider discontinuation in hospice - incontinence better managed with protective supplies than medications with cognitive side effects.'
-            },
-            'vesicare': {
-                canCrush: 'Yes',
-                alternatives: 'Discontinue in hospice',
-                notes: 'Can be crushed. Once-daily antimuscarinic. QT prolongation concern. Anticholinergic burden significant. Reassess need in hospice setting - typically appropriate to discontinue.'
-            },
-            'darifenacin': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Consider discontinuation',
-                notes: 'ER tablet - do NOT crush. M3-selective antimuscarinic. Less likely to cross BBB theoretically but still cognitive effects possible. No liquid formulation. Consider discontinuation in hospice - limited benefit vs. anticholinergic risks.'
-            },
-            'trospium': {
-                canCrush: 'Yes (IR only)',
-                alternatives: 'Discontinue in hospice',
-                notes: 'IR can be crushed. Do NOT crush ER (Sanctura XR). Does not cross BBB well - less cognitive effects theoretically. Must take on empty stomach. No liquid formulation. Consider discontinuation in hospice.'
-            },
-            'fesoterodine': {
-                canCrush: 'No',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Extended-release - do NOT crush. Prodrug of tolterodine. Once daily dosing. No liquid formulation. Consider discontinuation in hospice - anticholinergic burden with limited benefit.'
-            },
-            'mirabegron': {
-                canCrush: 'No',
-                alternatives: 'Consider discontinuation in hospice',
-                notes: 'Extended-release - do NOT crush. Beta-3 agonist (different mechanism than antimuscarinics). Fewer anticholinergic effects but can increase BP and heart rate. No liquid formulation. Consider discontinuation in hospice unless severe urgency impacting quality of life.'
-            },
-            'myrbetriq': {
-                canCrush: 'No',
-                alternatives: 'Discontinue in hospice',
-                notes: 'ER tablet - cannot be crushed. Beta-3 agonist. Less anticholinergic than traditional OAB meds but cardiovascular effects. Reassess need in hospice - typically appropriate to discontinue.'
-            },
-            'vibegron': {
-                canCrush: 'Yes',
-                alternatives: 'Consider discontinuation',
-                notes: 'Can be crushed. Newer beta-3 agonist similar to mirabegron. Once daily. No liquid formulation. Consider discontinuation in hospice - limited role for OAB treatment in end-of-life care.'
-            },
+        // Antipsychotics - Atypical
+        olanzapine: {
+          canCrush: "Yes",
+          alternatives:
+            "Olanzapine ODT (Zyprexa Zydis - preferred); injectable IM formulation",
+          notes:
+            "Can be crushed but ODT is strongly preferred - dissolves in seconds without water. Useful in hospice for agitation, delirium, and nausea. Less EPS than haloperidol. Can increase appetite. Sedating. Typical dose 2.5-10mg. IM formulation available for acute agitation.",
+        },
+        zyprexa: {
+          canCrush: "Yes",
+          alternatives: "ODT formulation preferred",
+          notes:
+            "Can be crushed but ODT ideal for hospice use. Dissolves on tongue. Effective for delirium, agitation, nausea. Sedating properties beneficial. Metabolic effects less concerning in hospice.",
+        },
+        quetiapine: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Olanzapine ODT; haloperidol liquid",
+          notes:
+            "Immediate-release can be crushed. Do NOT crush XR (Seroquel XR). Sedating - useful for sleep and agitation in hospice. Start low (12.5-25mg) in elderly. Higher doses (50-200mg) for agitation. Less EPS than typical antipsychotics. No liquid formulation available.",
+        },
+        seroquel: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Olanzapine ODT preferred",
+          notes:
+            "IR can be crushed. XR cannot. Very sedating - commonly used for sleep and agitation in hospice. Start 12.5-25mg at bedtime. May cause orthostatic hypotension.",
+        },
+        risperidone: {
+          canCrush: "Yes",
+          alternatives: "Risperidone liquid (1mg/mL); risperidone ODT (M-Tabs)",
+          notes:
+            "Can be crushed. ODT and liquid formulations available. Use caution in elderly - increased risk of CVA and mortality in dementia patients (black box warning). Start low (0.25-0.5mg) in elderly. Can help aggression and psychosis but weigh risks in hospice.",
+        },
+        risperdal: {
+          canCrush: "Yes",
+          alternatives: "Liquid or ODT preferred",
+          notes:
+            "Can be crushed. Multiple formulations available. Black box warning for dementia-related psychosis. Consider haloperidol or olanzapine as alternatives in hospice.",
+        },
+        aripiprazole: {
+          canCrush: "Yes",
+          alternatives:
+            "Aripiprazole ODT; aripiprazole liquid; injectable (IM)",
+          notes:
+            "Can be crushed. ODT, liquid, and injectable available. Partial dopamine agonist - different mechanism than other atypicals. Less sedating. May cause akathisia (restlessness). Less useful for sleep/sedation in hospice. Long half-life.",
+        },
+        abilify: {
+          canCrush: "Yes",
+          alternatives: "ODT or liquid",
+          notes:
+            "Can be crushed. Multiple formulations. Less sedating than other atypicals - may not be ideal for hospice agitation/sleep. Consider olanzapine or quetiapine for sedation needs.",
+        },
+        ziprasidone: {
+          canCrush: "Yes",
+          alternatives: "Injectable ziprasidone (IM); consider alternatives",
+          notes:
+            "Can be crushed but must be taken with food (300-500 calories) for absorption. No liquid formulation. Significant QT prolongation risk. Not ideal for hospice - consider alternatives with better formulations and safety profile.",
+        },
+        paliperidone: {
+          canCrush: "No",
+          alternatives:
+            "Risperidone (can crush); injectable paliperidone (Invega Sustenna)",
+          notes:
+            "Extended-release - do NOT crush. Active metabolite of risperidone. Consider using risperidone instead in hospice for oral administration. Long-acting injectable available but not typically started in hospice.",
+        },
 
-            // Combination products for BPH
-            'dutasteride/tamsulosin': {
-                canCrush: 'No',
-                alternatives: 'Consider discontinuation in hospice; catheter for retention',
-                notes: 'Combination capsule (Jalyn) - cannot be crushed. Contains dutasteride (soft gel, hazardous) and tamsulosin (ER). NIOSH Table 2 hazardous. Consider discontinuation in hospice. If urinary retention occurs, catheterization more appropriate. Takes months for dutasteride effect.'
-            },
-            'jalyn': {
-                canCrush: 'No',
-                alternatives: 'Discontinue; use catheter if needed',
-                notes: 'Combination product - cannot be crushed. Dutasteride is teratogenic (NIOSH Table 2). Inappropriate for hospice - slow onset, requires months for effect. Consider discontinuation.'
-            }
-        };
+        // Benzodiazepines
+        lorazepam: {
+          canCrush: "Yes",
+          alternatives:
+            "Lorazepam liquid (2mg/mL concentrate); sublingual; injectable (SC/IM/IV)",
+          notes:
+            "Can be crushed. Very water soluble - sublingual administration effective. Concentrated liquid available. Most commonly used benzodiazepine in hospice for anxiety, dyspnea, and terminal restlessness. Typical dose 0.5-2mg q4-6h. Can be given subcutaneously. Intermediate half-life (10-20hr).",
+        },
+        ativan: {
+          canCrush: "Yes",
+          alternatives: "Liquid, sublingual, injectable",
+          notes:
+            "Can be crushed. Gold standard benzodiazepine in hospice. Multiple routes available. Effective for anxiety, air hunger, terminal agitation, seizures. Essential hospice medication.",
+        },
+        alprazolam: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Alprazolam liquid; alprazolam ODT; lorazepam preferred in hospice",
+          notes:
+            "IR can be crushed. Do NOT crush XR. ODT and liquid available. Short half-life (6-12hr) - requires more frequent dosing. Consider lorazepam in hospice due to better sublingual absorption and longer half-life. Higher abuse potential than lorazepam.",
+        },
+        xanax: {
+          canCrush: "Yes (IR only)",
+          alternatives: "ODT available; lorazepam preferred",
+          notes:
+            "IR can be crushed. XR cannot. Short acting - may need q6-8h dosing. Lorazepam generally preferred in hospice setting for better flexibility and dosing.",
+        },
+        diazepam: {
+          canCrush: "Yes",
+          alternatives:
+            "Diazepam liquid (5mg/5mL); diazepam rectal gel; injectable (IV/IM)",
+          notes:
+            "Can be crushed. Liquid and rectal formulations available. Very long half-life (20-100hr) with active metabolites - may accumulate in hospice patients with declining hepatic function. Useful for muscle spasms, seizures. Rectal gel excellent for home hospice seizure management.",
+        },
+        valium: {
+          canCrush: "Yes",
+          alternatives: "Rectal gel for seizures; lorazepam for anxiety",
+          notes:
+            "Can be crushed. Long half-life - accumulation risk. Rectal gel (Diastat) very useful for hospice seizure management at home. Consider lorazepam for anxiety due to shorter half-life.",
+        },
+        clonazepam: {
+          canCrush: "Yes",
+          alternatives: "Clonazepam ODT; lorazepam",
+          notes:
+            "Can be crushed. ODT formulation available. Long half-life (18-50hr) - once or twice daily dosing. NIOSH Table 2 - developmental/reproductive effects noted, use gloves when handling. Consider lorazepam for more flexible dosing in hospice.",
+        },
+        klonopin: {
+          canCrush: "Yes",
+          alternatives: "ODT; lorazepam preferred",
+          notes:
+            "Can be crushed. Long-acting benzodiazepine. ODT available. NIOSH Table 2 hazardous drug. Consider alternatives with more dosing flexibility for hospice.",
+        },
+        temazepam: {
+          canCrush: "Yes (soft gel)",
+          alternatives: "Lorazepam; zolpidem ODT for sleep",
+          notes:
+            "Soft gel capsule - can be punctured and contents squeezed out. Used for sleep. Intermediate half-life (8-15hr). No hangover effect. Consider lorazepam for anxiety + sleep or zolpidem ODT for sleep only in hospice.",
+        },
+        midazolam: {
+          canCrush: "N/A - Injectable/Intranasal",
+          alternatives: "Continue injectable route; lorazepam for PO/SL",
+          notes:
+            "Primarily injectable (SC/IM/IV) or intranasal. Very commonly used in hospice for continuous infusion for terminal sedation. Short-acting - ideal for titration. Can be given subcutaneously. Typical continuous infusion 0.5-5mg/hr for palliative sedation. No oral formulation in US.",
+        },
 
-        // RxNorm API autocomplete function with fallback to local database
-        async function searchMedications(query) {
-            if (query.length < 2) return [];
-            
-            // First, search local database for matches
-            const localMatches = Object.keys(crushDatabase).filter(med => 
-                med.toLowerCase().includes(query.toLowerCase())
-            );
-            
-            // If we have local matches, prioritize them
-            if (localMatches.length > 0) {
-                return localMatches.slice(0, 10);
-            }
-            
-            // If no local matches, try RxNorm API
-            try {
-                const response = await fetch(
-                    `https://rxnav.nlm.nih.gov/REST/spellingsuggestions.json?name=${encodeURIComponent(query)}`
-                );
-                
-                const data = await response.json();
-                
-                if (data.suggestionGroup && data.suggestionGroup.suggestionList) {
-                    return data.suggestionGroup.suggestionList.suggestion || [];
-                }
-                return [];
-            } catch (error) {
-                console.error('Error fetching medications:', error);
-                return [];
-            }
+        // Sleep Medications
+        zolpidem: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Zolpidem ODT (preferred); zolpidem spray; lorazepam",
+          notes:
+            "IR tablet can be crushed. Do NOT crush CR (Ambien CR). ODT and oral spray available - ideal for hospice. Short half-life (2-3hr) - for sleep onset only. Can cause confusion in elderly. Consider lorazepam if anxiety + sleep issues.",
+        },
+        ambien: {
+          canCrush: "Yes (IR only)",
+          alternatives: "ODT or spray preferred",
+          notes:
+            "IR can be crushed. CR cannot. ODT dissolves without water. Risk of complex sleep behaviors (sleep-walking). Use cautiously in hospice elderly patients.",
+        },
+        eszopiclone: {
+          canCrush: "Yes",
+          alternatives:
+            "Zolpidem ODT; lorazepam; mirtazapine for depression + sleep",
+          notes:
+            "Can be crushed. Longer half-life (6hr) than zolpidem - helps sleep maintenance. Metallic taste common. No liquid or ODT available. Consider alternatives with better formulations.",
+        },
+        zaleplon: {
+          canCrush: "Yes",
+          alternatives: "Zolpidem ODT; lorazepam",
+          notes:
+            "Capsule can be opened. Very short half-life (1hr) - only for sleep onset. Can re-dose if >4hr sleep time remaining. No liquid formulation. Limited utility in hospice - consider alternatives.",
+        },
+        ramelteon: {
+          canCrush: "Yes",
+          alternatives: "Melatonin (OTC); mirtazapine; trazodone",
+          notes:
+            "Can be crushed but must take on empty stomach. Melatonin agonist - very weak sleep aid. Takes several nights for effect. Not ideal for acute sleep issues in hospice. Consider mirtazapine or trazodone instead.",
+        },
+        suvorexant: {
+          canCrush: "Yes",
+          alternatives: "Mirtazapine; trazodone; lorazepam",
+          notes:
+            "Can be crushed. Orexin receptor antagonist - different mechanism. Expensive. Contraindicated with CYP3A4 strong inhibitors. Limited role in hospice - consider alternatives.",
+        },
+
+        // Mood Stabilizers
+        lithium: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Lithium liquid (300mg/5mL); consider discontinuation in hospice",
+          notes:
+            "IR can be crushed. Do NOT crush ER/SR. Liquid available. Narrow therapeutic index - monitor levels. Risk of toxicity with dehydration, renal impairment, drug interactions (NSAIDs, ACEi, diuretics). Consider discontinuation in hospice unless actively managing acute mania. NIOSH Table 2 hazardous drug.",
+        },
+        "valproic acid": {
+          canCrush: "No (Depakote ER)",
+          alternatives:
+            "Valproic acid liquid (250mg/5mL); Depakote sprinkle capsules (can open, do NOT crush beads)",
+          notes:
+            "Extended-release forms cannot be crushed. Liquid and sprinkle capsules available. Depakote ER cannot be crushed. Depakote sprinkle beads can be sprinkled but not crushed. NIOSH Table 2 hazardous drug - teratogenic, use gloves. Consider discontinuation in hospice if for bipolar disorder.",
+        },
+        depakote: {
+          canCrush: "No (ER)",
+          alternatives: "Liquid or sprinkle capsules",
+          notes:
+            "Depakote ER cannot be crushed. Sprinkle capsules can be opened but beads not crushed. NIOSH Table 2 hazardous. Multiple drug interactions. Consider need in hospice - may discontinue if stable and prognosis limited.",
+        },
+        carbamazepine: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Carbamazepine suspension (100mg/5mL)",
+          notes:
+            "IR can be crushed. Do NOT crush XR (Carbatrol, Tegretol-XR). Suspension available. Used for seizures, neuropathic pain, mood stabilization. Multiple drug interactions (strong CYP3A4 inducer). Levels affected by many drugs. Continue if actively treating seizures or pain.",
+        },
+        lamotrigine: {
+          canCrush: "Yes",
+          alternatives: "Lamotrigine ODT (chewable/dispersible)",
+          notes:
+            "Can be crushed. ODT formulation disperses in water or chewed. May continue in hospice if treating active seizures. Risk of Stevens-Johnson syndrome if titrated too quickly - not a concern if already on stable dose. Consider discontinuation if for bipolar disorder.",
+        },
+        oxcarbazepine: {
+          canCrush: "Yes",
+          alternatives: "Oxcarbazepine suspension (300mg/5mL)",
+          notes:
+            "Can be crushed. Suspension available. Similar to carbamazepine but fewer drug interactions. For seizures, neuropathic pain, mood stabilization. Continue if actively treating seizures/pain. May discontinue if prognosis very limited.",
+        },
+
+        // ============ BPH MEDICATIONS ============
+
+        // Alpha-blockers for BPH
+        tamsulosin: {
+          canCrush: "No",
+          alternatives:
+            "Terazosin (can be crushed); consider discontinuation in hospice",
+          notes:
+            "Extended-release formulation - do NOT crush. Selective alpha-blocker. Evaluate need in hospice - urinary retention may be managed with catheter if symptomatic. May discontinue if for BPH with limited prognosis. Can cause orthostatic hypotension and syncope. Terazosin is crushable alternative if continued therapy needed.",
+        },
+        flomax: {
+          canCrush: "No",
+          alternatives: "Terazosin tablets; catheter for retention",
+          notes:
+            "Extended-release capsule - cannot be crushed. Consider discontinuation in hospice. If urinary retention occurs, intermittent or indwelling catheter may be more appropriate for comfort. Alternative: terazosin can be crushed if alpha-blocker needed.",
+        },
+        alfuzosin: {
+          canCrush: "No",
+          alternatives:
+            "Terazosin (can crush); doxazosin (can crush); consider discontinuation",
+          notes:
+            "Extended-release - do NOT crush. Evaluate necessity in hospice. Catheterization may be better approach for retention. Alternative alpha-blockers (terazosin, doxazosin) can be crushed if therapy must continue.",
+        },
+        silodosin: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation; catheter for retention",
+          notes:
+            "Can be crushed. Highly selective alpha-blocker. Causes retrograde ejaculation in most men. Consider discontinuation in hospice - catheter may be more appropriate for symptomatic retention. Can cause orthostatic hypotension.",
+        },
+        terazosin: {
+          canCrush: "Yes",
+          alternatives:
+            "Consider discontinuation in hospice; catheter if needed",
+          notes:
+            "Can be crushed. Non-selective alpha-blocker - also lowers blood pressure. Useful if patient has both BPH and hypertension. Risk of first-dose orthostatic hypotension and syncope. Consider discontinuation in hospice - catheter for retention may be more appropriate. Start low if initiating (risk of hypotension).",
+        },
+        doxazosin: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Terazosin; consider discontinuation",
+          notes:
+            "IR can be crushed. Do NOT crush XL. Alpha-blocker for BPH and hypertension. Risk of orthostatic hypotension. Evaluate need in hospice - catheter may be better option for urinary retention. Can cause fatigue and dizziness.",
+        },
+        cardura: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Discontinue or use catheter",
+          notes:
+            "IR can be crushed. XL cannot. Consider discontinuation in hospice setting. If retention symptomatic, catheterization often more effective and comfortable than medications.",
+        },
+
+        // 5-Alpha Reductase Inhibitors
+        finasteride: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Can be crushed. NIOSH Table 2 hazardous drug - teratogenic. Pregnant women should NOT handle crushed tablets - use gloves. Takes 6-12 months for maximum effect on prostate size. Consider discontinuation in hospice - no acute benefit. May continue if preventing recurrent urinary retention and patient desires.",
+        },
+        proscar: {
+          canCrush: "Yes",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Can be crushed. NIOSH Table 2 hazardous - pregnant women must not handle. Very slow onset of action - inappropriate to start in hospice. If on long-term and preventing retention, may consider continuing but reassess need.",
+        },
+        dutasteride: {
+          canCrush: "No - soft gel",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Soft gel capsule - do NOT puncture or crush. NIOSH Table 2 hazardous drug - teratogenic. Takes months for maximum effect. Consider discontinuation in hospice. No acute benefit. If must continue 5-ARI therapy, use finasteride (can be crushed with PPE).",
+        },
+        avodart: {
+          canCrush: "No",
+          alternatives: "Finasteride if needed; discontinue in hospice",
+          notes:
+            "Soft gel - cannot be crushed. NIOSH Table 2 hazardous. Long half-life. Very slow onset - not appropriate for hospice. Consider discontinuation.",
+        },
+
+        // ============ OVERACTIVE BLADDER MEDICATIONS ============
+
+        // Antimuscarinics for OAB
+        oxybutynin: {
+          canCrush: "Yes (IR only)",
+          alternatives:
+            "Oxybutynin liquid (5mg/5mL); oxybutynin patch; consider discontinuation in hospice",
+          notes:
+            "IR can be crushed. Do NOT crush ER (Ditropan XL). Liquid and transdermal patch available. Strong anticholinergic - can cause dry mouth, constipation, confusion, urinary retention paradoxically. Crosses BBB - cognitive effects in elderly. Consider discontinuation in hospice unless managing severe urgency/frequency affecting quality of life.",
+        },
+        ditropan: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Liquid or patch formulation",
+          notes:
+            "IR can be crushed. XL cannot. Multiple formulations available. High anticholinergic burden - may worsen confusion in hospice patients. Reassess need - incontinence often better managed with protective garments than medications with side effects.",
+        },
+        tolterodine: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "IR can be crushed. Do NOT crush ER (Detrol LA). More selective than oxybutynin but still anticholinergic effects. No liquid formulation. Evaluate necessity in hospice - protective garments often better approach than anticholinergic medications. Can cause dry mouth, constipation, confusion.",
+        },
+        detrol: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "IR can be crushed. LA cannot. Consider discontinuation - anticholinergic burden not worth benefit in most hospice patients. Incontinence management with supplies often more appropriate.",
+        },
+        solifenacin: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Can be crushed. Long-acting antimuscarinic. Once daily dosing. No liquid formulation. QT prolongation risk. Strong anticholinergic effects. Consider discontinuation in hospice - incontinence better managed with protective supplies than medications with cognitive side effects.",
+        },
+        vesicare: {
+          canCrush: "Yes",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "Can be crushed. Once-daily antimuscarinic. QT prolongation concern. Anticholinergic burden significant. Reassess need in hospice setting - typically appropriate to discontinue.",
+        },
+        darifenacin: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Consider discontinuation",
+          notes:
+            "ER tablet - do NOT crush. M3-selective antimuscarinic. Less likely to cross BBB theoretically but still cognitive effects possible. No liquid formulation. Consider discontinuation in hospice - limited benefit vs. anticholinergic risks.",
+        },
+        trospium: {
+          canCrush: "Yes (IR only)",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "IR can be crushed. Do NOT crush ER (Sanctura XR). Does not cross BBB well - less cognitive effects theoretically. Must take on empty stomach. No liquid formulation. Consider discontinuation in hospice.",
+        },
+        fesoterodine: {
+          canCrush: "No",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Extended-release - do NOT crush. Prodrug of tolterodine. Once daily dosing. No liquid formulation. Consider discontinuation in hospice - anticholinergic burden with limited benefit.",
+        },
+        mirabegron: {
+          canCrush: "No",
+          alternatives: "Consider discontinuation in hospice",
+          notes:
+            "Extended-release - do NOT crush. Beta-3 agonist (different mechanism than antimuscarinics). Fewer anticholinergic effects but can increase BP and heart rate. No liquid formulation. Consider discontinuation in hospice unless severe urgency impacting quality of life.",
+        },
+        myrbetriq: {
+          canCrush: "No",
+          alternatives: "Discontinue in hospice",
+          notes:
+            "ER tablet - cannot be crushed. Beta-3 agonist. Less anticholinergic than traditional OAB meds but cardiovascular effects. Reassess need in hospice - typically appropriate to discontinue.",
+        },
+        vibegron: {
+          canCrush: "Yes",
+          alternatives: "Consider discontinuation",
+          notes:
+            "Can be crushed. Newer beta-3 agonist similar to mirabegron. Once daily. No liquid formulation. Consider discontinuation in hospice - limited role for OAB treatment in end-of-life care.",
+        },
+
+        // Combination products for BPH
+        "dutasteride/tamsulosin": {
+          canCrush: "No",
+          alternatives:
+            "Consider discontinuation in hospice; catheter for retention",
+          notes:
+            "Combination capsule (Jalyn) - cannot be crushed. Contains dutasteride (soft gel, hazardous) and tamsulosin (ER). NIOSH Table 2 hazardous. Consider discontinuation in hospice. If urinary retention occurs, catheterization more appropriate. Takes months for dutasteride effect.",
+        },
+        jalyn: {
+          canCrush: "No",
+          alternatives: "Discontinue; use catheter if needed",
+          notes:
+            "Combination product - cannot be crushed. Dutasteride is teratogenic (NIOSH Table 2). Inappropriate for hospice - slow onset, requires months for effect. Consider discontinuation.",
+        },
+      };
+
+      // RxNorm API autocomplete function with fallback to local database
+      async function searchMedications(query) {
+        if (query.length < 2) return [];
+
+        // First, search local database for matches
+        const localMatches = Object.keys(crushDatabase).filter((med) =>
+          med.toLowerCase().includes(query.toLowerCase()),
+        );
+
+        // If we have local matches, prioritize them
+        if (localMatches.length > 0) {
+          return localMatches.slice(0, 10);
         }
 
-        // Set up autocomplete for a medication input
-        function setupAutocomplete(index) {
-            const input = document.getElementById(`med${index}`);
-            const autocompleteList = document.getElementById(`autocomplete${index}`);
-            let currentFocus = -1;
+        // If no local matches, try RxNorm API
+        try {
+          const response = await fetch(
+            `https://rxnav.nlm.nih.gov/REST/spellingsuggestions.json?name=${encodeURIComponent(query)}`,
+          );
 
-            input.addEventListener('input', async function() {
-                const value = this.value;
-                autocompleteList.innerHTML = '';
-                currentFocus = -1;
+          const data = await response.json();
 
-                if (!value) {
-                    autocompleteList.classList.remove('show');
-                    return;
-                }
+          if (data.suggestionGroup && data.suggestionGroup.suggestionList) {
+            return data.suggestionGroup.suggestionList.suggestion || [];
+          }
+          return [];
+        } catch (error) {
+          console.error("Error fetching medications:", error);
+          return [];
+        }
+      }
 
-                const suggestions = await searchMedications(value);
-                
-                if (suggestions.length > 0) {
-                    suggestions.slice(0, 8).forEach((med, i) => {
-                        const div = document.createElement('div');
-                        div.className = 'autocomplete-item';
-                        div.textContent = med;
-                        div.addEventListener('click', function() {
-                            input.value = med;
-                            autocompleteList.innerHTML = '';
-                            autocompleteList.classList.remove('show');
-                        });
-                        autocompleteList.appendChild(div);
-                    });
-                    autocompleteList.classList.add('show');
-                } else {
-                    autocompleteList.classList.remove('show');
-                }
+      // Set up autocomplete for a medication input
+      function setupAutocomplete(index) {
+        const input = document.getElementById(`med${index}`);
+        const autocompleteList = document.getElementById(
+          `autocomplete${index}`,
+        );
+        let currentFocus = -1;
+
+        input.addEventListener("input", async function () {
+          const value = this.value;
+          autocompleteList.innerHTML = "";
+          currentFocus = -1;
+
+          if (!value) {
+            autocompleteList.classList.remove("show");
+            return;
+          }
+
+          const suggestions = await searchMedications(value);
+
+          if (suggestions.length > 0) {
+            suggestions.slice(0, 8).forEach((med, i) => {
+              const div = document.createElement("div");
+              div.className = "autocomplete-item";
+              div.textContent = med;
+              div.addEventListener("click", function () {
+                input.value = med;
+                autocompleteList.innerHTML = "";
+                autocompleteList.classList.remove("show");
+              });
+              autocompleteList.appendChild(div);
             });
+            autocompleteList.classList.add("show");
+          } else {
+            autocompleteList.classList.remove("show");
+          }
+        });
 
-            input.addEventListener('keydown', function(e) {
-                const items = autocompleteList.getElementsByClassName('autocomplete-item');
-                if (e.keyCode === 40) { // Down arrow
-                    currentFocus++;
-                    addActive(items);
-                } else if (e.keyCode === 38) { // Up arrow
-                    currentFocus--;
-                    addActive(items);
-                } else if (e.keyCode === 13) { // Enter
-                    e.preventDefault();
-                    if (currentFocus > -1 && items[currentFocus]) {
-                        items[currentFocus].click();
-                    }
-                }
-            });
-
-            function addActive(items) {
-                if (!items || items.length === 0) return;
-                removeActive(items);
-                if (currentFocus >= items.length) currentFocus = 0;
-                if (currentFocus < 0) currentFocus = items.length - 1;
-                items[currentFocus].style.background = '#4A90E2';
-                items[currentFocus].style.color = 'white';
+        input.addEventListener("keydown", function (e) {
+          const items =
+            autocompleteList.getElementsByClassName("autocomplete-item");
+          if (e.keyCode === 40) {
+            // Down arrow
+            currentFocus++;
+            addActive(items);
+          } else if (e.keyCode === 38) {
+            // Up arrow
+            currentFocus--;
+            addActive(items);
+          } else if (e.keyCode === 13) {
+            // Enter
+            e.preventDefault();
+            if (currentFocus > -1 && items[currentFocus]) {
+              items[currentFocus].click();
             }
+          }
+        });
 
-            function removeActive(items) {
-                for (let item of items) {
-                    item.style.background = '';
-                    item.style.color = '';
-                }
-            }
-
-            document.addEventListener('click', function(e) {
-                if (e.target !== input) {
-                    autocompleteList.classList.remove('show');
-                }
-            });
+        function addActive(items) {
+          if (!items || items.length === 0) return;
+          removeActive(items);
+          if (currentFocus >= items.length) currentFocus = 0;
+          if (currentFocus < 0) currentFocus = items.length - 1;
+          items[currentFocus].style.background = "#4A90E2";
+          items[currentFocus].style.color = "white";
         }
 
-        // Initialize first autocomplete
-        setupAutocomplete(0);
+        function removeActive(items) {
+          for (let item of items) {
+            item.style.background = "";
+            item.style.color = "";
+          }
+        }
 
-        // Add medication input
-        document.getElementById('addMedBtn').addEventListener('click', function() {
-            const container = document.getElementById('medInputs');
-            const newGroup = document.createElement('div');
-            newGroup.className = 'med-input-group';
-            newGroup.setAttribute('data-index', medCount);
-            newGroup.innerHTML = `
+        document.addEventListener("click", function (e) {
+          if (e.target !== input) {
+            autocompleteList.classList.remove("show");
+          }
+        });
+      }
+
+      // Initialize first autocomplete
+      setupAutocomplete(0);
+
+      // Add medication input
+      document
+        .getElementById("addMedBtn")
+        .addEventListener("click", function () {
+          const container = document.getElementById("medInputs");
+          const newGroup = document.createElement("div");
+          newGroup.className = "med-input-group";
+          newGroup.setAttribute("data-index", medCount);
+          newGroup.innerHTML = `
                 <label for="med${medCount}">Medication Name</label>
                 <div class="autocomplete-wrapper">
                     <input type="text" id="med${medCount}" placeholder="Start typing medication name..." autocomplete="off">
@@ -1430,194 +1854,244 @@
                 </div>
                 <button class="remove-btn" onclick="removeMed(${medCount})">Remove</button>
             `;
-            container.appendChild(newGroup);
-            setupAutocomplete(medCount);
-            medCount++;
+          container.appendChild(newGroup);
+          setupAutocomplete(medCount);
+          medCount++;
         });
 
-        // Remove medication input
-        window.removeMed = function(index) {
-            const group = document.querySelector(`[data-index="${index}"]`);
-            if (group && document.querySelectorAll('.med-input-group').length > 1) {
-                group.remove();
-            }
-        };
+      // Remove medication input
+      window.removeMed = function (index) {
+        const group = document.querySelector(`[data-index="${index}"]`);
+        if (group && document.querySelectorAll(".med-input-group").length > 1) {
+          group.remove();
+        }
+      };
 
-        // Clear all medication inputs
-        document.getElementById('clearBtn').addEventListener('click', function() {
-            // Get all medication inputs
-            const inputs = document.querySelectorAll('.med-input-group input[type="text"]');
-            
-            // Clear all input values
-            inputs.forEach(input => {
-                input.value = '';
-            });
-            
-            // Hide results if showing
-            document.getElementById('results').style.display = 'none';
-            
-            // Remove all additional medication fields (keep only the first one)
-            const allGroups = document.querySelectorAll('.med-input-group');
-            allGroups.forEach((group, index) => {
-                if (index > 0) {
-                    group.remove();
-                }
-            });
+      // Clear all medication inputs
+      document
+        .getElementById("clearBtn")
+        .addEventListener("click", function () {
+          // Get all medication inputs
+          const inputs = document.querySelectorAll(
+            '.med-input-group input[type="text"]',
+          );
+
+          // Clear all input values
+          inputs.forEach((input) => {
+            input.value = "";
+          });
+
+          // Hide results if showing
+          document.getElementById("results").style.display = "none";
+
+          // Remove all additional medication fields (keep only the first one)
+          const allGroups = document.querySelectorAll(".med-input-group");
+          allGroups.forEach((group, index) => {
+            if (index > 0) {
+              group.remove();
+            }
+          });
         });
 
-        // Analyze medications
-        document.getElementById('checkBtn').addEventListener('click', async function() {
-            const inputs = document.querySelectorAll('.med-input-group input[type="text"]');
-            const medications = [];
-            
-            inputs.forEach(input => {
-                if (input.value.trim()) {
-                    medications.push(input.value.trim());
-                }
-            });
+      // Analyze medications
+      document
+        .getElementById("checkBtn")
+        .addEventListener("click", async function () {
+          const inputs = document.querySelectorAll(
+            '.med-input-group input[type="text"]',
+          );
+          const medications = [];
 
-            if (medications.length === 0) {
-                alert('Please enter at least one medication name.');
-                return;
+          inputs.forEach((input) => {
+            if (input.value.trim()) {
+              medications.push(input.value.trim());
+            }
+          });
+
+          if (medications.length === 0) {
+            alert("Please enter at least one medication name.");
+            return;
+          }
+
+          document.getElementById("loading").style.display = "block";
+          document.getElementById("results").style.display = "none";
+
+          // Simulate processing delay
+          await new Promise((resolve) => setTimeout(resolve, 800));
+
+          const resultsBody = document.getElementById("resultsBody");
+          resultsBody.innerHTML = "";
+
+          medications.forEach((med) => {
+            const medLower = med.toLowerCase().trim();
+
+            // Search database for matches
+            let result = null;
+
+            // First try exact match
+            if (crushDatabase[medLower]) {
+              result = { name: med, ...crushDatabase[medLower] };
+            } else {
+              // Try partial matches
+              for (const [key, value] of Object.entries(crushDatabase)) {
+                if (
+                  medLower.includes(key) ||
+                  key.includes(medLower.split(" ")[0])
+                ) {
+                  result = { name: med, ...value };
+                  break;
+                }
+              }
             }
 
-            document.getElementById('loading').style.display = 'block';
-            document.getElementById('results').style.display = 'none';
+            // If no match found, provide general guidance
+            if (!result) {
+              result = {
+                name: med,
+                canCrush: "Consult Pharmacy",
+                alternatives:
+                  "Contact pharmacy for specific guidance on this medication",
+                notes:
+                  "Medication not found in database. Consult with pharmacist or refer to package insert for crushing guidance. General rules: avoid crushing extended-release (ER, XL, SR, CR, LA), enteric-coated (EC), or sublingual formulations. Check ISMP Do Not Crush List and product labeling.",
+              };
+            }
 
-            // Simulate processing delay
-            await new Promise(resolve => setTimeout(resolve, 800));
+            const row = document.createElement("tr");
+            const canCrushClass = result.canCrush.toLowerCase().includes("yes")
+              ? "can-crush-yes"
+              : result.canCrush.toLowerCase().includes("no")
+                ? "can-crush-no"
+                : "";
 
-            const resultsBody = document.getElementById('resultsBody');
-            resultsBody.innerHTML = '';
+            // Determine Macy Catheter compatibility
+            let macyCompatibility = "";
+            let macyClass = "";
 
-            medications.forEach(med => {
-                const medLower = med.toLowerCase().trim();
-                
-                // Search database for matches
-                let result = null;
-                
-                // First try exact match
-                if (crushDatabase[medLower]) {
-                    result = { name: med, ...crushDatabase[medLower] };
-                } else {
-                    // Try partial matches
-                    for (const [key, value] of Object.entries(crushDatabase)) {
-                        if (medLower.includes(key) || key.includes(medLower.split(' ')[0])) {
-                            result = { name: med, ...value };
-                            break;
-                        }
-                    }
-                }
+            if (result.canCrush.toLowerCase().includes("yes")) {
+              macyClass = "macy-compatible";
+              macyCompatibility =
+                "<strong>Compatible</strong><br><small>Crush tablet thoroughly, mix with 3-5mL water to create slurry. Draw into syringe and administer slowly via Macy catheter. Flush with 5-10mL water after administration.</small>";
+            } else if (result.canCrush.toLowerCase().includes("n/a")) {
+              macyClass = "macy-not-compatible";
+              macyCompatibility =
+                "<strong>Not Applicable</strong><br><small>This formulation is not suitable for Macy catheter administration.</small>";
+            } else if (result.canCrush.toLowerCase().includes("no")) {
+              macyClass = "macy-not-compatible";
+              macyCompatibility =
+                "<strong>Not Compatible</strong><br><small>Do NOT crush. Cannot be administered via Macy catheter. Consider alternatives listed.</small>";
+            } else {
+              macyCompatibility =
+                "<strong>Consult Pharmacy</strong><br><small>Verify compatibility before administering via Macy catheter.</small>";
+            }
 
-                // If no match found, provide general guidance
-                if (!result) {
-                    result = {
-                        name: med,
-                        canCrush: 'Consult Pharmacy',
-                        alternatives: 'Contact pharmacy for specific guidance on this medication',
-                        notes: 'Medication not found in database. Consult with pharmacist or refer to package insert for crushing guidance. General rules: avoid crushing extended-release (ER, XL, SR, CR, LA), enteric-coated (EC), or sublingual formulations. Check ISMP Do Not Crush List and product labeling.'
-                    };
-                }
+            // Determine cost savings with specific pricing data
+            let costSavings = "";
+            let costClass = "cost-neutral";
 
-                const row = document.createElement('tr');
-                const canCrushClass = result.canCrush.toLowerCase().includes('yes') ? 'can-crush-yes' : 
-                                     result.canCrush.toLowerCase().includes('no') ? 'can-crush-no' : '';
-                
-                // Determine Macy Catheter compatibility
-                let macyCompatibility = '';
-                let macyClass = '';
-                
-                if (result.canCrush.toLowerCase().includes('yes')) {
-                    macyClass = 'macy-compatible';
-                    macyCompatibility = '<strong>Compatible</strong><br><small>Crush tablet thoroughly, mix with 3-5mL water to create slurry. Draw into syringe and administer slowly via Macy catheter. Flush with 5-10mL water after administration.</small>';
-                } else if (result.canCrush.toLowerCase().includes('n/a')) {
-                    macyClass = 'macy-not-compatible';
-                    macyCompatibility = '<strong>Not Applicable</strong><br><small>This formulation is not suitable for Macy catheter administration.</small>';
-                } else if (result.canCrush.toLowerCase().includes('no')) {
-                    macyClass = 'macy-not-compatible';
-                    macyCompatibility = '<strong>Not Compatible</strong><br><small>Do NOT crush. Cannot be administered via Macy catheter. Consider alternatives listed.</small>';
-                } else {
-                    macyCompatibility = '<strong>Consult Pharmacy</strong><br><small>Verify compatibility before administering via Macy catheter.</small>';
-                }
-                
-                // Determine cost savings with specific pricing data
-                let costSavings = '';
-                let costClass = 'cost-neutral';
-                
-                const medLowerForCost = result.name.toLowerCase().trim();
-                let costData = null;
-                
-                // Find cost data for this medication
-                for (const [key, value] of Object.entries(costDatabase)) {
-                    if (medLowerForCost.includes(key) || key.includes(medLowerForCost.split(' ')[0])) {
-                        costData = value;
-                        break;
-                    }
-                }
-                
-                if (result.canCrush.toLowerCase().includes('yes') && costData) {
-                    costClass = 'cost-savings';
-                    let savings = 0;
-                    let comparison = '';
-                    
-                    // Calculate savings based on available alternatives
-                    if (costData.liquid && (result.alternatives.toLowerCase().includes('liquid') || 
-                                           result.alternatives.toLowerCase().includes('solution') ||
-                                           result.alternatives.toLowerCase().includes('concentrate'))) {
-                        savings = costData.liquid - costData.tablet;
-                        comparison = `Tablets: ~$${costData.tablet}/month vs. Liquid: ~$${costData.liquid}/month`;
-                    } else if (costData.injectable && result.alternatives.toLowerCase().includes('injectable')) {
-                        savings = costData.injectable - costData.tablet;
-                        comparison = `Tablets: ~$${costData.tablet}/month vs. Injectable: ~$${costData.injectable}/month`;
-                    } else if (costData.suppository && result.alternatives.toLowerCase().includes('suppository')) {
-                        savings = costData.suppository - costData.tablet;
-                        comparison = `Tablets: ~$${costData.tablet}/month vs. Suppository: ~$${costData.suppository}/month`;
-                    } else if (costData.odt && result.alternatives.toLowerCase().includes('odt')) {
-                        savings = costData.odt - costData.tablet;
-                        comparison = `Tablets: ~$${costData.tablet}/month vs. ODT: ~$${costData.odt}/month`;
-                    } else if (costData.patch && result.alternatives.toLowerCase().includes('patch')) {
-                        savings = costData.patch - costData.tablet;
-                        comparison = `Tablets: ~$${costData.tablet}/month vs. Patch: ~$${costData.patch}/month`;
-                    }
-                    
-                    if (savings > 0) {
-                        costSavings = `<strong>Save ~$${savings}/month</strong><br><small>${comparison}<br>${costData.notes || ''}</small>`;
-                    } else {
-                        costSavings = `<strong>Cost: ~$${costData.tablet}/month</strong><br><small>${costData.notes || 'Tablet formulation cost-effective'}</small>`;
-                    }
-                } else if (result.canCrush.toLowerCase().includes('yes')) {
-                    // Medication can be crushed but no specific cost data
-                    if (result.alternatives.toLowerCase().includes('liquid') || 
-                        result.alternatives.toLowerCase().includes('injection') ||
-                        result.alternatives.toLowerCase().includes('injectable') ||
-                        result.alternatives.toLowerCase().includes('concentrate') ||
-                        result.alternatives.toLowerCase().includes('suppository')) {
-                        costClass = 'cost-savings';
-                        costSavings = '<strong>Potential Savings</strong><br><small>Tablets typically cost $50-$500+ less per month than liquid/injectable formulations. Contact pharmacy for specific pricing.</small>';
-                    } else if (result.alternatives.toLowerCase().includes('discontinue') ||
-                               result.alternatives.toLowerCase().includes('consider discontinuation')) {
-                        costClass = 'cost-savings';
-                        costSavings = '<strong>Maximum Savings</strong><br><small>Discontinuing unnecessary medication eliminates all costs. Macy catheter allows continuation if needed for symptom management at tablet cost.</small>';
-                    } else {
-                        costSavings = '<span class="cost-neutral">Cost comparable to alternatives</span>';
-                    }
-                } else if (result.canCrush.toLowerCase().includes('no')) {
-                    if (costData && costData.liquid) {
-                        costSavings = `<span class="cost-neutral">Requires liquid (~$${costData.liquid}/month) or alternative formulation</span>`;
-                    } else {
-                        costSavings = '<span class="cost-neutral">Requires alternative formulation - see alternatives column</span>';
-                    }
-                } else if (result.canCrush.toLowerCase().includes('n/a')) {
-                    if (costData && costData.injectable) {
-                        costSavings = `<span class="cost-neutral">Injectable formulation: ~$${costData.injectable}/month</span>`;
-                    } else {
-                        costSavings = '<span class="cost-neutral">Already in injectable/transdermal form</span>';
-                    }
-                } else {
-                    costSavings = '<span class="cost-neutral">Consult pharmacy for cost comparison</span>';
-                }
-                
-                row.innerHTML = `
+            const medLowerForCost = result.name.toLowerCase().trim();
+            let costData = null;
+
+            // Find cost data for this medication
+            for (const [key, value] of Object.entries(costDatabase)) {
+              if (
+                medLowerForCost.includes(key) ||
+                key.includes(medLowerForCost.split(" ")[0])
+              ) {
+                costData = value;
+                break;
+              }
+            }
+
+            if (result.canCrush.toLowerCase().includes("yes") && costData) {
+              costClass = "cost-savings";
+              let savings = 0;
+              let comparison = "";
+
+              // Calculate savings based on available alternatives
+              if (
+                costData.liquid &&
+                (result.alternatives.toLowerCase().includes("liquid") ||
+                  result.alternatives.toLowerCase().includes("solution") ||
+                  result.alternatives.toLowerCase().includes("concentrate"))
+              ) {
+                savings = costData.liquid - costData.tablet;
+                comparison = `Tablets: ~$${costData.tablet}/month vs. Liquid: ~$${costData.liquid}/month`;
+              } else if (
+                costData.injectable &&
+                result.alternatives.toLowerCase().includes("injectable")
+              ) {
+                savings = costData.injectable - costData.tablet;
+                comparison = `Tablets: ~$${costData.tablet}/month vs. Injectable: ~$${costData.injectable}/month`;
+              } else if (
+                costData.suppository &&
+                result.alternatives.toLowerCase().includes("suppository")
+              ) {
+                savings = costData.suppository - costData.tablet;
+                comparison = `Tablets: ~$${costData.tablet}/month vs. Suppository: ~$${costData.suppository}/month`;
+              } else if (
+                costData.odt &&
+                result.alternatives.toLowerCase().includes("odt")
+              ) {
+                savings = costData.odt - costData.tablet;
+                comparison = `Tablets: ~$${costData.tablet}/month vs. ODT: ~$${costData.odt}/month`;
+              } else if (
+                costData.patch &&
+                result.alternatives.toLowerCase().includes("patch")
+              ) {
+                savings = costData.patch - costData.tablet;
+                comparison = `Tablets: ~$${costData.tablet}/month vs. Patch: ~$${costData.patch}/month`;
+              }
+
+              if (savings > 0) {
+                costSavings = `<strong>Save ~$${savings}/month</strong><br><small>${comparison}<br>${costData.notes || ""}</small>`;
+              } else {
+                costSavings = `<strong>Cost: ~$${costData.tablet}/month</strong><br><small>${costData.notes || "Tablet formulation cost-effective"}</small>`;
+              }
+            } else if (result.canCrush.toLowerCase().includes("yes")) {
+              // Medication can be crushed but no specific cost data
+              if (
+                result.alternatives.toLowerCase().includes("liquid") ||
+                result.alternatives.toLowerCase().includes("injection") ||
+                result.alternatives.toLowerCase().includes("injectable") ||
+                result.alternatives.toLowerCase().includes("concentrate") ||
+                result.alternatives.toLowerCase().includes("suppository")
+              ) {
+                costClass = "cost-savings";
+                costSavings =
+                  "<strong>Potential Savings</strong><br><small>Tablets typically cost $50-$500+ less per month than liquid/injectable formulations. Contact pharmacy for specific pricing.</small>";
+              } else if (
+                result.alternatives.toLowerCase().includes("discontinue") ||
+                result.alternatives
+                  .toLowerCase()
+                  .includes("consider discontinuation")
+              ) {
+                costClass = "cost-savings";
+                costSavings =
+                  "<strong>Maximum Savings</strong><br><small>Discontinuing unnecessary medication eliminates all costs. Macy catheter allows continuation if needed for symptom management at tablet cost.</small>";
+              } else {
+                costSavings =
+                  '<span class="cost-neutral">Cost comparable to alternatives</span>';
+              }
+            } else if (result.canCrush.toLowerCase().includes("no")) {
+              if (costData && costData.liquid) {
+                costSavings = `<span class="cost-neutral">Requires liquid (~$${costData.liquid}/month) or alternative formulation</span>`;
+              } else {
+                costSavings =
+                  '<span class="cost-neutral">Requires alternative formulation - see alternatives column</span>';
+              }
+            } else if (result.canCrush.toLowerCase().includes("n/a")) {
+              if (costData && costData.injectable) {
+                costSavings = `<span class="cost-neutral">Injectable formulation: ~$${costData.injectable}/month</span>`;
+              } else {
+                costSavings =
+                  '<span class="cost-neutral">Already in injectable/transdermal form</span>';
+              }
+            } else {
+              costSavings =
+                '<span class="cost-neutral">Consult pharmacy for cost comparison</span>';
+            }
+
+            row.innerHTML = `
                     <td><strong>${result.name}</strong></td>
                     <td class="${canCrushClass}">${result.canCrush}</td>
                     <td>${result.notes}</td>
@@ -1625,13 +2099,15 @@
                     <td>${result.alternatives}</td>
                     <td class="${costClass}">${costSavings}</td>
                 `;
-                resultsBody.appendChild(row);
-            });
+            resultsBody.appendChild(row);
+          });
 
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('results').style.display = 'block';
-            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          document.getElementById("loading").style.display = "none";
+          document.getElementById("results").style.display = "block";
+          document
+            .getElementById("results")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
     </script>
-</body>
+  </body>
 </html>
