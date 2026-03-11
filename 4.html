@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospice Anticoagulation Deprescribing Tool</title>
+    <style>
+        :root {
+            /* Updated to match Methadone Decision Tool palette */
+            --primary: #1f4f8f;
+            --primary-dark: #173b6a;
+            --accent: #0f766e;
+            --danger: #b91c1c;
+            --warning: #b45309;
+            --bg-page: #f5f7fa;
+            --bg-card: #ffffff;
+            --border-subtle: #d1d5db;
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-page);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(15,23,42,0.06);
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            color: var(--text-main);
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            font-size: 15px;
+            background: #ffffff;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(37,99,235,0.25);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            display: inline;
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .contraindication-alert {
+            background: #fef2f2;
+            border: 2px solid var(--warning);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .contraindication-alert.show {
+            display: block;
+        }
+
+        .contraindication-alert strong {
+            color: var(--danger);
+            font-size: 16px;
+        }
+
+        button {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        button:disabled {
+            background: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #eff6ff;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #ffffff;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: left;
+            border: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f3f4f6;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .risk-high {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .risk-moderate {
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .risk-low {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .recommendation-box {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .patient-friendly {
+            background: #ecfdf5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .ratio-highlight {
+            background: #fef3f2;
+            border: 2px solid var(--danger);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        .ratio-highlight .ratio-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .ratio-highlight .ratio-label {
+            font-size: 15px;
+            color: var(--text-main);
+            margin-top: 4px;
+        }
+
+        .print-button {
+            background: #e11d48;
+            margin-left: 10px;
+        }
+
+        .print-button:hover {
+            background: #be123c;
+        }
+
+        .asterisk {
+            color: var(--danger);
+            font-size: 18px;
+        }
+
+        .note {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        /* Provider Q&A styles */
+        .provider-qa-section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed #d1d5db;
+        }
+
+        .provider-qa-header {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .qa-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .qa-button {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .qa-button:hover {
+            background: #eff6ff;
+        }
+
+        .qa-response-box {
+            background: #fdfdfd;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            padding: 12px 14px;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        .qa-response-label {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        @media print {
+            .container {
+                box-shadow: none;
+            }
+            button {
+                display: none;
+            }
+            .form-section {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hospice Anticoagulation Deprescribing Tool</h1>
+        <p class="subtitle">Clinical Decision Support for Anticoagulation Management in Hospice Patients</p>
+
+        <form id="assessmentForm">
+            <!-- Patient Demographics -->
+            <div class="form-section">
+                <h2>Patient Demographics</h2>
+                
+                <div class="form-group">
+                    <label for="age">Patient Age (years)</label>
+                    <input type="number" id="age" min="18" max="120" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" required>
+                        <option value="">Select...</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="indication">Initial Indication for Anticoagulation</label>
+                    <select id="indication" required>
+                        <option value="">Select...</option>
+                        <option value="afib">Atrial Fibrillation</option>
+                        <option value="vte">Venous Thromboembolism (DVT/PE)</option>
+                        <option value="stroke">Stroke Prevention</option>
+                        <option value="mechanical-valve">Mechanical Heart Valve</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="currentAnticoagulant">Current Anticoagulant</label>
+                    <select id="currentAnticoagulant" required>
+                        <option value="">Select...</option>
+                        <option value="warfarin">Warfarin</option>
+                        <option value="apixaban">Apixaban (Eliquis)</option>
+                        <option value="rivaroxaban">Rivaroxaban (Xarelto)</option>
+                        <option value="dabigatran">Dabigatran (Pradaxa)</option>
+                        <option value="edoxaban">Edoxaban (Savaysa)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="lifeExpectancy">Anticipated Life Expectancy</label>
+                    <select id="lifeExpectancy" required>
+                        <option value="">Select...</option>
+                        <option value="0.2">0-6 days</option>
+                        <option value="2.5">1-4 weeks</option>
+                        <option value="2">1-3 months</option>
+                        <option value="4.5">3-6 months</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Contraindications Assessment -->
+            <div class="form-section">
+                <h2>Contraindications Assessment</h2>
+                <p style="margin-bottom: 15px; color: var(--text-muted);">Check any that apply:</p>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="activeBleed" class="contraindication">
+                    <label for="activeBleed" class="checkbox-label">Active or recent major bleeding (within 30 days)</label>
+                </div>
+                <div class="contraindication-alert" id="alert-activeBleed">
+                    <strong>⚠ CONTRAINDICATION:</strong> Active or recent major bleeding is an absolute contraindication to continued anticoagulation. Immediate discontinuation is warranted to prevent life-threatening hemorrhage and align with hospice goals of comfort.
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="fallRisk" class="contraindication">
+                    <label for="fallRisk" class="checkbox-label">High fall risk or history of recurrent falls (≥2 falls in past 6 months)</label>
+                </div>
+                <div class="contraindication-alert" id="alert-fallRisk">
+                    <strong>⚠ CONTRAINDICATION:</strong> High fall risk significantly increases risk of intracranial hemorrhage with anticoagulation. The risk of traumatic bleeding outweighs potential stroke prevention benefits in hospice patients with limited life expectancy.
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="thrombocytopenia" class="contraindication">
+                    <label for="thrombocytopenia" class="checkbox-label">Severe thrombocytopenia (platelet count &lt;50,000/μL)</label>
+                </div>
+                <div class="contraindication-alert" id="alert-thrombocytopenia">
+                    <strong>⚠ CONTRAINDICATION:</strong> Severe thrombocytopenia substantially increases bleeding risk. Continued anticoagulation is contraindicated and offers no net benefit in the hospice setting.
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="hepatic" class="contraindication">
+                    <label for="hepatic" class="checkbox-label">Severe hepatic dysfunction (Child-Pugh Class C) or coagulopathy</label>
+                </div>
+                <div class="contraindication-alert" id="alert-hepatic">
+                    <strong>⚠ CONTRAINDICATION:</strong> Severe hepatic dysfunction impairs coagulation factor synthesis and drug metabolism, dramatically increasing bleeding risk. Discontinuation is clinically appropriate.
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="intracranial" class="contraindication">
+                    <label for="intracranial" class="checkbox-label">Recent intracranial hemorrhage or CNS malignancy</label>
+                </div>
+                <div class="contraindication-alert" id="alert-intracranial">
+                    <strong>⚠ CONTRAINDICATION:</strong> History of intracranial hemorrhage or CNS malignancy poses extremely high risk for catastrophic bleeding. Anticoagulation discontinuation is medically indicated.
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="impendingDeath" class="contraindication">
+                    <label for="impendingDeath" class="checkbox-label">Actively dying or bedbound with minimal responsiveness</label>
+                </div>
+                <div class="contraindication-alert" id="alert-impendingDeath">
+                    <strong>⚠ CONTRAINDICATION:</strong> In actively dying patients, anticoagulation offers no meaningful benefit and may cause distress. Discontinuation aligns with hospice philosophy of comfort-focused care.
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="dysphagia" class="contraindication">
+                    <label for="dysphagia" class="checkbox-label">Severe dysphagia or inability to safely take oral medications</label>
+                </div>
+                <div class="contraindication-alert" id="alert-dysphagia">
+                    <strong>⚠ CONTRAINDICATION:</strong> Inability to safely swallow medications precludes reliable anticoagulation therapy. Alternative routes are burdensome and inappropriate in hospice care.
+                </div>
+            </div>
+
+            <!-- CHA2DS2-VASc Score -->
+            <div class="form-section">
+                <h2>Stroke Risk</h2>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="chf" class="chads-vasc">
+                    <label for="chf" class="checkbox-label">Congestive Heart Failure / LV Dysfunction (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="hypertension" class="chads-vasc">
+                    <label for="hypertension" class="checkbox-label">Hypertension (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="diabetes" class="chads-vasc">
+                    <label for="diabetes" class="checkbox-label">Diabetes Mellitus (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="stroke" class="chads-vasc">
+                    <label for="stroke" class="checkbox-label">Prior Stroke/TIA/Thromboembolism (2 points)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="vascular" class="chads-vasc">
+                    <label for="vascular" class="checkbox-label">Vascular Disease (MI, PAD, aortic plaque) (1 point)</label>
+                </div>
+
+                <div style="margin-top: 15px; padding: 12px; background: #ffffff; border-radius: 6px;">
+                    <strong>CHA₂DS₂-VASc Score: <span id="chadsScore">0</span></strong>
+                </div>
+            </div>
+
+            <!-- HAS-BLED Score -->
+            <div class="form-section">
+                <h2>Bleeding Risk</h2>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="htn" class="has-bled">
+                    <label for="htn" class="checkbox-label">Hypertension (uncontrolled, SBP &gt;160 mmHg) (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="renalDysfunction" class="has-bled" checked>
+                    <label for="renalDysfunction" class="checkbox-label">Abnormal Renal Function (dialysis, CrCl &lt;30) (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="liverDysfunction" class="has-bled" checked>
+                    <label for="liverDysfunction" class="checkbox-label">Abnormal Liver Function (cirrhosis, bilirubin &gt;2x, AST/ALT &gt;3x) (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="strokeHist" class="has-bled">
+                    <label for="strokeHist" class="checkbox-label">Prior Stroke (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="bleedingHist" class="has-bled">
+                    <label for="bleedingHist" class="checkbox-label">Prior Major Bleeding or Bleeding Predisposition (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="labileINR" class="has-bled">
+                    <label for="labileINR" class="checkbox-label">Labile INR (if on warfarin, TTR &lt;60%) (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="drugs" class="has-bled">
+                    <label for="drugs" class="has-bled checkbox-label">Drugs (antiplatelet agents, NSAIDs) (1 point)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="alcohol" class="has-bled">
+                    <label for="alcohol" class="checkbox-label">Alcohol Use (≥8 drinks/week) (1 point)</label>
+                </div>
+
+                <div style="margin-top: 15px; padding: 12px; background: #ffffff; border-radius: 6px;">
+                    <strong>HAS-BLED Score: <span id="hasbledScore">0</span></strong>
+                </div>
+            </div>
+
+            <button type="submit">Generate Risk Assessment & Recommendations</button>
+            <button type="button" class="print-button" onclick="clearForm()">CLEAR</button>
+        </form>
+
+        <!-- Results Section -->
+        <div class="results-section" id="results">
+            <h2>Risk Assessment Results</h2>
+
+            <div style="margin: 20px 0;">
+                <p><strong>Patient:</strong> <span id="resultAge"></span> year old <span id="resultGender"></span></p>
+                <p><strong>Indication:</strong> <span id="resultIndication"></span></p>
+                <p><strong>Current Anticoagulant:</strong> <span id="resultAnticoagulant"></span></p>
+                <p><strong>Life Expectancy:</strong> <span id="resultLifeExpectancy"></span> months</p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Risk Category</th>
+                        <th>Risk (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Stroke Risk (adjusted for life expectancy)<span class="asterisk">*</span></td>
+                        <td id="adjustedStrokeRisk" class="risk-value"></td>
+                    </tr>
+                    <tr>
+                        <td>Major Bleeding Risk (annual)</td>
+                        <td id="bleedingRisk" class="risk-value"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bleeding Risk vs. Stroke Risk (ratio)</strong><span class="asterisk">†</span></td>
+                        <td id="riskRatio" class="risk-value"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="note"><span class="asterisk">*</span> Stroke risk adjusted based on anticipated life expectancy of <span id="noteLifeExpectancy"></span>. Annual stroke risk prorated to reflect limited time horizon.</p>
+            <p class="note"><span class="asterisk">†</span> Ratio of annual bleeding risk (while on anticoagulant) to life-expectancy adjusted stroke risk (if anticoagulant stopped). Values &gt;1 indicate bleeding risk exceeds stroke risk.</p>
+
+            <div class="recommendation-box">
+                <h3>Clinical Recommendation for Providers</h3>
+                <div id="clinicalRecommendation"></div>
+            </div>
+
+            <div class="patient-friendly">
+                <h3>Patient Handout</h3>
+                <div id="patientRecommendation"></div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button onclick="window.print()">Print Full Report</button>
+                <button class="print-button" onclick="printPatientSummary()">Print Patient Summary Only</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Real-time score calculation
+        document.querySelectorAll('.chads-vasc').forEach(checkbox => {
+            checkbox.addEventListener('change', updateChadsScore);
+        });
+
+        document.querySelectorAll('.has-bled').forEach(checkbox => {
+            checkbox.addEventListener('change', updateHasbledScore);
+        });
+
+        document.querySelectorAll('.contraindication').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const alertId = 'alert-' + this.id;
+                const alert = document.getElementById(alertId);
+                if (this.checked) {
+                    alert.classList.add('show');
+                } else {
+                    alert.classList.remove('show');
+                }
+            });
+        });
+
+        function updateChadsScore() {
+            let score = 0;
+            const age = parseInt(document.getElementById('age').value) || 0;
+            const gender = document.getElementById('gender').value;
+            
+            if (document.getElementById('chf').checked) score += 1;
+            if (document.getElementById('hypertension').checked) score += 1;
+            if (age >= 75) score += 2;
+            if (document.getElementById('diabetes').checked) score += 1;
+            if (document.getElementById('stroke').checked) score += 2;
+            if (document.getElementById('vascular').checked) score += 1;
+            if (age >= 65 && age < 75) score += 1;
+            if (gender === 'female') score += 1;
+            document.getElementById('chadsScore').textContent = score;
+        }
+
+        function updateHasbledScore() {
+            let score = 0;
+            const age = parseInt(document.getElementById('age').value) || 0;
+            
+            if (document.getElementById('htn').checked) score += 1;
+            if (document.getElementById('renalDysfunction').checked) score += 1;
+            if (document.getElementById('liverDysfunction').checked) score += 1;
+            if (document.getElementById('strokeHist').checked) score += 1;
+            if (document.getElementById('bleedingHist').checked) score += 1;
+            if (document.getElementById('labileINR').checked) score += 1;
+            if (age > 65) score += 1;
+            if (document.getElementById('drugs').checked) score += 1;
+            if (document.getElementById('alcohol').checked) score += 1;
+            document.getElementById('hasbledScore').textContent = score;
+        }
+
+        // Initialize HAS-BLED score on page load to reflect pre-checked boxes
+        window.addEventListener('DOMContentLoaded', function() {
+            updateHasbledScore();
+        });
+
+        // Annual stroke risk by CHA2DS2-VASc score (from literature)
+        const strokeRiskTable = {
+            0: 0, 1: 1.3, 2: 2.2, 3: 3.2, 4: 4.0, 5: 6.7, 6: 9.8, 7: 9.6, 8: 6.7, 9: 15.2
+        };
+
+        // Annual bleeding risk by HAS-BLED score (from literature)
+        const bleedingRiskTable = {
+            0: 1.13, 1: 1.02, 2: 1.88, 3: 3.74, 4: 8.70, 5: 12.50, 6: 15.0, 7: 18.0, 8: 20.0, 9: 22.0
+        };
+
+        document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateResults();
+        });
+
+        function generateResults() {
+            // Get form values
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const indication = document.getElementById('indication').options[document.getElementById('indication').selectedIndex].text;
+            const anticoagulant = document.getElementById('currentAnticoagulant').options[document.getElementById('currentAnticoagulant').selectedIndex].text;
+            const lifeExpectancy = parseFloat(document.getElementById('lifeExpectancy').value);
+            const lifeExpectancyText = document.getElementById('lifeExpectancy').options[document.getElementById('lifeExpectancy').selectedIndex].text;
+
+            const chadsScore = parseInt(document.getElementById('chadsScore').textContent);
+            const hasbledScore = parseInt(document.getElementById('hasbledScore').textContent);
+
+            // Check for contraindications
+            const contraindications = [];
+            document.querySelectorAll('.contraindication:checked').forEach(cb => {
+                contraindications.push(cb.nextElementSibling.textContent);
+            });
+
+            // Calculate risks
+            const annualStrokeRisk = strokeRiskTable[chadsScore] || 0;
+            const adjustedStrokeRisk = (annualStrokeRisk * (lifeExpectancy / 12)).toFixed(2);
+            const annualBleedingRisk = bleedingRiskTable[hasbledScore] || 1.0;
+
+            // Calculate bleed-to-stroke ratio
+            const strokeRiskFloat = parseFloat(adjustedStrokeRisk);
+            let bleedToStrokeRatio = null;
+            let ratioText = '';
+            if (strokeRiskFloat > 0) {
+                bleedToStrokeRatio = (annualBleedingRisk / strokeRiskFloat).toFixed(1);
+                ratioText = bleedToStrokeRatio + 'x more likely';
+            } else {
+                ratioText = 'N/A (stroke risk is 0%)';
+            }
+
+            // Display basic info
+            document.getElementById('resultAge').textContent = age;
+            document.getElementById('resultGender').textContent = gender;
+            document.getElementById('resultIndication').textContent = indication;
+            document.getElementById('resultAnticoagulant').textContent = anticoagulant;
+            document.getElementById('resultLifeExpectancy').textContent = lifeExpectancyText;
+            document.getElementById('noteLifeExpectancy').textContent = lifeExpectancyText;
+
+            // Display risks with color coding
+            const strokeCell = document.getElementById('adjustedStrokeRisk');
+            strokeCell.textContent = adjustedStrokeRisk + '%';
+            strokeCell.className = 'risk-value ' + getRiskClass(parseFloat(adjustedStrokeRisk));
+
+            const bleedCell = document.getElementById('bleedingRisk');
+            bleedCell.textContent = annualBleedingRisk.toFixed(2) + '%';
+            bleedCell.className = 'risk-value ' + getRiskClass(annualBleedingRisk);
+
+            // Display ratio
+            const ratioCell = document.getElementById('riskRatio');
+            if (bleedToStrokeRatio !== null) {
+                const ratioNum = parseFloat(bleedToStrokeRatio);
+                ratioCell.textContent = ratioText;
+                ratioCell.className = 'risk-value ' + (ratioNum > 1 ? 'risk-high' : (ratioNum > 0.5 ? 'risk-moderate' : 'risk-low'));
+            } else {
+                ratioCell.textContent = ratioText;
+                ratioCell.className = 'risk-value risk-low';
+            }
+
+            // Generate recommendations
+            generateClinicalRecommendation(contraindications, adjustedStrokeRisk, annualBleedingRisk, chadsScore, hasbledScore, lifeExpectancy, indication, lifeExpectancyText, bleedToStrokeRatio);
+            generatePatientRecommendation(contraindications, adjustedStrokeRisk, annualBleedingRisk, lifeExpectancy, lifeExpectancyText, bleedToStrokeRatio);
+
+            // Show results
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getRiskClass(risk) {
+            if (risk < 2) return 'risk-low';
+            if (risk < 4) return 'risk-moderate';
+            return 'risk-high';
+        }
+
+        function generateClinicalRecommendation(contraindications, strokeRisk, bleedRisk, chadsScore, hasbledScore, lifeExpectancy, indication, lifeExpectancyText, bleedToStrokeRatio) {
+            let html = '';
+
+            // Check contraindications first
+            if (contraindications.length > 0) {
+                html += '<p><strong style="color: #b91c1c;">⚠ ABSOLUTE CONTRAINDICATION(S) PRESENT</strong></p>';
+                html += '<p><strong>Recommendation: DISCONTINUE anticoagulation immediately.</strong></p>';
+                html += '<p>The following contraindication(s) were identified:</p><ul>';
+                contraindications.forEach(ci => {
+                    html += '<li>' + ci + '</li>';
+                });
+                html += '</ul>';
+
+                // Add ratio callout if calculable
+                if (bleedToStrokeRatio !== null) {
+                    const ratioNum = parseFloat(bleedToStrokeRatio);
+                    if (ratioNum > 0) {
+                        html += '<div class="ratio-highlight">';
+                        html += '<div class="ratio-number">' + bleedToStrokeRatio + 'x</div>';
+                        html += '<div class="ratio-label">The annual risk of a major bleed while continuing anticoagulation is <strong>' + bleedToStrokeRatio + ' times higher</strong> than the life-expectancy adjusted risk of stroke if anticoagulation were stopped.</div>';
+                        html += '</div>';
+                    }
+                }
+
+                html += '<p><strong>Clinical Rationale:</strong> The presence of absolute contraindications to anticoagulation creates an unacceptable risk-benefit profile. In hospice care, where the primary goal is comfort and quality of life rather than life prolongation, continued anticoagulation in the presence of these contraindications would be inconsistent with the philosophy of care and potentially harmful.<sup>1,2</sup></p>';
+            } else {
+                // Risk-benefit analysis
+                const riskDifference = bleedRisk - parseFloat(strokeRisk);
+                
+                html += '<p><strong>CHA₂DS₂-VASc Score:</strong> ' + chadsScore + ' (Annual stroke risk: ~' + (strokeRisk * 12 / lifeExpectancy).toFixed(1) + '% if patient survived 12 months)</p>';
+                html += '<p><strong>HAS-BLED Score:</strong> ' + hasbledScore + ' (Annual bleeding risk: ' + bleedRisk.toFixed(2) + '%)</p>';
+                html += '<p><strong>Adjusted Stroke Risk:</strong> ' + strokeRisk + '% over ' + lifeExpectancyText + '</p>';
+
+                // Bleed-to-stroke ratio callout box
+                if (bleedToStrokeRatio !== null) {
+                    const ratioNum = parseFloat(bleedToStrokeRatio);
+                    html += '<div class="ratio-highlight">';
+                    html += '<div class="ratio-number">' + bleedToStrokeRatio + 'x</div>';
+                    if (ratioNum > 1) {
+                        html += '<div class="ratio-label">Continuing anticoagulation carries a major bleeding risk that is <strong>' + bleedToStrokeRatio + ' times higher</strong> than the life-expectancy adjusted stroke risk if the medication were stopped. For every patient who might be spared a stroke, approximately ' + bleedToStrokeRatio + ' patients could experience a major bleed.</div>';
+                    } else {
+                        html += '<div class="ratio-label">The life-expectancy adjusted stroke risk if anticoagulation were stopped is higher than the annual bleeding risk while on treatment (ratio: ' + bleedToStrokeRatio + 'x). Continued anticoagulation may offer net benefit in the absence of contraindications.</div>';
+                    }
+                    html += '</div>';
+                }
+
+                // Recommendation based on risk-benefit
+                if (riskDifference > 0 || lifeExpectancy < 6) {
+                    html += '<p><strong style="color: #b91c1c;">Recommendation: DISCONTINUE anticoagulation.</strong></p>';
+                    html += '<p><strong>Clinical Rationale:</strong></p>';
+                    
+                    if (riskDifference > 0) {
+                        html += '<p>The annual bleeding risk (' + bleedRisk.toFixed(2) + '%) exceeds the life-expectancy adjusted stroke risk (' + strokeRisk + '%)'
+                            + (bleedToStrokeRatio !== null ? ' — a <strong>' + bleedToStrokeRatio + '-fold</strong> difference' : '')
+                            + ', resulting in an unfavorable risk-benefit profile. Recent evidence supports anticoagulation deprescribing in hospice patients when bleeding risk surpasses thromboembolic benefit.<sup>1,2</sup></p>';
+                    }
+                    
+                    if (lifeExpectancy < 6) {
+                        html += '<p>With an anticipated life expectancy of ' + lifeExpectancyText + ', the "time-to-benefit" for stroke prevention is insufficient. Studies suggest anticoagulation requires approximately 2.67 years to prevent one stroke per 100 treated patients, while major bleeding events occur with a time-to-harm of 1.67 years.<sup>3,4</sup> In patients with limited prognosis, the protective benefits of anticoagulation may not be realized before end of life.</p>';
+                    }
+
+                    html += '<p>In hospice care, the primary goal is comfort rather than life prolongation. Discontinuing anticoagulation reduces pill burden, eliminates the need for monitoring, decreases bleeding-related distress, and aligns treatment with patient-centered goals of care.<sup>5,6</sup> This approach is consistent with NHPCO deprescribing guidelines which emphasize individualized decision-making that weighs limited benefit against potential harm in patients with life-limiting illness.<sup>1</sup></p>';
+
+                    if (indication.includes('Mechanical Heart Valve')) {
+                        html += '<p><strong>Special Consideration:</strong> For mechanical heart valve patients, discontinuation carries higher thrombotic risk. However, if life expectancy is very limited (&lt;3 months), quality of life considerations may still favor discontinuation after careful discussion with patient/family and cardiology consultation.<sup>7</sup></p>';
+                    }
+
+                } else {
+                    html += '<p><strong style="color: #0f766e;">Recommendation: CONSIDER CONTINUING anticoagulation with close monitoring.</strong></p>';
+                    html += '<p><strong>Clinical Rationale:</strong></p>';
+                    html += '<p>The life-expectancy adjusted stroke risk (' + strokeRisk + '%) exceeds the annual bleeding risk (' + bleedRisk.toFixed(2) + '%)'
+                        + (bleedToStrokeRatio !== null ? ', with the bleeding risk being only <strong>' + bleedToStrokeRatio + 'x</strong> that of the adjusted stroke risk' : '')
+                        + ', suggesting a favorable risk-benefit profile for continued anticoagulation. The patient\'s CHA₂DS₂-VASc score of ' + chadsScore + ' indicates moderate-to-high stroke risk if anticoagulation is discontinued.</p>';
+                    
+                    if (lifeExpectancy >= 6) {
+                        html += '<p>With a life expectancy of ' + lifeExpectancyText + ', there is sufficient time for potential stroke prevention benefit to be realized. However, this recommendation should be individualized based on:</p>';
+                        html += '<ul>';
+                        html += '<li>Patient and family goals of care and values</li>';
+                        html += '<li>Current functional status and quality of life</li>';
+                        html += '<li>Medication burden and monitoring requirements</li>';
+                        html += '<li>Accessibility of healthcare resources for INR monitoring (if on warfarin)</li>';
+                        html += '<li>Patient adherence and ability to take oral medications safely</li>';
+                        html += '</ul>';
+                    }
+
+                    html += '<p>Reassess regularly as patient condition changes. If life expectancy decreases, functional status declines significantly, or patient/family goals shift toward comfort-focused care, consider deprescribing at that time.<sup>1,5</sup></p>';
+                }
+            }
+
+            // Provider Q&A section
+            html += '<div class="provider-qa-section">';
+            html += '<div class="provider-qa-header">Communication help for hard conversations</div>';
+            html += '<p style="font-size: 13px; color:#4b5563; margin-bottom:8px;">Click a scenario to see suggested language you can adapt when discussing anticoagulant discontinuation with patients or caregivers.</p>';
+            html += '<div class="qa-buttons">';
+            html += '<button type="button" class="qa-button" onclick="showProviderQA(\'qa1\')">Patient: "If you stop this medicine, won\'t I have a stroke?"</button>';
+            html += '<button type="button" class="qa-button" onclick="showProviderQA(\'qa2\')">Caregiver: "It feels like we are giving up if we stop it."</button>';
+            html += '<button type="button" class="qa-button" onclick="showProviderQA(\'qa3\')">Patient anxious about a past clot or stroke</button>';
+            html += '<button type="button" class="qa-button" onclick="showProviderQA(\'qa4\')">Family worried about "doing harm" by stopping</button>';
+            html += '<button type="button" class="qa-button" onclick="showProviderQA(\'qa5\')">Patient focused on staying at home / avoiding hospital</button>';
+            html += '</div>';
+            html += '<div id="providerQAResponse" class="qa-response-box">';
+            html += '<div class="qa-response-label">Suggested response:</div>';
+            html += '<div id="providerQAResponseText" style="white-space: pre-line; font-size: 13px;"></div>';
+            html += '</div>';
+            html += '</div>';
+
+            // References
+            html += '<hr style="margin: 20px 0; border: none; border-top: 1px solid #d1d5db;">';
+            html += '<p style="font-size: 14px;"><strong>References:</strong></p>';
+            html += '<ol style="font-size: 13px; line-height: 1.8;">';
+            html += '<li>National Hospice and Palliative Care Organization. Hospice Medication Deprescribing Toolkit: Antiplatelet &amp; Anticoagulant Medications. 2020.</li>';
+            html += '<li>Holmes HM, et al. Anticoagulant use and associated outcomes in older patients with cancer receiving home palliative care. CMAJ. 2022;194(35):E1200-E1208.</li>';
+            html += '<li>Bhatia N, et al. Time to benefit and harm of direct oral anticoagulants in device-detected atrial fibrillation. Heart Rhythm. 2024;21(12):2475-2483.</li>';
+            html += '<li>Lip GY, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on Atrial Fibrillation. Chest. 2010;137(2):263-272.</li>';
+            html += '<li>Strand JJ, et al. Palliative and End-of-Life Care in Stroke: A Statement for Healthcare Professionals From the American Heart Association/American Stroke Association. Stroke. 2014;45(6):1887-1916.</li>';
+            html += '<li>Todd A, Holmes HM. Recommendations to support deprescribing medications late in life. Int J Clin Pharm. 2015;37(5):678-681.</li>';
+            html += '<li>Creutzfeldt CJ, Holloway RG. Treatment decisions after severe stroke: uncertainty and biases. Stroke. 2012;43(12):3405-3408.</li>';
+            html += '</ol>';
+
+            document.getElementById('clinicalRecommendation').innerHTML = html;
+
+            // Initialize Q&A box with default content
+            showProviderQA('qa1');
+        }
+
+        function generatePatientRecommendation(contraindications, strokeRisk, bleedRisk, lifeExpectancy, lifeExpectancyText, bleedToStrokeRatio) {
+            let html = '';
+
+            html += '<p style="font-size: 16px; line-height: 1.8;"><strong>What You Need to Know About Your Blood Thinner</strong></p>';
+
+            const strokeRiskNum = parseFloat(strokeRisk);
+            const bleedRiskNum = parseFloat(bleedRisk);
+            const ratioNum = bleedToStrokeRatio !== null ? parseFloat(bleedToStrokeRatio) : null;
+
+            if (contraindications.length > 0 || bleedRiskNum > strokeRiskNum || lifeExpectancy < 6) {
+                html += '<p style="font-size: 15px;">Based on your health right now, <strong>stopping your blood thinner medication</strong> may be the best choice for you.</p>';
+
+                // Ratio box
+                if (ratioNum !== null && ratioNum > 0) {
+                    html += '<div class="ratio-highlight">';
+                    html += '<div class="ratio-number">' + bleedToStrokeRatio + 'x</div>';
+                    if (ratioNum > 1) {
+                        html += '<div class="ratio-label">Continuing your blood thinner carries a serious bleeding risk that is about <strong>' + bleedToStrokeRatio + ' times higher</strong> than your chance of having a stroke if the medication were stopped during the time you are expected to live.</div>';
+                    } else {
+                        html += '<div class="ratio-label">Your chance of stroke from stopping your blood thinner is higher than your chance of serious bleeding from staying on it (ratio: ' + bleedToStrokeRatio + 'x).</div>';
+                    }
+                    html += '</div>';
+                }
+
+                html += '<p style="font-size: 15px; margin-top: 10px;"><strong>Our recommendation is to stop your blood thinner</strong> so we can lower the chance of serious bleeding and focus on your comfort.</p>';
+
+                html += '<p style="font-size: 15px; margin-top: 15px;"><strong>Why stopping may help you:</strong></p>';
+                html += '<ul style="font-size: 15px; line-height: 1.8;">';
+                html += '<li>Your risk of bleeding is higher than your risk of stroke</li>';
+                html += '<li>Blood thinners take a long time to prevent strokes (usually several years)</li>';
+                html += '<li>You can take fewer pills each day</li>';
+                html += '<li>No more blood tests or monitoring visits</li>';
+                html += '<li>Lower risk of falling and getting hurt</li>';
+                html += '<li>Less chance of dangerous bleeding</li>';
+                html += '</ul>';
+
+                html += '<p style="font-size: 15px; margin-top: 15px;"><strong>What happens if you stop taking your blood thinner?</strong></p>';
+                html += '<p style="font-size: 15px;">Most people feel no different when they stop. Your blood will return to normal clotting in a few days. Your healthcare team will watch for any problems and help keep you comfortable.</p>';
+
+                html += '<p style="font-size: 15px; margin-top: 15px;"><strong>What should you do?</strong></p>';
+                html += '<p style="font-size: 15px;">Talk with your doctor, nurse, or hospice team about stopping your blood thinner. They can answer your questions and make sure this choice fits with your goals for care.</p>';
+
+            } else {
+                html += '<p style="font-size: 15px;">Based on your health right now, <strong>continuing your blood thinner medication</strong> may be helpful for you.</p>';
+
+                // Ratio box
+                if (ratioNum !== null && ratioNum > 0) {
+                    html += '<div class="ratio-highlight">';
+                    html += '<div class="ratio-number">' + bleedToStrokeRatio + 'x</div>';
+                    if (ratioNum > 1) {
+                        html += '<div class="ratio-label">Continuing your blood thinner carries a serious bleeding risk that is about <strong>' + bleedToStrokeRatio + ' times higher</strong> than your chance of having a stroke if the medication were stopped during the time you are expected to live.</div>';
+                    } else {
+                        html += '<div class="ratio-label">Your chance of stroke from stopping your blood thinner is higher than your chance of serious bleeding from staying on it (ratio: ' + bleedToStrokeRatio + 'x). Taking the blood thinner may still give you more protection from stroke than risk of bleeding.</div>';
+                    }
+                    html += '</div>';
+                }
+
+                html += '<p style="font-size: 15px; margin-top: 10px;"><strong>Our recommendation is to keep taking your blood thinner</strong>, as long as it fits with your goals and you are not having side effects.</p>';
+
+                html += '<p style="font-size: 15px; margin-top: 15px;">Your blood thinner helps protect you from stroke. Your risk of having a stroke is the same or higher than your risk of serious bleeding right now.</p>';
+
+                html += '<p style="font-size: 15px; margin-top: 15px;"><strong>Important things to remember:</strong></p>';
+                html += '<ul style="font-size: 15px; line-height: 1.8;">';
+                html += '<li>Take your blood thinner exactly as prescribed</li>';
+                html += '<li>Tell your doctor about any falls or injuries right away</li>';
+                html += '<li>Watch for signs of bleeding (bruises, blood in urine or stool, bleeding gums)</li>';
+                html += '<li>Keep all your appointments for check-ups</li>';
+                html += '<li>Tell all your doctors that you take a blood thinner</li>';
+                html += '</ul>';
+
+                html += '<p style="font-size: 15px; margin-top: 15px;"><strong>When might stopping be considered?</strong></p>';
+                html += '<p style="font-size: 15px;">Your healthcare team will check regularly to see if your blood thinner is still helping you. If your health changes or if the medication becomes harder to take, you and your team can talk about stopping it then.</p>';
+            }
+
+            html += '<hr style="margin: 20px 0; border: none; border-top: 1px solid #d1d5db;">';
+            html += '<p style="font-size: 13px; font-style: italic; color: #4b5563;">Always talk with your healthcare team before making any changes to your medications. They know you best and can help you make the right choice for your situation.</p>';
+
+            document.getElementById('patientRecommendation').innerHTML = html;
+        }
+
+        // Provider Q&A scripts
+        const providerQAScripts = {
+            qa1: 'You are right to be thinking about stroke – that has been an important reason for this medicine in the past.\n\nAt this point in your illness, your overall chance of having a stroke in the time you are expected to live is quite low compared with your chance of a serious bleed if we keep the blood thinner going.\n\nWhat we are trying to do now is protect you from things that are more likely to happen and more likely to cause distress, like a big bleed or a fall with bleeding in the brain.\n\nStopping this medicine is not taking away care – it is shifting our focus to keeping you safe and comfortable with the time you have, rather than treating risks that are less likely to happen for you now.',
+            qa2: 'It makes a lot of sense that this feels like “giving up” – you have worked hard for a long time to prevent clots and strokes.\n\nIn hospice, our goal is a little different: we are not giving up on you; we are giving up on treatments that are more likely to hurt than help at this point.\n\nRight now, this blood thinner brings more risk of serious bleeding than benefit in stroke prevention during the time that matters most to you.\n\nStopping it is actually an active choice to protect comfort, avoid hospital trips, and focus our energy on the things that still make a difference for you and your family.',
+            qa3: 'Because you have had a clot or stroke before, it is very understandable to worry that stopping this medicine could make that happen again.\n\nWhat has changed is not that strokes no longer matter – what has changed is your overall health and the amount of time we are planning for.\n\nThe best data we have show that, over many years, this medicine can prevent some strokes – but it can also cause serious bleeding, and those bleeding events tend to occur sooner than the benefit from stroke prevention.\n\nGiven your limited life expectancy, the chance of a major bleed while staying on the medicine is now higher than the chance of preventing a stroke. Stopping it is a way to reduce the most immediate and likely harms while we keep supporting you in other ways.',
+            qa4: 'Feeling responsible for “doing harm” by changing a long-standing medicine is a heavy burden for families.\n\nOne helpful way to think about this is that doing nothing is also a decision – if we simply keep the blood thinner because it has always been there, we are also choosing the higher risk of a serious bleed, a fall with a brain bleed, or an emergency hospital visit.\n\nIn this phase of illness, the most likely harm actually comes from continuing the anticoagulant, not from stopping it.\n\nBy stopping it, you are acting to protect your loved one from those harms and to honor their wish for comfort and less medical burden. That is not abandoning care; it is carefully tailoring care to what matters most now.',
+            qa5: 'You have told us that staying at home and avoiding the hospital is very important to you.\n\nBlood thinners can sometimes lead to emergency situations – for example, a fall with a brain bleed or bleeding in the stomach that requires urgent transfusions or procedures.\n\nBecause your chance of being helped by this medicine in the time you have is lower than the chance of it causing a serious bleed, continuing it actually increases the risk of the very things you want to avoid.\n\nStopping the blood thinner is one concrete step we can take together to lower the chance of an emergency and give you the best chance of spending your time where you want to be – at home, with the people you care about.'
+        };
+
+        function showProviderQA(key) {
+            const textEl = document.getElementById('providerQAResponseText');
+            if (!textEl) return;
+            textEl.textContent = providerQAScripts[key] || '';
+        }
+
+        function printPatientSummary() {
+            const patientSection = document.querySelector('.patient-friendly').cloneNode(true);
+            const riskTable = document.querySelector('table').cloneNode(true);
+            const basicInfo = document.querySelector('#results > div:first-child').cloneNode(true);
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write('<html><head><title>Patient Summary - Blood Thinner Information</title>');
+            printWindow.document.write('<style>body{font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto;} table{width: 100%; border-collapse: collapse; margin: 20px 0;} th,td{padding: 12px; border: 1px solid #ccc; text-align: left;} th{background: #1f4f8f; color: white;} .patient-friendly{margin: 20px 0;} h3{color: #1f4f8f; margin-top: 20px;} .ratio-highlight{background:#fef3f2;border:2px solid #b91c1c;border-radius:8px;padding:15px 20px;margin:15px 0;} .ratio-number{font-size:28px;font-weight:700;color:#b91c1c;}</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write('<h1>Blood Thinner Information for Patients</h1>');
+            printWindow.document.write(basicInfo.innerHTML);
+            printWindow.document.write(riskTable.outerHTML);
+            printWindow.document.write(patientSection.innerHTML);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Update scores when age or gender changes
+        document.getElementById('age').addEventListener('change', function() {
+            updateChadsScore();
+            updateHasbledScore();
+        });
+
+        document.getElementById('gender').addEventListener('change', function() {
+            updateChadsScore();
+        });
+
+        // Clear form function
+        function clearForm() {
+            document.getElementById('assessmentForm').reset();
+            document.querySelectorAll('.contraindication-alert').forEach(alert => {
+                alert.classList.remove('show');
+            });
+            // Re-check the default boxes after reset
+            document.getElementById('renalDysfunction').checked = true;
+            document.getElementById('liverDysfunction').checked = true;
+            document.getElementById('chadsScore').textContent = '0';
+            updateHasbledScore();
+            document.getElementById('results').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
