@@ -1,0 +1,2242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospice Antiemetic Decision Support Tool</title>
+    <style>
+      :root {
+        --color-white: rgba(255, 255, 255, 1);
+        --color-black: rgba(0, 0, 0, 1);
+        --color-cream-50: rgba(252, 252, 249, 1);
+        --color-cream-100: rgba(255, 255, 253, 1);
+        --color-gray-200: rgba(245, 245, 245, 1);
+        --color-gray-300: rgba(167, 169, 169, 1);
+        --color-gray-400: rgba(119, 124, 124, 1);
+        --color-slate-500: rgba(98, 108, 113, 1);
+        --color-brown-600: rgba(94, 82, 64, 1);
+        --color-charcoal-700: rgba(31, 33, 33, 1);
+        --color-charcoal-800: rgba(38, 40, 40, 1);
+        --color-slate-900: rgba(19, 52, 59, 1);
+        --color-teal-300: rgba(100, 181, 246, 1);
+        --color-teal-400: rgba(66, 165, 245, 1);
+        --color-teal-500: rgba(10, 55, 130, 1);
+        --color-teal-600: rgba(8, 45, 110, 1);
+        --color-teal-700: rgba(6, 35, 90, 1);
+        --color-red-400: rgba(255, 84, 89, 1);
+        --color-red-500: rgba(192, 21, 47, 1);
+        --color-orange-400: rgba(230, 129, 97, 1);
+        --color-orange-500: rgba(168, 75, 47, 1);
+        --color-brown-600-rgb: 94, 82, 64;
+        --color-teal-500-rgb: 10, 55, 130;
+        --color-slate-900-rgb: 19, 52, 59;
+        --color-slate-500-rgb: 98, 108, 113;
+        --color-red-500-rgb: 192, 21, 47;
+        --color-background: var(--color-cream-50);
+        --color-surface: var(--color-cream-100);
+        --color-text: var(--color-slate-900);
+        --color-text-secondary: var(--color-slate-500);
+        --color-primary: var(--color-teal-500);
+        --color-primary-hover: var(--color-teal-600);
+        --color-primary-active: var(--color-teal-700);
+        --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+        --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+        --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+        --color-btn-primary-text: var(--color-cream-50);
+        --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+        --color-error: var(--color-red-500);
+        --color-success: var(--color-teal-500);
+        --color-warning: var(--color-orange-500);
+        --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+        --font-family-base:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-size-sm: 12px;
+        --font-size-base: 14px;
+        --font-size-lg: 16px;
+        --font-size-xl: 18px;
+        --font-size-2xl: 20px;
+        --font-size-3xl: 24px;
+        --font-weight-medium: 500;
+        --font-weight-semibold: 550;
+        --font-weight-bold: 600;
+        --space-4: 4px;
+        --space-8: 8px;
+        --space-12: 12px;
+        --space-16: 16px;
+        --space-20: 20px;
+        --space-24: 24px;
+        --space-32: 32px;
+        --radius-base: 8px;
+        --radius-lg: 12px;
+        --shadow-sm:
+          0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+        --shadow-md:
+          0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color-gray-400-rgb: 119, 124, 124;
+          --color-teal-300-rgb: 100, 181, 246;
+          --color-gray-300-rgb: 167, 169, 169;
+          --color-gray-200-rgb: 245, 245, 245;
+          --color-background: var(--color-charcoal-700);
+          --color-surface: var(--color-charcoal-800);
+          --color-text: var(--color-gray-200);
+          --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+          --color-primary: var(--color-teal-300);
+          --color-primary-hover: var(--color-teal-400);
+          --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+          --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+          --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+          --color-error: var(--color-red-400);
+          --color-success: var(--color-teal-300);
+          --color-warning: var(--color-orange-400);
+          --color-btn-primary-text: var(--color-slate-900);
+          --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: var(--font-family-base);
+        margin: 0;
+        padding: var(--space-20);
+        background: var(--color-background);
+        color: var(--color-text);
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header-box {
+        background: var(--color-primary);
+        padding: var(--space-24);
+        border-radius: 0;
+        margin-bottom: var(--space-24);
+      }
+
+      h1 {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+        margin: 0 0 var(--space-8) 0;
+        color: var(--color-white);
+      }
+
+      .subtitle {
+        font-size: var(--font-size-base);
+        color: var(--color-white);
+        margin-bottom: 0;
+      }
+
+      .tabs {
+        display: flex;
+        gap: var(--space-8);
+        margin-bottom: var(--space-24);
+        border-bottom: 2px solid var(--color-border);
+        overflow-x: auto;
+        flex-wrap: wrap;
+      }
+
+      .tab {
+        padding: var(--space-12) var(--space-20);
+        background: transparent;
+        border: none;
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s ease;
+      }
+
+      .tab:hover {
+        color: var(--color-text);
+        background: var(--color-secondary);
+      }
+
+      .tab.active {
+        color: var(--color-primary);
+        border-bottom-color: var(--color-primary);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-card-border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        margin-bottom: var(--space-20);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .card h2 {
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-semibold);
+        margin: 0 0 var(--space-16) 0;
+        color: var(--color-text);
+      }
+
+      .card h3 {
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        margin: var(--space-20) 0 var(--space-12) 0;
+        color: var(--color-text);
+      }
+
+      .form-group {
+        margin-bottom: var(--space-20);
+      }
+
+      .form-label {
+        display: block;
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+        margin-bottom: var(--space-8);
+        color: var(--color-text);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: var(--space-12);
+        font-size: var(--font-size-base);
+        color: var(--color-text);
+        background: var(--color-background);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-base);
+        transition: border-color 0.2s ease;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-focus-ring);
+      }
+
+      select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23626C71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right var(--space-12) center;
+        background-size: 16px;
+        padding-right: var(--space-32);
+      }
+
+      .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: var(--space-12);
+        margin-top: var(--space-12);
+      }
+
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        font-size: var(--font-size-base);
+        cursor: pointer;
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        margin-right: var(--space-8);
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: var(--space-12) var(--space-24);
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-btn-primary-text);
+        background: var(--color-primary);
+        border: none;
+        border-radius: var(--radius-base);
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .btn:hover {
+        background: var(--color-primary-hover);
+      }
+
+      .btn:active {
+        background: var(--color-primary-active);
+      }
+
+      .btn-secondary {
+        background: var(--color-secondary);
+        color: var(--color-text);
+      }
+
+      .btn-secondary:hover {
+        background: var(--color-secondary-hover);
+      }
+
+      .recommendation-box {
+        background: var(--color-surface);
+        border: 2px solid var(--color-primary);
+        border-radius: var(--radius-lg);
+        padding: var(--space-24);
+        margin-top: var(--space-24);
+      }
+
+      .recommendation-box h3 {
+        color: var(--color-primary);
+        margin-top: 0;
+      }
+
+      .drug-recommendation {
+        background: var(--color-background);
+        padding: var(--space-16);
+        border-radius: var(--radius-base);
+        margin-bottom: var(--space-16);
+        border-left: 4px solid var(--color-primary);
+      }
+
+      .drug-name {
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-text);
+        margin-bottom: var(--space-8);
+      }
+
+      .drug-details {
+        font-size: var(--font-size-base);
+        color: var(--color-text);
+        line-height: 1.6;
+      }
+
+      .warning-box {
+        background: rgba(var(--color-red-500-rgb), 0.1);
+        border: 1px solid var(--color-error);
+        border-radius: var(--radius-base);
+        padding: var(--space-16);
+        margin-top: var(--space-16);
+        color: var(--color-text);
+      }
+
+      .warning-box strong {
+        color: var(--color-error);
+      }
+
+      .info-box {
+        background: rgba(var(--color-teal-500-rgb), 0.1);
+        border: 1px solid var(--color-primary);
+        border-radius: var(--radius-base);
+        padding: var(--space-16);
+        margin-top: var(--space-12);
+        font-size: var(--font-size-sm);
+        color: var(--color-text);
+      }
+
+      .button-group {
+        display: flex;
+        gap: var(--space-12);
+        margin-top: var(--space-20);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .two-column {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-16);
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: var(--space-12);
+        }
+
+        .tabs {
+          flex-wrap: nowrap;
+        }
+
+        .two-column {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header style="padding: 20px; background: #f5f5f5">
+        <ul style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 10px">
+            <a
+              href="index.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Medication Crush/Open Reference Tool
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="2.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Buprenorphine Decision Tool for Hospice
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="3.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Antibiotic Decision Tool
+            </a>
+          </li>
+
+          <li style="margin-bottom: 10px">
+            <a
+              href="4.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Hospice Anticoagulation Deprescribing Tool
+            </a>
+          </li>
+          <li>
+            <a
+              href="5.html"
+              style="
+                display: block;
+                padding: 10px 15px;
+                text-decoration: none;
+                background: #ffffff;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                color: #333;
+              "
+            >
+              Nausea Decision Tool for Hospice
+            </a>
+          </li>
+        </ul>
+      </header>
+      <div class="header-box">
+        <h1>Hospice Antiemetic Decision Support Tool</h1>
+        <p class="subtitle">
+          Evidence-based guidance for nausea and vomiting management in hospice
+          patients
+        </p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('assessment')">
+          Unknown/Assessment
+        </button>
+        <button class="tab" onclick="showTab('chemical')">
+          Chemical/Metabolic
+        </button>
+        <button class="tab" onclick="showTab('gastric')">Gastric Stasis</button>
+        <button class="tab" onclick="showTab('bowel')">
+          Bowel Obstruction
+        </button>
+        <button class="tab" onclick="showTab('vestibular')">
+          Vestibular/Motion
+        </button>
+        <button class="tab" onclick="showTab('icp')">Increased ICP</button>
+        <button class="tab" onclick="showTab('opioid')">Opioid-Induced</button>
+        <button class="tab" onclick="showTab('anxiety')">
+          Anxiety-Related
+        </button>
+      </div>
+
+      <!-- Medication History & Contraindications -->
+      <div class="card">
+        <h2>Medication History &amp; Contraindications</h2>
+        <p>
+          Select any antiemetic classes the patient has had allergic reactions
+          to, adverse responses, or failed trials:
+        </p>
+
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              id="contra-phenothiazine"
+              value="phenothiazine"
+            />
+            Phenothiazines (prochlorperazine)
+          </label>
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              id="contra-butyrophenone"
+              value="butyrophenone"
+            />
+            Butyrophenones (haloperidol)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="contra-5ht3" value="5ht3" /> 5-HT3
+            antagonists (ondansetron)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="contra-prokinetic" value="prokinetic" />
+            Prokinetics (metoclopramide)
+          </label>
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              id="contra-antihistamine"
+              value="antihistamine"
+            />
+            Antihistamines (meclizine)
+          </label>
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              id="contra-anticholinergic"
+              value="anticholinergic"
+            />
+            Anticholinergics (scopolamine)
+          </label>
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              id="contra-corticosteroid"
+              value="corticosteroid"
+            />
+            Corticosteroids (dexamethasone)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="contra-atypical" value="atypical" />
+            Atypical antipsychotics (olanzapine)
+          </label>
+        </div>
+
+        <div class="info-box" style="margin-top: var(--space-20)">
+          <strong>Special Populations:</strong> Recommendations will be
+          automatically adjusted for elderly patients (&gt;65 years), renal
+          impairment, and other risk factors based on your selections above.
+        </div>
+      </div>
+
+      <!-- Unknown/Assessment Tab -->
+      <div id="assessment" class="tab-content active">
+        <div class="card">
+          <h2>Nausea Type Assessment</h2>
+          <p>
+            Answer the following questions to help identify the most likely
+            cause of nausea and direct you to the appropriate treatment pathway.
+          </p>
+
+          <div class="form-group">
+            <label class="form-label"
+              >1. Does the patient have recent labs showing metabolic
+              abnormalities (elevated BUN/Cr, hypercalcemia, electrolyte
+              imbalances)?</label
+            >
+            <select
+              class="form-control assessment-question"
+              id="assess-metabolic"
+            >
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unknown">Unknown/No recent labs</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >2. Does the patient report early satiety, bloating, or feeling
+              full after small meals?</label
+            >
+            <select
+              class="form-control assessment-question"
+              id="assess-gastric"
+            >
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >3. Does the patient have signs/symptoms of bowel obstruction
+              (abdominal distension, absent bowel sounds, no bowel
+              movements)?</label
+            >
+            <select class="form-control assessment-question" id="assess-bowel">
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >4. Does the patient report dizziness, vertigo, or is nausea worse
+              with position changes or movement?</label
+            >
+            <select
+              class="form-control assessment-question"
+              id="assess-vestibular"
+            >
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >5. Does the patient have brain metastases, cerebral edema, or
+              headaches worse in the morning?</label
+            >
+            <select class="form-control assessment-question" id="assess-icp">
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >6. Did nausea start within 7 days of starting or increasing
+              opioid medication?</label
+            >
+            <select class="form-control assessment-question" id="assess-opioid">
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >7. Does the patient have significant anxiety or is nausea
+              associated with specific anxiety-provoking situations?</label
+            >
+            <select
+              class="form-control assessment-question"
+              id="assess-anxiety"
+            >
+              <option value="">Select...</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <!-- New oral tolerance field (assessment view only for documentation; logic is per specific tab) -->
+          <div class="form-group">
+            <label class="form-label"
+              >8. When nauseated or vomiting, can the patient tolerate oral
+              medications?</label
+            >
+            <select class="form-control" id="assess-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">
+                Yes, generally tolerates oral medications
+              </option>
+              <option value="limited">
+                Limited oral tolerance (small sips, may spit/swallow
+                inconsistently)
+              </option>
+              <option value="cannot">
+                No, unable to tolerate oral medications
+              </option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="analyzeAssessment()">
+              Analyze Assessment
+            </button>
+            <button class="btn btn-secondary" onclick="resetAssessment()">
+              Reset Assessment
+            </button>
+          </div>
+
+          <div id="assessment-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Chemical/Metabolic -->
+      <div id="chemical" class="tab-content">
+        <div class="card">
+          <h2>Chemical/Metabolic Nausea</h2>
+          <p>
+            Common causes: Uremia, hypercalcemia, medication toxicity,
+            electrolyte imbalances
+          </p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="form-group">
+            <label class="form-label">Primary suspected cause:</label>
+            <select class="form-control" id="chemical-cause">
+              <option value="">Select cause...</option>
+              <option value="uremia">Uremia/Renal failure</option>
+              <option value="hypercalcemia">Hypercalcemia</option>
+              <option value="medication">Medication toxicity</option>
+              <option value="electrolyte">Electrolyte imbalance</option>
+              <option value="other">Other metabolic</option>
+            </select>
+          </div>
+
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="chemical-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="chemical-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Renal Function:</label>
+            <select class="form-control" id="chemical-renal">
+              <option value="normal">Normal</option>
+              <option value="mild">Mild impairment (CrCl 50-80)</option>
+              <option value="moderate">Moderate impairment (CrCl 30-50)</option>
+              <option value="severe">Severe impairment (CrCl &lt;30)</option>
+              <option value="dialysis">Dialysis</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Current symptoms (check all that apply):</label
+            >
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="nausea" /> Nausea only
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="vomiting" /> Vomiting
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="sedation" /> Excessive sedation
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="confusion" /> Confusion
+              </label>
+            </div>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="chemical-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('chemical')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('chemical')">
+              Reset
+            </button>
+          </div>
+
+          <div id="chemical-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Gastric Stasis -->
+      <div id="gastric" class="tab-content">
+        <div class="card">
+          <h2>Gastric Stasis/Dysmotility</h2>
+          <p>
+            Common causes: Gastroparesis, delayed gastric emptying, autonomic
+            dysfunction
+          </p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="form-group">
+            <label class="form-label">Primary suspected cause:</label>
+            <select class="form-control" id="gastric-cause">
+              <option value="">Select cause...</option>
+              <option value="gastroparesis">Gastroparesis</option>
+              <option value="autonomic">Autonomic dysfunction</option>
+              <option value="medication">Medication-related</option>
+              <option value="ascites">Ascites/compression</option>
+            </select>
+          </div>
+
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="gastric-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="gastric-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Current symptoms (check all that apply):</label
+            >
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="earlysat" /> Early satiety
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="bloating" /> Bloating/fullness
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="regurgitation" /> Regurgitation
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="vomiting" /> Vomiting
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bowel obstruction status:</label>
+            <select class="form-control" id="gastric-obstruction">
+              <option value="no">No obstruction</option>
+              <option value="partial">Partial obstruction</option>
+              <option value="complete">Complete obstruction</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="gastric-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('gastric')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('gastric')">
+              Reset
+            </button>
+          </div>
+
+          <div id="gastric-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Bowel Obstruction -->
+      <div id="bowel" class="tab-content">
+        <div class="card">
+          <h2>Bowel Obstruction</h2>
+          <p>
+            Management of nausea/vomiting related to partial or complete bowel
+            obstruction
+          </p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="form-group">
+            <label class="form-label">Obstruction type:</label>
+            <select class="form-control" id="bowel-type">
+              <option value="">Select type...</option>
+              <option value="partial">Partial obstruction</option>
+              <option value="complete">Complete obstruction</option>
+              <option value="subacute">Subacute obstruction</option>
+            </select>
+          </div>
+
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="bowel-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="bowel-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Current symptoms (check all that apply):</label
+            >
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="pain" /> Abdominal pain
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="distension" /> Abdominal
+                distension
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="vomiting" /> Vomiting
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="colic" /> Colicky pain
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Secretions:</label>
+            <select class="form-control" id="bowel-secretions">
+              <option value="minimal">Minimal</option>
+              <option value="moderate">Moderate</option>
+              <option value="excessive">Excessive/copious</option>
+            </select>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="bowel-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('bowel')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('bowel')">
+              Reset
+            </button>
+          </div>
+
+          <div id="bowel-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Vestibular/Motion -->
+      <div id="vestibular" class="tab-content">
+        <div class="card">
+          <h2>Vestibular/Motion-Related Nausea</h2>
+          <p>Nausea related to vestibular dysfunction or motion sensitivity</p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="vestibular-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="vestibular-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Current symptoms (check all that apply):</label
+            >
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="vertigo" /> Vertigo/dizziness
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="motion" /> Motion sensitivity
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="positional" /> Positional nausea
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="tinnitus" /> Tinnitus
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fall risk:</label>
+            <select class="form-control" id="vestibular-falls">
+              <option value="low">Low risk</option>
+              <option value="moderate">Moderate risk</option>
+              <option value="high">High risk</option>
+            </select>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="vestibular-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('vestibular')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('vestibular')">
+              Reset
+            </button>
+          </div>
+
+          <div id="vestibular-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Increased ICP -->
+      <div id="icp" class="tab-content">
+        <div class="card">
+          <h2>Increased Intracranial Pressure</h2>
+          <p>
+            Nausea/vomiting related to brain metastases, edema, or increased ICP
+          </p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="form-group">
+            <label class="form-label">Primary cause:</label>
+            <select class="form-control" id="icp-cause">
+              <option value="">Select cause...</option>
+              <option value="mets">Brain metastases</option>
+              <option value="edema">Cerebral edema</option>
+              <option value="bleed">Intracranial hemorrhage</option>
+              <option value="tumor">Primary brain tumor</option>
+            </select>
+          </div>
+
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="icp-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="icp-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Current symptoms (check all that apply):</label
+            >
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="headache" /> Headache
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="visual" /> Visual changes
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="morning" /> Worse in morning
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="confusion" /> Confusion
+              </label>
+            </div>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="icp-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('icp')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('icp')">
+              Reset
+            </button>
+          </div>
+
+          <div id="icp-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Opioid-Induced -->
+      <div id="opioid" class="tab-content">
+        <div class="card">
+          <h2>Opioid-Induced Nausea</h2>
+          <p>Nausea related to opioid therapy initiation or dose escalation</p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="form-group">
+            <label class="form-label">Current opioid:</label>
+            <select class="form-control" id="opioid-type">
+              <option value="">Select opioid...</option>
+              <option value="morphine">Morphine</option>
+              <option value="oxycodone">Oxycodone</option>
+              <option value="hydromorphone">Hydromorphone</option>
+              <option value="fentanyl">Fentanyl</option>
+              <option value="methadone">Methadone</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="opioid-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="opioid-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Timing of nausea:</label>
+            <select class="form-control" id="opioid-timing">
+              <option value="new">New opioid start (&lt;7 days)</option>
+              <option value="increase">Recent dose increase</option>
+              <option value="chronic">Chronic opioid therapy</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Constipation status:</label>
+            <select class="form-control" id="opioid-constipation">
+              <option value="none">No constipation</option>
+              <option value="mild">Mild constipation</option>
+              <option value="moderate">Moderate constipation</option>
+              <option value="severe">Severe constipation</option>
+            </select>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="opioid-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('opioid')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('opioid')">
+              Reset
+            </button>
+          </div>
+
+          <div id="opioid-result" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Anxiety-Related -->
+      <div id="anxiety" class="tab-content">
+        <div class="card">
+          <h2>Anxiety-Related Nausea</h2>
+          <p>
+            Nausea related to anxiety, anticipatory nausea, or psychological
+            factors
+          </p>
+
+          <h3>Clinical Assessment</h3>
+          <div class="two-column">
+            <div class="form-group">
+              <label class="form-label">Patient Age:</label>
+              <input
+                type="number"
+                class="form-control"
+                id="anxiety-age"
+                placeholder="Years"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Patient Weight (kg):</label>
+              <input
+                type="number"
+                class="form-control"
+                id="anxiety-weight"
+                placeholder="kg"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Current symptoms (check all that apply):</label
+            >
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="anticipatory" /> Anticipatory
+                nausea
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="anxiety" /> Anxiety/panic
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="trigger" /> Triggered by specific
+                events
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="depression" /> Co-existing
+                depression
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Respiratory status:</label>
+            <select class="form-control" id="anxiety-respiratory">
+              <option value="normal">Normal</option>
+              <option value="mild">Mild dyspnea</option>
+              <option value="moderate">Moderate dyspnea</option>
+              <option value="severe">Severe dyspnea</option>
+            </select>
+          </div>
+
+          <!-- New oral tolerance field -->
+          <div class="form-group">
+            <label class="form-label"
+              >Oral medication tolerance when nauseated/vomiting:</label
+            >
+            <select class="form-control" id="anxiety-oral-tolerance">
+              <option value="">Select...</option>
+              <option value="can">Can take oral medications</option>
+              <option value="limited">Limited oral tolerance</option>
+              <option value="cannot">Cannot take oral medications</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button class="btn" onclick="generateRecommendation('anxiety')">
+              Generate Recommendation
+            </button>
+            <button class="btn btn-secondary" onclick="resetForm('anxiety')">
+              Reset
+            </button>
+          </div>
+
+          <div id="anxiety-result" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function showTab(tabName) {
+        const tabs = document.querySelectorAll(".tab");
+        const contents = document.querySelectorAll(".tab-content");
+
+        tabs.forEach((tab) => tab.classList.remove("active"));
+        contents.forEach((content) => content.classList.remove("active"));
+
+        event.target.classList.add("active");
+        document.getElementById(tabName).classList.add("active");
+      }
+
+      function getContraindications() {
+        const contraindications = [];
+        const checkboxes = document.querySelectorAll('[id^="contra-"]');
+        checkboxes.forEach((cb) => {
+          if (cb.checked) {
+            contraindications.push(cb.value);
+          }
+        });
+        return contraindications;
+      }
+
+      function generateRecommendation(type) {
+        const age = parseInt(document.getElementById(`${type}-age`).value) || 0;
+        const weight =
+          parseFloat(document.getElementById(`${type}-weight`).value) || 0;
+        const contraindications = getContraindications();
+
+        if (age === 0 || weight === 0) {
+          alert("Please enter patient age and weight");
+          return;
+        }
+
+        const oralToleranceSelect = document.getElementById(
+          `${type}-oral-tolerance`,
+        );
+        const oralTolerance = oralToleranceSelect
+          ? oralToleranceSelect.value || "can"
+          : "can";
+
+        const isElderly = age >= 65;
+        let resultDiv = document.getElementById(`${type}-result`);
+        resultDiv.innerHTML = "";
+        resultDiv.classList.remove("hidden");
+
+        let recommendations = [];
+
+        switch (type) {
+          case "chemical":
+            recommendations = getChemicalRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+          case "gastric":
+            recommendations = getGastricRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+          case "bowel":
+            recommendations = getBowelRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+          case "vestibular":
+            recommendations = getVestibularRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+          case "icp":
+            recommendations = getICPRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+          case "opioid":
+            recommendations = getOpioidRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+          case "anxiety":
+            recommendations = getAnxietyRecommendations(
+              age,
+              weight,
+              isElderly,
+              contraindications,
+              oralTolerance,
+            );
+            break;
+        }
+
+        // If oral not tolerated, add a global note
+        if (oralTolerance === "cannot") {
+          recommendations.unshift({
+            info: true,
+            text: "Patient cannot tolerate oral medications when nauseated or vomiting. Recommendations prioritize non-oral routes (PR, SC, IV, TD, SL) where possible.",
+          });
+        } else if (oralTolerance === "limited") {
+          recommendations.unshift({
+            info: true,
+            text: "Patient has limited oral tolerance when nauseated. Consider non-oral routes (PR, SC, IV, TD, SL) or small, carefully timed oral doses.",
+          });
+        }
+
+        displayRecommendations(resultDiv, recommendations);
+      }
+
+      function getChemicalRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+        const renalFunction = document.getElementById("chemical-renal").value;
+
+        if (!contraindications.includes("butyrophenone")) {
+          const haloperidolDose = isElderly ? "0.5-1 mg" : "1-2 mg";
+          let route = "PO/IV/SC";
+          if (oralTolerance === "cannot") route = "IV/SC";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/IV/SC";
+          recommendations.push({
+            name: "Haloperidol (First-line)",
+            dose: haloperidolDose,
+            frequency: "Every 4-6 hours",
+            route: route,
+            rationale:
+              "First-line dopamine antagonist for chemical/metabolic nausea. Acts on chemoreceptor trigger zone.",
+            monitoring:
+              "Monitor for extrapyramidal symptoms (EPS). Lower doses recommended in elderly.",
+            maxDose: "10 mg/day",
+          });
+        }
+
+        if (!contraindications.includes("phenothiazine")) {
+          const prochlorDose = isElderly ? "2.5-5 mg" : "5-10 mg";
+          let route = "PO/PR/IM";
+          if (oralTolerance === "cannot") route = "PR/IM";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/PR/IM";
+          recommendations.push({
+            name: "Prochlorperazine (Alternative)",
+            dose: prochlorDose,
+            frequency: "Three to four times daily",
+            route: route,
+            rationale:
+              "Alternative dopamine antagonist. Effective for metabolic causes.",
+            monitoring:
+              "Risk of EPS and sedation. Start with lower dose in elderly.",
+            maxDose: isElderly ? "40 mg/day" : "40 mg/day IM",
+          });
+        }
+
+        if (renalFunction === "severe" || renalFunction === "dialysis") {
+          recommendations.push({
+            warning: true,
+            text: "Severe renal impairment detected. Consider dose reductions and avoid medications that accumulate in renal failure. Haloperidol may be preferred as it does not require renal dose adjustment.",
+          });
+        }
+
+        return recommendations;
+      }
+
+      function getGastricRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+        const obstructionStatus = document.getElementById(
+          "gastric-obstruction",
+        ).value;
+
+        if (obstructionStatus === "complete") {
+          recommendations.push({
+            warning: true,
+            text: "CONTRAINDICATION: Complete bowel obstruction detected. Do NOT use metoclopramide or other prokinetic agents. Please refer to Bowel Obstruction tab for appropriate management.",
+          });
+          return recommendations;
+        }
+
+        if (
+          !contraindications.includes("prokinetic") &&
+          obstructionStatus !== "complete"
+        ) {
+          let route = "PO/IV/SC";
+          if (oralTolerance === "cannot") route = "IV/SC";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/IV/SC";
+          recommendations.push({
+            name: "Metoclopramide (First-line)",
+            dose: "10 mg",
+            frequency: "Four times daily (before meals and at bedtime)",
+            route: route,
+            rationale:
+              "Prokinetic agent that enhances gastric emptying and reduces nausea. First-line for gastric stasis.",
+            monitoring:
+              "Risk of tardive dyskinesia with prolonged use. Avoid in complete obstruction. Reduce dose in renal impairment.",
+            maxDose: "40 mg/day",
+            caution:
+              obstructionStatus === "partial"
+                ? "Use with caution in partial obstruction."
+                : "",
+          });
+        }
+
+        if (!contraindications.includes("butyrophenone")) {
+          const haloperidolDose = isElderly ? "0.5-1 mg" : "1-2 mg";
+          let route = "PO/IV/SC";
+          if (oralTolerance === "cannot") route = "IV/SC";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/IV/SC";
+          recommendations.push({
+            name: "Haloperidol (Alternative)",
+            dose: haloperidolDose,
+            frequency: "Every 4-6 hours",
+            route: route,
+            rationale:
+              "Alternative for gastric stasis when metoclopramide contraindicated or ineffective.",
+            monitoring: "Monitor for EPS.",
+            maxDose: "10 mg/day",
+          });
+        }
+
+        if (
+          contraindications.includes("prokinetic") &&
+          contraindications.includes("anticholinergic")
+        ) {
+          recommendations.push({
+            warning: true,
+            text: "Do not combine prokinetic agents (metoclopramide) with anticholinergics (cyclizine, scopolamine) as they have opposing mechanisms.",
+          });
+        }
+
+        return recommendations;
+      }
+
+      function getBowelRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+        const obstructionType = document.getElementById("bowel-type").value;
+        const secretions = document.getElementById("bowel-secretions").value;
+
+        recommendations.push({
+          warning: true,
+          text: "IMPORTANT: Do NOT use prokinetic agents (metoclopramide) in complete bowel obstruction. They are contraindicated and may worsen symptoms.",
+        });
+
+        if (!contraindications.includes("anticholinergic")) {
+          recommendations.push({
+            name: "Scopolamine (First-line for secretions)",
+            dose: "1.5 mg",
+            frequency: "Change patch every 72 hours",
+            route: "Transdermal patch",
+            rationale:
+              "Anticholinergic agent that reduces GI secretions and visceral pain. Particularly useful in bowel obstruction.",
+            monitoring:
+              "Monitor for anticholinergic effects: dry mouth, urinary retention, confusion (especially in elderly).",
+            alternative:
+              "Glycopyrrolate 0.2-0.4 mg SC every 4 hours or hyoscine butylbromide 20 mg SC every 4-6 hours",
+          });
+        }
+
+        if (!contraindications.includes("corticosteroid")) {
+          const dexDose = obstructionType === "complete" ? "8-16 mg" : "4-8 mg";
+          let route = "PO/IV/SC";
+          if (oralTolerance === "cannot") route = "IV/SC";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/IV/SC";
+          recommendations.push({
+            name: "Dexamethasone (Anti-inflammatory)",
+            dose: dexDose,
+            frequency: "Once or twice daily",
+            route: route,
+            rationale:
+              "Reduces inflammation and edema around obstruction. May improve symptoms and partial patency.",
+            monitoring:
+              "Monitor blood glucose, GI bleeding risk, mood changes.",
+            duration:
+              "Consider time-limited trial (5-7 days) to assess effectiveness",
+          });
+        }
+
+        if (!contraindications.includes("butyrophenone")) {
+          const haloperidolDose = isElderly ? "1 mg" : "1-2 mg";
+          let route = "PO/IV/SC";
+          if (oralTolerance === "cannot") route = "IV/SC";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/IV/SC";
+          recommendations.push({
+            name: "Haloperidol (For nausea)",
+            dose: haloperidolDose,
+            frequency: "Every 4-6 hours",
+            route: route,
+            rationale:
+              "Antiemetic effect via dopamine antagonism. Does not affect GI motility.",
+            monitoring: "Monitor for EPS.",
+            maxDose: "10 mg/day",
+          });
+        }
+
+        if (
+          !contraindications.includes("phenothiazine") &&
+          secretions === "excessive"
+        ) {
+          let route = "SC";
+          // PR or SC are both non-oral routes, leave as SC
+          recommendations.push({
+            name: "Levomepromazine (Broad-spectrum)",
+            dose: isElderly ? "3.125-6.25 mg" : "6.25 mg",
+            frequency: "Every 4-6 hours PRN (max 25 mg/24hr)",
+            route: route,
+            rationale:
+              "Broad-spectrum antiemetic acting on multiple receptors. Reserved for refractory nausea.",
+            monitoring:
+              "Significant sedation risk. Monitor for postural hypotension and falls. Avoid in Parkinson's disease.",
+            caution: "Use cautiously in elderly due to sedation and fall risk",
+          });
+        }
+
+        return recommendations;
+      }
+
+      function getVestibularRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+        const fallRisk = document.getElementById("vestibular-falls").value;
+
+        if (!contraindications.includes("antihistamine")) {
+          let route = "PO";
+          if (oralTolerance === "cannot") {
+            route =
+              "PO not appropriate; consider alternative agents (e.g., transdermal scopolamine) if antihistamines needed.";
+          } else if (oralTolerance === "limited") {
+            route = "PO (small, carefully timed doses)";
+          }
+          recommendations.push({
+            name: "Meclizine (First-line)",
+            dose: "12.5-25 mg",
+            frequency: "Every 6-8 hours",
+            route: route,
+            rationale:
+              "Antihistamine with anticholinergic properties. First-line for vestibular nausea.",
+            monitoring:
+              "Causes drowsiness. Use caution with fall risk patients.",
+            caution:
+              fallRisk === "high"
+                ? "HIGH FALL RISK: Consider lower doses and close monitoring for sedation."
+                : "",
+          });
+        }
+
+        if (
+          !contraindications.includes("anticholinergic") &&
+          fallRisk !== "high"
+        ) {
+          recommendations.push({
+            name: "Scopolamine (Alternative)",
+            dose: "1.5 mg",
+            frequency: "Change patch every 72 hours",
+            route: "Transdermal patch",
+            rationale:
+              "Anticholinergic agent effective for motion-related nausea.",
+            monitoring:
+              "Anticholinergic effects: confusion, dry mouth, urinary retention. Avoid in high fall-risk patients.",
+            caution:
+              fallRisk !== "low"
+                ? "Moderate-high fall risk: monitor closely for confusion"
+                : "",
+          });
+        }
+
+        if (!contraindications.includes("phenothiazine")) {
+          const promethDose = isElderly ? "12.5 mg" : "25 mg";
+          let route = "PO/PR/IM";
+          if (oralTolerance === "cannot") route = "PR/IM";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/PR/IM";
+          recommendations.push({
+            name: "Promethazine (Alternative)",
+            dose: promethDose,
+            frequency: "Every 6-8 hours",
+            route: route,
+            rationale:
+              "Phenothiazine with antihistamine effects. Effective for vestibular nausea.",
+            monitoring:
+              "Sedation common. Risk of EPS and tissue irritation with IM injection.",
+            caution: "Lower doses in elderly due to sedation risk",
+          });
+        }
+
+        return recommendations;
+      }
+
+      function getICPRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+
+        if (!contraindications.includes("corticosteroid")) {
+          let route = "PO/IV";
+          if (oralTolerance === "cannot") route = "IV";
+          else if (oralTolerance === "limited") route = "PO (if tolerated)/IV";
+          recommendations.push({
+            name: "Dexamethasone (First-line)",
+            dose: "8-16 mg",
+            frequency: "Daily (may divide into 2 doses)",
+            route: route,
+            rationale:
+              "Reduces cerebral edema and intracranial pressure. Primary treatment for ICP-related nausea.",
+            monitoring:
+              "Monitor blood glucose, mood changes, GI effects. Consider PPI for GI protection.",
+            duration: "Ongoing therapy; titrate to lowest effective dose",
+            maxDose: "Up to 16-24 mg/day for severe ICP",
+          });
+        }
+
+        if (!contraindications.includes("5ht3")) {
+          let route = "PO/IV";
+          if (oralTolerance === "cannot") route = "IV";
+          else if (oralTolerance === "limited") route = "PO (if tolerated)/IV";
+          recommendations.push({
+            name: "Ondansetron (Adjunctive)",
+            dose: "8 mg",
+            frequency: "Every 8 hours",
+            route: route,
+            rationale:
+              "5-HT3 antagonist effective for nausea. Can be used adjunctively with dexamethasone.",
+            monitoring:
+              "May worsen constipation. Monitor QTc interval if on other QT-prolonging drugs.",
+            caution:
+              "Not generally first-line in palliative care due to constipation risk",
+          });
+        }
+
+        if (!contraindications.includes("butyrophenone")) {
+          let route = "PO/IV/SC";
+          if (oralTolerance === "cannot") route = "IV/SC";
+          else if (oralTolerance === "limited")
+            route = "PO (if tolerated)/IV/SC";
+          recommendations.push({
+            name: "Haloperidol (Alternative)",
+            dose: isElderly ? "0.5-1 mg" : "1-2 mg",
+            frequency: "Every 4-6 hours",
+            route: route,
+            rationale:
+              "Alternative antiemetic if corticosteroids insufficient or contraindicated.",
+            monitoring: "Monitor for EPS.",
+          });
+        }
+
+        return recommendations;
+      }
+
+      function getOpioidRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+        const timing = document.getElementById("opioid-timing").value;
+        const constipation = document.getElementById(
+          "opioid-constipation",
+        ).value;
+
+        if (timing === "new" || timing === "increase") {
+          recommendations.push({
+            info: true,
+            text: "Opioid-induced nausea typically resolves within 5-7 days as tolerance develops. Consider scheduled antiemetics during this period.",
+          });
+        }
+
+        if (constipation === "moderate" || constipation === "severe") {
+          recommendations.push({
+            warning: true,
+            text: "Moderate to severe constipation detected. Address constipation aggressively as this may be primary cause of nausea. Consider laxative regimen optimization before escalating antiemetics.",
+          });
+        }
+
+        if (!contraindications.includes("butyrophenone")) {
+          let route = "PO/SC";
+          if (oralTolerance === "cannot") route = "SC";
+          else if (oralTolerance === "limited") route = "PO (if tolerated)/SC";
+          recommendations.push({
+            name: "Haloperidol (First-line)",
+            dose: isElderly ? "0.5-1 mg" : "1-2 mg",
+            frequency: "Every 4-6 hours (scheduled for first 5-7 days)",
+            route: route,
+            rationale:
+              "Commonly used first-line for opioid-induced nausea. Schedule around-the-clock initially, then PRN.",
+            monitoring:
+              "Monitor for EPS. Can usually discontinue after tolerance develops (5-7 days).",
+            duration: "Plan to discontinue after 7 days if nausea resolved",
+          });
+        }
+
+        if (!contraindications.includes("phenothiazine")) {
+          const prochlorDose = isElderly ? "2.5-5 mg" : "5-10 mg";
+          let route = "PO/PR";
+          if (oralTolerance === "cannot") route = "PR";
+          else if (oralTolerance === "limited") route = "PO (if tolerated)/PR";
+          recommendations.push({
+            name: "Prochlorperazine (Alternative)",
+            dose: prochlorDose,
+            frequency: "Three times daily",
+            route: route,
+            rationale:
+              "Alternative dopamine antagonist for opioid-induced nausea.",
+            monitoring: "Risk of EPS and sedation.",
+            duration: "Time-limited; reassess need after 5-7 days",
+          });
+        }
+
+        if (
+          !contraindications.includes("prokinetic") &&
+          (constipation === "mild" || constipation === "none")
+        ) {
+          let route = "PO";
+          if (oralTolerance === "cannot") {
+            route =
+              "PO route not appropriate when oral intolerance is severe; consider parenteral options if prokinetic effect still desired.";
+          } else if (oralTolerance === "limited") {
+            route = "PO (small, carefully timed doses)";
+          }
+          recommendations.push({
+            name: "Metoclopramide (If gastroparesis suspected)",
+            dose: "10 mg",
+            frequency: "Four times daily",
+            route: route,
+            rationale:
+              "Consider if opioid-induced gastroparesis contributing. Addresses both nausea and delayed gastric emptying.",
+            monitoring: "Risk of tardive dyskinesia with prolonged use.",
+            caution: "Not recommended if significant constipation present",
+          });
+        }
+
+        recommendations.push({
+          info: true,
+          text: "Consider opioid rotation if nausea persists beyond 7 days. Some patients tolerate different opioids better. Also ensure bowel regimen is optimized.",
+        });
+
+        return recommendations;
+      }
+
+      function getAnxietyRecommendations(
+        age,
+        weight,
+        isElderly,
+        contraindications,
+        oralTolerance,
+      ) {
+        const recommendations = [];
+        const respiratoryStatus = document.getElementById(
+          "anxiety-respiratory",
+        ).value;
+
+        recommendations.push({
+          info: true,
+          text: "Non-pharmacologic interventions: Consider relaxation techniques, guided imagery, music therapy, and cognitive-behavioral approaches as adjuncts to medication.",
+        });
+
+        if (respiratoryStatus !== "severe") {
+          let route = "PO/SL";
+          if (oralTolerance === "cannot") route = "SL (if tolerated)";
+          else if (oralTolerance === "limited") route = "PO (if tolerated)/SL";
+          recommendations.push({
+            name: "Lorazepam (First-line)",
+            dose: isElderly ? "0.5 mg" : "0.5-1 mg",
+            frequency: "Every 4-6 hours PRN or before anxiety-provoking events",
+            route: route,
+            rationale:
+              "Benzodiazepine with anxiolytic and antiemetic properties. Particularly effective for anticipatory nausea.",
+            monitoring:
+              "Monitor for sedation, respiratory depression, and fall risk. Lower doses in elderly.",
+            caution:
+              respiratoryStatus === "moderate"
+                ? "Use with caution due to respiratory status"
+                : "",
+          });
+        }
+
+        if (respiratoryStatus === "severe") {
+          recommendations.push({
+            warning: true,
+            text: "Severe dyspnea detected. Use benzodiazepines with extreme caution due to respiratory depression risk. Consider alternative agents.",
+          });
+        }
+
+        if (!contraindications.includes("atypical")) {
+          let route = "PO";
+          if (oralTolerance === "cannot") {
+            route =
+              "PO route may not be appropriate with severe nausea/vomiting; consider timing with best-tolerated periods or alternative formulations if available.";
+          } else if (oralTolerance === "limited") {
+            route = "PO (small, carefully timed doses)";
+          }
+          recommendations.push({
+            name: "Olanzapine (Alternative)",
+            dose: isElderly ? "2.5 mg" : "2.5-5 mg",
+            frequency: "Once or twice daily",
+            route: route,
+            rationale:
+              "Atypical antipsychotic with broad antiemetic effects and anxiolytic properties. Useful for refractory nausea.",
+            monitoring:
+              "Monitor for sedation, metabolic effects, and orthostatic hypotension. BLACK BOX WARNING in elderly with dementia (increased mortality risk).",
+            caution: isElderly
+              ? "Use with caution in elderly; increased mortality risk in dementia patients"
+              : "",
+          });
+        }
+
+        if (!contraindications.includes("phenothiazine")) {
+          let route = "PO";
+          if (oralTolerance === "cannot") {
+            route =
+              "Consider non-oral routes (e.g., PR) if available for selected phenothiazines; oral route may not be tolerated.";
+          } else if (oralTolerance === "limited") {
+            route = "PO (if tolerated)";
+          }
+          recommendations.push({
+            name: "Prochlorperazine (Alternative)",
+            dose: isElderly ? "5 mg" : "5-10 mg",
+            frequency: "Three times daily",
+            route: route,
+            rationale:
+              "Alternative when benzodiazepines not appropriate. Some anxiolytic effect.",
+            monitoring: "Monitor for EPS and sedation.",
+          });
+        }
+
+        return recommendations;
+      }
+
+      function displayRecommendations(resultDiv, recommendations) {
+        if (recommendations.length === 0) {
+          resultDiv.innerHTML =
+            '<div class="warning-box"><strong>No suitable recommendations available based on current contraindications and clinical parameters. Please consult with palliative care team.</strong></div>';
+          return;
+        }
+
+        let html =
+          '<div class="recommendation-box"><h3>Recommended Antiemetic Regimen</h3>';
+
+        recommendations.forEach((rec) => {
+          if (rec.warning) {
+            html += `<div class="warning-box"><strong>⚠ Warning:</strong> ${rec.text}</div>`;
+          } else if (rec.info) {
+            html += `<div class="info-box"><strong>ℹ Clinical Note:</strong> ${rec.text}</div>`;
+          } else {
+            html += `<div class="drug-recommendation">
+                        <div class="drug-name">${rec.name}</div>
+                        <div class="drug-details">
+                            <strong>Dose:</strong> ${rec.dose}<br>
+                            <strong>Frequency:</strong> ${rec.frequency}<br>
+                            <strong>Route:</strong> ${rec.route}<br>
+                            ${rec.maxDose ? `<strong>Maximum Daily Dose:</strong> ${rec.maxDose}<br>` : ""}
+                            ${rec.duration ? `<strong>Duration:</strong> ${rec.duration}<br>` : ""}
+                            <br>
+                            <strong>Rationale:</strong> ${rec.rationale}<br>
+                            <br>
+                            <strong>Monitoring:</strong> ${rec.monitoring}
+                            ${rec.caution ? `<br><br><strong style="color: var(--color-warning);">⚠ Caution:</strong> ${rec.caution}` : ""}
+                            ${rec.alternative ? `<br><br><strong>Alternative formulation:</strong> ${rec.alternative}` : ""}
+                        </div>
+                    </div>`;
+          }
+        });
+
+        html +=
+          '<div class="info-box" style="margin-top: var(--space-20);"><strong>General Principles:</strong><ul style="margin: var(--space-8) 0; padding-left: var(--space-20);"><li>Use scheduled dosing around-the-clock for established nausea rather than PRN</li><li>Reassess after 24-48 hours and adjust as needed</li><li>If single agent ineffective, consider adding agent from different class</li><li>Avoid combining prokinetics with anticholinergics (opposing mechanisms)</li><li>Address underlying reversible causes when possible</li><li>Consider subcutaneous or IV route if oral not tolerated</li></ul></div>';
+
+        html += "</div>";
+
+        resultDiv.innerHTML = html;
+      }
+
+      function resetForm(type) {
+        document.getElementById(`${type}-age`).value = "";
+        document.getElementById(`${type}-weight`).value = "";
+
+        const selects = document.querySelectorAll(`#${type} select`);
+        selects.forEach((select) => (select.selectedIndex = 0));
+
+        const checkboxes = document.querySelectorAll(
+          `#${type} input[type="checkbox"]`,
+        );
+        checkboxes.forEach((cb) => (cb.checked = false));
+
+        const resultDiv = document.getElementById(`${type}-result`);
+        resultDiv.innerHTML = "";
+        resultDiv.classList.add("hidden");
+      }
+
+      function analyzeAssessment() {
+        const metabolic = document.getElementById("assess-metabolic").value;
+        const gastric = document.getElementById("assess-gastric").value;
+        const bowel = document.getElementById("assess-bowel").value;
+        const vestibular = document.getElementById("assess-vestibular").value;
+        const icp = document.getElementById("assess-icp").value;
+        const opioid = document.getElementById("assess-opioid").value;
+        const anxiety = document.getElementById("assess-anxiety").value;
+
+        const allAnswered =
+          metabolic &&
+          gastric &&
+          bowel &&
+          vestibular &&
+          icp &&
+          opioid &&
+          anxiety;
+
+        if (!allAnswered) {
+          alert("Please answer all assessment questions");
+          return;
+        }
+
+        const resultDiv = document.getElementById("assessment-result");
+        resultDiv.classList.remove("hidden");
+
+        let recommendations = [];
+
+        if (bowel === "yes") {
+          recommendations.push({
+            priority: 1,
+            type: "bowel",
+            name: "Bowel Obstruction",
+            reason: "Patient has signs/symptoms of bowel obstruction",
+          });
+        }
+
+        if (icp === "yes") {
+          recommendations.push({
+            priority: 1,
+            type: "icp",
+            name: "Increased ICP",
+            reason:
+              "Patient has brain metastases/cerebral edema or morning headaches",
+          });
+        }
+
+        if (opioid === "yes") {
+          recommendations.push({
+            priority: 2,
+            type: "opioid",
+            name: "Opioid-Induced Nausea",
+            reason: "Recent opioid initiation or dose increase",
+          });
+        }
+
+        if (gastric === "yes") {
+          recommendations.push({
+            priority: 2,
+            type: "gastric",
+            name: "Gastric Stasis",
+            reason: "Patient reports early satiety, bloating, or fullness",
+          });
+        }
+
+        if (vestibular === "yes") {
+          recommendations.push({
+            priority: 2,
+            type: "vestibular",
+            name: "Vestibular/Motion-Related",
+            reason: "Patient reports dizziness, vertigo, or positional nausea",
+          });
+        }
+
+        if (metabolic === "yes") {
+          recommendations.push({
+            priority: 3,
+            type: "chemical",
+            name: "Chemical/Metabolic",
+            reason: "Recent labs show metabolic abnormalities",
+          });
+        }
+
+        if (anxiety === "yes") {
+          recommendations.push({
+            priority: 3,
+            type: "anxiety",
+            name: "Anxiety-Related",
+            reason: "Significant anxiety or situation-triggered nausea",
+          });
+        }
+
+        recommendations.sort((a, b) => a.priority - b.priority);
+
+        let html =
+          '<div class="recommendation-box"><h3>Assessment Results</h3>';
+
+        if (recommendations.length === 0) {
+          html += `<div class="info-box">
+                    <strong>No specific cause identified based on responses.</strong><br><br>
+                    Consider starting with <strong>Chemical/Metabolic</strong> assessment as a general approach, or consult with the palliative care team for further evaluation.
+                    <br><br>
+                    <button class="btn" onclick="showTab('chemical'); window.scrollTo(0,0);" style="margin-top: var(--space-12);">Go to Chemical/Metabolic Tab</button>
+                </div>`;
+        } else if (recommendations.length === 1) {
+          const rec = recommendations[0];
+          html += `<div class="drug-recommendation">
+                    <div class="drug-name">Recommended Pathway: ${rec.name}</div>
+                    <div class="drug-details">
+                        <strong>Reason:</strong> ${rec.reason}<br><br>
+                        Click the button below to proceed to the ${rec.name} assessment and treatment recommendations.
+                        <br><br>
+                        <button class="btn" onclick="showTab('${rec.type}'); window.scrollTo(0,0);">Go to ${rec.name} Tab</button>
+                    </div>
+                </div>`;
+        } else {
+          html +=
+            "<p><strong>Multiple potential causes identified. Consider the following in order of priority:</strong></p>";
+
+          recommendations.forEach((rec, index) => {
+            html += `<div class="drug-recommendation">
+                        <div class="drug-name">${index + 1}. ${rec.name}</div>
+                        <div class="drug-details">
+                            <strong>Reason:</strong> ${rec.reason}<br><br>
+                            <button class="btn" onclick="showTab('${rec.type}'); window.scrollTo(0,0);">Go to ${rec.name} Tab</button>
+                        </div>
+                    </div>`;
+          });
+
+          html += `<div class="info-box" style="margin-top: var(--space-16);">
+                    <strong>Clinical Note:</strong> Multiple causes of nausea are common in hospice patients. Consider addressing the highest priority cause first, then reassess. Combination therapy targeting different mechanisms may be needed.
+                </div>`;
+        }
+
+        html += "</div>";
+        resultDiv.innerHTML = html;
+      }
+
+      function resetAssessment() {
+        const selects = document.querySelectorAll(".assessment-question");
+        selects.forEach((select) => (select.selectedIndex = 0));
+        document.getElementById("assess-oral-tolerance").selectedIndex = 0;
+
+        const resultDiv = document.getElementById("assessment-result");
+        resultDiv.innerHTML = "";
+        resultDiv.classList.add("hidden");
+      }
+    </script>
+  </body>
+</html>
